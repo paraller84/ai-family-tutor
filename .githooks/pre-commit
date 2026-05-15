@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# AI家庭教师 — Pre-commit 钩子
+# 检测模板/路由变更 → 自动运行 MVT 渲染验证
+# 安装：cp pre-commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+
+CHANGED=$(git diff --cached --name-only | grep -E '\.(html|py)$' | head -20)
+if [ -z "$CHANGED" ]; then
+    exit 0  # 无相关变更，跳过
+fi
+
+echo "🔍 检测到模板/路由变更，运行 E2E 烟雾测试..."
+
+# 检查服务是否运行
+curl -s --connect-timeout 3 http://127.0.0.1:5003/ > /dev/null 2>&1
+if [ $? -ne 0 ]; then
+    echo "⚠️  服务未运行 (127.0.0.1:5003)，跳过 E2E 测试"
+    echo "   提交后请手动运行: python test_e2e.py"
+    exit 0
+fi
+
+python3 test_e2e.py --quick
+RESULT=$?
+
+if [ $RESULT -ne 0 ]; then
+    echo ""
+    echo "❌  E2E 测试失败！请修复后再提交"
+    echo "   运行 python test_e2e.py 查看详情"
+    exit 1
+fi
+
+echo "✅  E2E 烟雾测试通过"
+exit 0
