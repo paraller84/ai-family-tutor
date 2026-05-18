@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}AI家庭教师 — 家长中心{% endblock %}
+
+{% block content %}
+<div class="pg-top fade-in">
+  <div class="pg-top-left">
+    <span style="font-size:1.5rem;">👨‍👩‍👧‍👦</span>
+    <span class="pg-top-title">家长中心</span>
+  </div>
+  <div class="pg-top-right">
+    <span class="text-muted text-sm">{% if students %}{{ students|length }}个孩子{% endif %}</span>
+  </div>
+</div>
+
+<div class="pg-card fade-in" style="animation-delay:0.05s;">
+  <div style="font-size:1.2rem;font-weight:700;margin-bottom:6px;">👋 欢迎回来</div>
+  <p class="text-muted text-sm">
+    管理孩子的学习计划、查看报告、配置各科学习内容
+  </p>
+</div>
+
+<div class="pg-flex wrap gap-3 mb-4 fade-in" style="animation-delay:0.1s;">
+  <div class="pg-card" style="flex:1;min-width:100px;text-align:center;margin-bottom:0;">
+    <div class="text-lg font-bold text-accent">{{ students|length }}</div>
+    <div class="text-xs text-muted mt-1">孩子数</div>
+  </div>
+  <div class="pg-card" style="flex:1;min-width:100px;text-align:center;margin-bottom:0;">
+    <div class="text-lg font-bold text-success">{{ total_practice_today }}</div>
+    <div class="text-xs text-muted mt-1">今日练习</div>
+  </div>
+  <div class="pg-card" style="flex:1;min-width:100px;text-align:center;margin-bottom:0;">
+    <div class="text-lg font-bold text-gold">{{ total_coins_used }}</div>
+    <div class="text-xs text-muted mt-1">今日消费</div>
+  </div>
+  <div class="pg-card" style="flex:1;min-width:100px;text-align:center;margin-bottom:0;">
+    <div class="text-lg font-bold text-danger">{{ pending_approvals }}</div>
+    <div class="text-xs text-muted mt-1">待审批</div>
+  </div>
+</div>
+
+<!-- ====== 公共模块 + 科目分类 6入口 ====== -->
+<div class="pg-grid c2 pg-grid-dashboard fade-in" style="animation-delay:0.15s;">
+
+  <!-- 公共模块：学生管理 -->
+  <a href="{{ url_for('parent.students') }}" class="dash-card">
+    <div class="dash-card-icon">👥</div>
+    <div class="dash-card-title">学生管理</div>
+    <div class="dash-card-brief">添加、编辑或删除学生账号</div>
+    <div class="dash-card-arrow">&rarr;</div>
+  </a>
+
+  <!-- 公共模块：学习报告 -->
+  <a href="javascript:void(0)" class="dash-card" onclick="showSubjectPicker('report')" style="cursor:pointer;">
+    <div class="dash-card-icon">📊</div>
+    <div class="dash-card-title">学习报告</div>
+    <div class="dash-card-brief">查看各科进度与正确率</div>
+    <div class="dash-card-arrow">&rarr;</div>
+  </a>
+
+  <!-- 公共模块：积分管理 -->
+  <a href="{{ url_for('parent.coin_overview') }}" class="dash-card">
+    <div class="dash-card-icon">💰</div>
+    <div class="dash-card-title">积分管理</div>
+    <div class="dash-card-brief">查看积分流水与审批</div>
+    <div class="dash-card-arrow">&rarr;</div>
+  </a>
+
+  <!-- 科目：语文管理 -->
+  <a href="javascript:void(0)" class="dash-card subject-card" onclick="showSubjectPicker('chinese')" style="cursor:pointer;">
+    <div class="dash-card-icon">📖</div>
+    <div class="dash-card-title">语文管理</div>
+    <div class="dash-card-brief">字词管理、题库审查、练习计划</div>
+    <div class="dash-card-arrow">&rarr;</div>
+  </a>
+
+  <!-- 科目：数学管理（占位） -->
+  <a href="javascript:void(0)" class="dash-card subject-card" onclick="showComingSoon(this)" style="cursor:pointer;opacity:0.6;">
+    <div class="dash-card-icon">🔢</div>
+    <div class="dash-card-title">数学管理</div>
+    <div class="dash-card-brief">即将上线</div>
+    <div class="dash-card-arrow" style="color:#ccc;">&rarr;</div>
+  </a>
+
+  <!-- 科目：英语管理（占位） -->
+  <a href="javascript:void(0)" class="dash-card subject-card" onclick="showComingSoon(this)" style="cursor:pointer;opacity:0.6;">
+    <div class="dash-card-icon">🔤</div>
+    <div class="dash-card-title">英语管理</div>
+    <div class="dash-card-brief">即将上线</div>
+    <div class="dash-card-arrow" style="color:#ccc;">&rarr;</div>
+  </a>
+
+</div>
+
+<!-- 学生选择弹窗 -->
+<div class="modal-overlay" id="studentModal">
+  <div class="modal-box">
+    <div class="pg-flex between" style="margin-bottom:14px;">
+      <div class="modal-title" id="modalTitle">👤 选择学生</div>
+      <span onclick="document.getElementById('studentModal').classList.remove('active');" style="cursor:pointer;font-size:1.3rem;">&times;</span>
+    </div>
+    {% for s in students %}
+    <a href="javascript:void(0)" class="student-option" data-student-id="{{ s.id }}" data-student-name="{{ s.name }}" onclick="selectStudent(this)">
+      <span class="student-avatar">{{ s.avatar or '😊' }}</span> {{ s.name }} · {{ s.grade or '' }}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  .dash-card {
+    display: flex; flex-direction: column;
+    background: #ffffff; border-radius: 16px; padding: 20px;
+    box-shadow: 0 2px 12px rgba(108, 99, 255, 0.06);
+    transition: all 0.2s ease; text-decoration: none; color: #2c2c2c;
+    position: relative; border: 1px solid transparent;
+  }
+  .dash-card:hover {
+    box-shadow: 0 4px 20px rgba(108, 99, 255, 0.10);
+    border-color: #e8e6ff; transform: translateY(-2px); text-decoration: none;
+  }
+  .dash-card-icon { font-size: 2rem; margin-bottom: 8px; }
+  .dash-card-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+  .dash-card-brief { font-size: 0.8rem; color: #888; flex: 1; }
+  .dash-card-arrow { align-self: flex-end; font-size: 1.1rem; color: #6c63ff; margin-top: 8px; }
+
+  @media (min-width: 375px) and (max-width: 599px) {
+    .pg-grid-dashboard { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 600px) {
+    .pg-grid-dashboard { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  }
+  @media (max-width: 374px) {
+    .pg-grid-dashboard { grid-template-columns: 1fr; }
+  }
+
+  .modal-overlay {
+    display: none; position: fixed; top:0; left:0; width:100%; height:100%;
+    background: rgba(0,0,0,0.4); z-index: 1000;
+    justify-content: center; align-items: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 16px; padding: 24px; max-width: 360px; width: 90%;
+  }
+  .modal-title { font-size: 1.1rem; font-weight: 700; }
+  .student-option {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    border-radius: 10px; cursor: pointer; transition: background 0.1s;
+    text-decoration: none; color: #2c2c2c; font-weight: 500;
+  }
+  .student-option:hover { background: #f5f2f0; }
+</style>
+
+<script>
+var pendingSubject = '';
+
+function showSubjectPicker(subject) {
+  pendingSubject = subject;
+  if (subject === 'chinese') {
+    document.getElementById('modalTitle').textContent = '📖 选择学生 — 语文管理';
+  } else if (subject === 'report') {
+    document.getElementById('modalTitle').textContent = '📊 选择学生 — 学习报告';
+  }
+  document.getElementById('studentModal').classList.add('active');
+}
+
+function selectStudent(el) {
+  var sid = el.dataset.studentId;
+  document.getElementById('studentModal').classList.remove('active');
+  if (pendingSubject === 'chinese') {
+    window.location.href = '/parent/chinese/' + sid + '/';
+  } else if (pendingSubject === 'report') {
+    window.location.href = '{{ url_for("parent.reports") }}?student_id=' + sid;
+  }
+  pendingSubject = '';
+}
+
+function showComingSoon(el) {
+  alert('该科目管理功能正在开发中');
+}
+
+function showStudentPicker() {
+  document.getElementById('modalTitle').textContent = '🎯 选择学生 — 出题设置';
+  document.getElementById('studentModal').classList.add('active');
+  pendingSubject = 'settings';
+  // Override selectStudent for this case
+  var origSelect = selectStudent;
+  window.selectStudent = function(el) {
+    var sid = el.dataset.studentId;
+    document.getElementById('studentModal').classList.remove('active');
+    window.location.href = '/parent/settings/' + sid;
+    pendingSubject = '';
+    window.selectStudent = origSelect;
+  };
+}
+</script>
+{% endblock %}
