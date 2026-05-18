@@ -38,6 +38,20 @@
   </div>
 </div>
 
+<!-- 积分栏 -->
+<a href="{{ url_for('parent.coin_overview') }}" style="text-decoration:none;display:block;margin-bottom:16px;">
+<div class="coin-bar fade-in" style="animation-delay:0.12s;">
+  <div class="coin-left">
+    <div class="coin-icon">⭐</div>
+    <div class="coin-info">
+      <div class="total">{{ total_coin_balance }} <span>分</span></div>
+      <div class="today">待审批 <span class="up">{{ pending_approvals }}</span></div>
+    </div>
+  </div>
+  <div class="coin-right">管理 →</div>
+</div>
+</a>
+
 <!-- ====== 公共模块 + 科目分类 6入口 ====== -->
 <div class="pg-grid c2 pg-grid-dashboard fade-in" style="animation-delay:0.15s;">
 
@@ -90,6 +104,14 @@
   </a>
 
 </div>
+
+<!-- 学习日历 -->
+<div class="section-title fade-in" style="animation-delay:0.2s;">
+  <span>📅 学习日历</span>
+  <span class="more">查看全部 →</span>
+</div>
+
+<div class="calendar fade-in" style="animation-delay:0.25s;" id="calendar"></div>
 
 <!-- 学生选择弹窗 -->
 <div class="modal-overlay" id="studentModal">
@@ -150,6 +172,171 @@
   }
   .student-option:hover { background: #f5f2f0; }
 </style>
+<style>
+  .coin-bar {
+    background: linear-gradient(135deg,#1e3a5f,#2d1b4e);
+    border:1px solid rgba(59,130,246,.2);
+    border-radius:14px;
+    padding:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    transition:.2s;
+    color:#e2e8f0;
+  }
+  .coin-bar:hover {
+    background: linear-gradient(135deg,#1e3f69,#331e59);
+    border-color:#3b82f6;
+  }
+  .coin-left {
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .coin-icon {
+    width:44px;
+    height:44px;
+    background:linear-gradient(135deg,#f59e0b,#eab308);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    box-shadow:0 4px 12px rgba(245,158,11,.2);
+  }
+  .coin-info .total {
+    font-size:26px;
+    font-weight:700;
+    color:#fbbf24;
+    line-height:1.2;
+  }
+  .coin-info .total span {
+    font-size:13px;
+    color:#fbbf24;
+    opacity:.6;
+    font-weight:400;
+  }
+  .coin-info .today {
+    font-size:12px;
+    color:#94a3b8;
+    margin-top:2px;
+  }
+  .coin-info .today .up {
+    color:#22c55e;
+    font-weight:600;
+  }
+  .coin-right {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    color:#6b7280;
+    font-size:12px;
+  }
+  .calendar {
+    background:#1a1f2e;
+    border:1px solid #2a3148;
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:24px;
+  }
+  .cal-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+  }
+  .cal-header .month {
+    font-size:15px;
+    font-weight:600;
+    color:#f1f5f9;
+  }
+  .cal-nav {
+    display:flex;
+    gap:8px;
+  }
+  .cal-nav .nav-btn {
+    width:28px;
+    height:28px;
+    background:#1e2538;
+    border:1px solid #2a3148;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    color:#6b7280;
+    cursor:pointer;
+    transition:.2s;
+  }
+  .cal-nav .nav-btn:hover {
+    color:#e2e8f0;
+    border-color:#3b82f6;
+  }
+  .cal-weekdays {
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    text-align:center;
+    font-size:10px;
+    color:#6b7280;
+    margin-bottom:8px;
+  }
+  .cal-grid {
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:4px;
+  }
+  .cal-day {
+    aspect-ratio:1;
+    background:#1e2538;
+    border-radius:8px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    font-size:11px;
+    color:#94a3b8;
+    cursor:pointer;
+    transition:.2s;
+    position:relative;
+    gap:2px;
+  }
+  .cal-day:hover {
+    background:#1f2937;
+  }
+  .cal-day .date-num {
+    font-weight:500;
+    font-size:11px;
+  }
+  .cal-day .subj-badges {
+    display:flex;
+    gap:2px;
+  }
+  .cal-day .subj-badge {
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#374151;
+  }
+  .cal-day .subj-badge.done {
+    background:#22c55e;
+    box-shadow:0 0 6px rgba(34,197,94,.3);
+  }
+  .cal-day.today {
+    background:#1e3a5f;
+    border:1px solid #3b82f6;
+  }
+  .cal-day.today .date-num {
+    color:#60a5fa;
+    font-weight:700;
+  }
+  .cal-day.other-month {
+    opacity:.3;
+  }
+  .cal-day.sun .date-num {
+    color:#6b7280;
+  }
+</style>
 
 <script>
 var pendingSubject = '';
@@ -193,5 +380,70 @@ function showStudentPicker() {
     window.selectStudent = origSelect;
   };
 }
+</script>
+<script>
+function renderCalendar() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const today = now.getDate();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const prevMonthDays = new Date(year, month, 0).getDate();
+
+  let dayCells = [];
+
+  const startOffset = firstDay;
+  for (let i = prevMonthDays - startOffset + 1; i <= prevMonthDays; i++) {
+    dayCells.push({ day: i, other: true });
+  }
+
+  for (let i = 1; i <= daysInMonth; i++) {
+    dayCells.push({ day: i, other: false });
+  }
+
+  let nextDay = 1;
+  while (dayCells.length < 42) {
+    dayCells.push({ day: nextDay++, other: true });
+  }
+
+  const practiceDates = new Set({{ practice_dates | tojson }});
+
+  const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+  let html = `
+    <div class="cal-header">
+      <span class="month">${year}年${month+1}月</span>
+      <div class="cal-nav">
+        <div class="nav-btn">‹</div>
+        <div class="nav-btn">›</div>
+      </div>
+    </div>
+    <div class="cal-weekdays">
+      ${weekDays.map(d => `<span>${d}</span>`).join('')}
+    </div>
+    <div class="cal-grid">
+  `;
+
+  dayCells.forEach((cell, idx) => {
+    const isToday = !cell.other && cell.day === today;
+    const isSun = idx % 7 === 0;
+    const hasPractice = !cell.other && practiceDates.has(cell.day);
+    const badgeHtml = hasPractice ? `
+      <div class="subj-badges">
+        <span class="subj-badge done"></span>
+      </div>
+    ` : '';
+    html += `
+      <div class="cal-day ${cell.other ? 'other-month' : ''} ${isToday ? 'today' : ''} ${isSun ? 'sun' : ''}">
+        <span class="date-num">${cell.day}</span>
+        ${badgeHtml}
+      </div>
+    `;
+  });
+
+  html += '</div>';
+  document.getElementById('calendar').innerHTML = html;
+}
+renderCalendar();
 </script>
 {% endblock %}

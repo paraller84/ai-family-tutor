@@ -57,12 +57,40 @@ def dashboard():
         "SELECT COUNT(*) as cnt FROM coin_approvals WHERE status='pending'"
     ).fetchone()['cnt']
 
+    # 总积分余额
+    total_coin_row = db.execute(
+        "SELECT COALESCE(SUM(amount), 0) as total FROM coin_transactions"
+    ).fetchone()
+    total_coin_balance = abs(total_coin_row['total']) if total_coin_row else 0
+
+    # 本月练习日程
+    import calendar
+    now = datetime.utcnow()
+    year = now.year
+    month = now.month
+    first_day = datetime(year, month, 1)
+    last_day = datetime(year, month, calendar.monthrange(year, month)[1], 23, 59, 59)
+
+    practice_dates = []
+    for student in students:
+        rows = db.execute(
+            "SELECT DISTINCT date(schedule_date) as d FROM practice_schedule "
+            "WHERE student_id=? AND date(schedule_date) BETWEEN ? AND ?",
+            (student['id'], first_day.date().isoformat(), last_day.date().isoformat())
+        ).fetchall()
+        for r in rows:
+            day = int(r['d'].split('-')[2])
+            if day not in practice_dates:
+                practice_dates.append(day)
+
     return render_template('parent/dashboard.html',
                            students=students,
                            total_students=total_students,
                            total_practice_today=total_practice_today,
                            total_coins_used=total_coins_used,
-                           pending_approvals=pending_count)
+                           pending_approvals=pending_count,
+                           total_coin_balance=total_coin_balance,
+                           practice_dates=practice_dates)
 
 
 @parent_bp.route('/students')
