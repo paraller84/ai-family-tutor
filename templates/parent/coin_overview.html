@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}积分管理{% endblock %}
+{% block content %}
+<div class="pg-top fade-in">
+  <div class="pg-top-left">
+    <a href="{{ url_for('parent.dashboard') }}" class="text-muted" style="font-size:1.3rem;text-decoration:none;">&larr;</a>
+    <span style="font-size:1.5rem;">💰</span>
+    <span class="pg-top-title">积分管理</span>
+  </div>
+</div>
+
+<div class="pg-flex wrap gap-3 mb-3 fade-in">
+  <div class="pg-card" style="flex:1;min-width:100px;text-align:center;margin-bottom:0;">
+    <div class="text-lg font-bold text-gold">{{ total_coins or 0 }}</div>
+    <div class="text-xs text-muted mt-1">总积分消耗</div>
+  </div>
+  <div class="pg-card" style="flex:1;min-width:100px;text-align:center;margin-bottom:0;">
+    <div class="text-lg font-bold text-danger">{{ pending }}</div>
+    <div class="text-xs text-muted mt-1">待审批</div>
+  </div>
+</div>
+
+<div class="pg-grid c2" style="gap:16px;">
+  <a href="{{ url_for('parent.coin_records') }}" class="pg-card dash-card" style="text-decoration:none;">
+    <div class="dash-card-icon">📋</div>
+    <div class="dash-card-title">积分流水</div>
+    <div class="dash-card-brief">查看所有积分消费记录</div>
+    <div class="dash-card-arrow">&rarr;</div>
+  </a>
+  <a href="{{ url_for('parent.coin_approvals') }}" class="pg-card dash-card" style="text-decoration:none;position:relative;">
+    <div class="dash-card-icon">✅</div>
+    <div class="dash-card-title">积分审批</div>
+    <div class="dash-card-brief">审核孩子的消费申请</div>
+    <div class="dash-card-arrow">&rarr;</div>
+    {% if pending>0 %}
+    <span class="pg-badge danger" style="position:absolute;top:12px;right:12px;font-size:0.7rem;">{{ pending }}</span>
+    {% endif %}
+  </a>
+</div>
+{% endblock %}
