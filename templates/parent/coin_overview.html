@@ -1,5 +1,68 @@
 {% extends "base.html" %}
 {% block title %}积分管理{% endblock %}
+{% block head %}
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0e1a;font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#e2e8f0}
+.coin-hero{background:linear-gradient(135deg,#1e3a5f,#2d1b4e);border:1px solid rgba(59,130,246,.2);border-radius:16px;padding:20px;text-align:center;margin-bottom:16px}
+.coin-hero .total{font-size:48px;font-weight:700;color:#fbbf24;line-height:1;display:flex;align-items:center;justify-content:center;gap:4px}
+.coin-hero .total span{font-size:16px;color:#fbbf24;opacity:.6;font-weight:400}
+.student-balances{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+.student-balance-item{background:#1a1f2e;border:1px solid #2a3148;border-radius:10px;padding:8px 14px;font-size:13px;color:#94a3b8;display:flex;align-items:center;gap:6px}
+.student-balance-item .name{color:#e2e8f0;font-weight:500}
+.student-balance-item .bal{color:#fbbf24;font-weight:600}
+.tabs{display:flex;gap:4px;background:#1a1f2e;border-radius:12px;padding:4px;margin-bottom:16px}
+.tab{flex:1;text-align:center;padding:10px 8px;border-radius:8px;font-size:12px;color:#6b7280;cursor:pointer;transition:.2s;font-weight:500}
+.tab.active{background:#3b82f6;color:#fff;box-shadow:0 2px 8px rgba(59,130,246,.2)}
+.tab:hover:not(.active){color:#e2e8f0}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.filter{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.filter-tag{padding:5px 12px;border-radius:20px;font-size:11px;background:#1e2538;color:#6b7280;border:1px solid #2a3148;cursor:pointer;transition:.2s}
+.filter-tag.active{background:rgba(59,130,246,.15);border-color:#3b82f6;color:#60a5fa}
+.filter-tag:hover{border-color:#3b82f6;color:#e2e8f0}
+.tx-list{display:flex;flex-direction:column;gap:8px}
+.tx-item{background:#1a1f2e;border:1px solid #2a3148;border-radius:10px;padding:12px;display:flex;align-items:center;gap:12px;transition:.2s}
+.tx-item:hover{background:#1f2937;border-color:#3b82f6}
+.tx-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.tx-icon.earn{background:rgba(34,197,94,.12)}
+.tx-icon.spend{background:rgba(239,68,68,.12)}
+.tx-icon.reward{background:rgba(245,158,11,.12)}
+.tx-info{flex:1;min-width:0}
+.tx-info .desc{font-size:13px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-info .time{font-size:10px;color:#6b7280;margin-top:2px}
+.tx-amount{font-size:15px;font-weight:600;flex-shrink:0}
+.tx-amount.positive{color:#22c55e}
+.tx-amount.negative{color:#ef4444}
+.tx-subject{font-size:10px;padding:2px 8px;border-radius:8px;background:#1e2538;color:#6b7280;flex-shrink:0}
+.reward-form{background:#1a1f2e;border:1px solid #2a3148;border-radius:14px;padding:16px}
+.form-group{margin-bottom:16px}
+.form-group label{font-size:12px;color:#94a3b8;display:block;margin-bottom:6px;font-weight:500}
+.form-input{width:100%;padding:10px 12px;background:#1e2538;border:1px solid #2a3148;border-radius:10px;color:#e2e8f0;font-size:14px;outline:none;transition:.2s}
+.form-input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.form-input::placeholder{color:#4b5563}
+.form-row{display:flex;gap:12px}
+.form-row .form-group{flex:1}
+.amount-input{font-size:28px;font-weight:700;text-align:center;padding:16px;height:auto}
+.submit-btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:600;background:linear-gradient(135deg,#f59e0b,#eab308);color:#0a0e1a;cursor:pointer;transition:.2s;margin-top:4px}
+.submit-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(245,158,11,.3)}
+.submit-btn:active{transform:scale(.97)}
+.approval-list{display:flex;flex-direction:column;gap:10px}
+.approval-item{background:#1a1f2e;border:1px solid #2a3148;border-radius:12px;padding:14px;display:flex;align-items:center;gap:14px}
+.approval-icon{width:40px;height:40px;background:rgba(239,68,68,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.approval-info{flex:1}
+.approval-info .req{font-size:14px;color:#e2e8f0}
+.approval-info .reason{font-size:11px;color:#6b7280;margin-top:2px}
+.approval-info .time{font-size:10px;color:#4b5563;margin-top:1px}
+.approval-actions{display:flex;gap:8px}
+.approval-btn{padding:8px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:.2s}
+.approval-btn.approve{background:rgba(34,197,94,.15);color:#22c55e}
+.approval-btn.approve:hover{background:rgba(34,197,94,.25)}
+.approval-btn.reject{background:rgba(239,68,68,.15);color:#ef4444}
+.approval-btn.reject:hover{background:rgba(239,68,68,.25)}
+.approval-empty{text-align:center;padding:40px 20px;color:#6b7280;font-size:13px;line-height:1.8}
+</style>
+{% endblock %}
 {% block content %}
 <div class="pg-top fade-in">
   <div class="pg-top-left">
@@ -9,32 +72,128 @@
   </div>
 </div>
 
-<div class="pg-flex wrap gap-3 mb-3 fade-in">
-  <div class="pg-card" style="flex:1;min-width:100px;text-align:center;margin-bottom:0;">
-    <div class="text-lg font-bold text-gold">{{ total_coins or 0 }}</div>
-    <div class="text-xs text-muted mt-1">总积分消耗</div>
-  </div>
-  <div class="pg-card" style="flex:1;min-width:100px;text-align:center;margin-bottom:0;">
-    <div class="text-lg font-bold text-danger">{{ pending }}</div>
-    <div class="text-xs text-muted mt-1">待审批</div>
+<!-- 大数字区 -->
+<div class="coin-hero">
+  <div class="total">{{ total_coins }} <span>分</span></div>
+  <div class="student-balances">
+    {% for sb in student_balances %}
+    <div class="student-balance-item">
+      <span class="name">{{ sb.name }}</span>
+      <span class="bal">{{ sb.balance }}</span>
+    </div>
+    {% endfor %}
   </div>
 </div>
 
-<div class="pg-grid c2" style="gap:16px;">
-  <a href="{{ url_for('parent.coin_records') }}" class="pg-card dash-card" style="text-decoration:none;">
-    <div class="dash-card-icon">📋</div>
-    <div class="dash-card-title">积分流水</div>
-    <div class="dash-card-brief">查看所有积分消费记录</div>
-    <div class="dash-card-arrow">&rarr;</div>
-  </a>
-  <a href="{{ url_for('parent.coin_approvals') }}" class="pg-card dash-card" style="text-decoration:none;position:relative;">
-    <div class="dash-card-icon">✅</div>
-    <div class="dash-card-title">积分审批</div>
-    <div class="dash-card-brief">审核孩子的消费申请</div>
-    <div class="dash-card-arrow">&rarr;</div>
-    {% if pending>0 %}
-    <span class="pg-badge danger" style="position:absolute;top:12px;right:12px;font-size:0.7rem;">{{ pending }}</span>
-    {% endif %}
-  </a>
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" data-tab="records">📋 积分流水</div>
+  <div class="tab" data-tab="reward">🎁 手动奖励</div>
+  <div class="tab" data-tab="approval">✅ 消费审批{% if pending_count>0 %}<span style="margin-left:4px;background:#ef4444;color:#fff;border-radius:8px;padding:1px 6px;font-size:10px;">{{ pending_count }}</span>{% endif %}</div>
 </div>
+
+<!-- Tab 1: 积分流水 -->
+<div class="tab-content active" id="tabRecords">
+  <div class="filter">
+    <form method="GET" action="{{ url_for('parent.coin_overview') }}" style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">
+      <select name="student_id" class="form-input" style="width:auto;flex:1;min-width:100px;">
+        <option value="">全部学生</option>
+        {% for s in students %}
+        <option value="{{ s.id }}" {% if request.args.get('student_id')|int==s.id %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+      <input type="date" name="date_from" class="form-input" style="width:auto;flex:1;min-width:120px;" value="{{ request.args.get('date_from','') }}">
+      <input type="date" name="date_to" class="form-input" style="width:auto;flex:1;min-width:120px;" value="{{ request.args.get('date_to','') }}">
+      <button type="submit" class="submit-btn" style="width:auto;padding:8px 16px;font-size:12px;">筛选</button>
+    </form>
+  </div>
+  <div class="tx-list">
+    {% if records %}
+      {% for r in records %}
+      <div class="tx-item">
+        <div class="tx-icon {% if r.amount>0 %}earn{% else %}spend{% endif %}">
+          {% if r.amount>0 %}📝{% else %}🎮{% endif %}
+        </div>
+        <div class="tx-info">
+          <div class="desc">{{ r.reason or '无描述' }}</div>
+          <div class="time">{{ r.created_at }} · {{ r.student_name }}</div>
+        </div>
+        <span class="tx-amount {% if r.amount>0 %}positive{% else %}negative{% endif %}">{{ '+' if r.amount>0 else '' }}{{ r.amount }}</span>
+        <span class="tx-subject">{{ r.balance_after }}</span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="approval-empty">暂无记录</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Tab 2: 手动奖励 -->
+<div class="tab-content" id="tabReward">
+  <form method="POST" action="{{ url_for('parent.coin_reward') }}" class="reward-form">
+    <div class="form-group">
+      <label>选择学生</label>
+      <select name="student_id" class="form-input" required>
+        <option value="">-- 请选择 --</option>
+        {% for s in students %}
+        <option value="{{ s.id }}">{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>奖励原因</label>
+      <select name="reason" class="form-input" required>
+        <option value="">-- 请选择 --</option>
+        {% for key, val in COIN_REWARDS.items() %}
+        <option value="{{ key }}">{{ key }} ({{ val }}分)</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>奖励积分</label>
+      <input type="number" name="amount" class="form-input amount-input" placeholder="0" min="1" max="1000" required>
+    </div>
+    <button type="submit" class="submit-btn">🎁 给予奖励</button>
+  </form>
+</div>
+
+<!-- Tab 3: 消费审批 -->
+<div class="tab-content" id="tabApproval">
+  <div class="approval-list">
+    {% if pending_approvals %}
+      {% for a in pending_approvals %}
+      <div class="approval-item">
+        <div class="approval-icon">🎮</div>
+        <div class="approval-info">
+          <div class="req">{{ a.student_name }} 消费 <strong>{{ a.cost }}</strong> 分</div>
+          <div class="reason">{{ a.item_name }}</div>
+          <div class="time">{{ a.created_at }}</div>
+        </div>
+        <div class="approval-actions">
+          <form method="POST" action="{{ url_for('parent.coin_approval_action', id=a.id, action='approve') }}" style="display:inline;">
+            <button type="submit" class="approval-btn approve">同意</button>
+          </form>
+          <form method="POST" action="{{ url_for('parent.coin_approval_action', id=a.id, action='reject') }}" style="display:inline;">
+            <button type="submit" class="approval-btn reject">拒绝</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="approval-empty">暂无待审批申请</div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    const tabId = tab.dataset.tab;
+    document.getElementById('tab' + tabId.charAt(0).toUpperCase() + tabId.slice(1)).classList.add('active');
+  });
+});
+</script>
 {% endblock %}

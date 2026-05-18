@@ -354,18 +354,106 @@ def plans_update():
 
 @parent_bp.route('/coin-overview')
 def coin_overview():
-    """积分管理总览"""
+    """积分管理总览（3Tab界面）"""
     if not session.get('parent_logged_in'):
         return redirect(url_for('auth.parent_login'))
     db = get_db()
-    total = db.execute(
-        "SELECT COALESCE(SUM(amount), 0) as total FROM coin_transactions"
-    ).fetchone()['total']
-    pending = db.execute(
+    # 总余额
+    total_row = db.execute(
+        "SELECT COALESCE(SUM(amount),0) as total FROM coin_transactions"
+    ).fetchone()
+    total_coins = total_row['total'] if total_row else 0
+
+    # 各学生余额
+    student_balances = dicts_from_rows(db.execute(
+        "SELECT s.id, s.name, COALESCE(SUM(t.amount),0) as balance "
+        "FROM coin_transactions t JOIN students s ON s.id=t.student_id "
+        "GROUP BY s.id"
+    ).fetchall())
+
+    # 最近100条流水（带学生姓名）
+    records = dicts_from_rows(db.execute(
+        "SELECT t.*, s.name as student_name "
+        "FROM coin_transactions t JOIN students s ON s.id=t.student_id "
+        "ORDER BY t.created_at DESC LIMIT 100"
+    ).fetchall())
+
+    # 待审批数量
+    pending_count = db.execute(
         "SELECT COUNT(*) as cnt FROM coin_approvals WHERE status='pending'"
     ).fetchone()['cnt']
+
+    # 待审批列表（带学生姓名）
+    pending_approvals = dicts_from_rows(db.execute(
+        "SELECT a.*, s.name as student_name "
+        "FROM coin_approvals a JOIN students s ON s.id=a.student_id "
+        "WHERE a.status='pending' ORDER BY a.created_at DESC"
+    ).fetchall())
+
+    # 学生列表（用于奖励表单）
+    students = dicts_from_rows(db.execute(
+        "SELECT * FROM students WHERE is_active=1"
+    ).fetchall())
+
     return render_template('parent/coin_overview.html',
-                           total_coins=abs(total), pending=pending)
+                           total_coins=total_coins,
+                           student_balances=student_balances,
+                           records=records,
+                           pending_count=pending_count,
+                           pending_approvals=pending_approvals,
+                           students=students,
+                           COIN_REWARDS=COIN_REWARDS)
+
+
+@parent_bp.route('/coin-reward', methods=['POST'])
+def coin_reward():
+    """手动奖励积分"""
+    if not session.get('parent_logged_in'):
+        return redirect(url_for('auth.parent_login'))
+
+    student_id = request.form.get('student_id', type=int)
+    reason = request.form.get('reason', '').strip()
+    amount_str = request.form.get('amount', '').strip()
+
+    # 验证
+    if not student_id:
+        flash('请选择学生', 'error')
+        return redirect(url_for('parent.coin_overview'))
+    if not reason:
+        flash('请填写奖励原因', 'error')
+        return redirect(url_for('parent.coin_overview'))
+    if not amount_str:
+        flash('请输入积分数量', 'error')
+        return redirect(url_for('parent.coin_overview'))
+    try:
+        amount = int(amount_str)
+    except ValueError:
+        flash('积分数量必须是整数', 'error')
+        return redirect(url_for('parent.coin_overview'))
+    if amount <= 0:
+        flash('积分数量必须是正整数', 'error')
+        return redirect(url_for('parent.coin_overview'))
+    if amount > 1000:
+        flash('单次奖励不能超过1000积分', 'error')
+        return redirect(url_for('parent.coin_overview'))
+
+    db = get_db()
+    # 查询当前余额
+    cur_balance_row = db.execute(
+        "SELECT COALESCE(SUM(amount),0) as balance FROM coin_transactions WHERE student_id=?",
+        (student_id,)
+    ).fetchone()
+    current_balance = cur_balance_row['balance'] if cur_balance_row else 0
+    balance_after = current_balance + amount
+
+    db.execute(
+        "INSERT INTO coin_transactions (student_id, amount, balance_after, reason) "
+        "VALUES (?,?,?,?)",
+        (student_id, amount, balance_after, reason)
+    )
+    db.commit()
+    flash(f'成功奖励 {amount} 积分', 'success')
+    return redirect(url_for('parent.coin_overview'))
 
 
 @parent_bp.route('/coin-records')
