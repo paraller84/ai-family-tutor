@@ -1,0 +1,167 @@
+{% extends 'pad_base.html' %}
+{% block title %}课程练习 — {{ student.name }}{% endblock %}
+{% block page_id %}wrong_book{% endblock %}
+{% block head_extra %}
+<style>
+:root {
+  --bg: #f0f6ff;
+  --card: #ffffff;
+  --primary: #4f7cff;
+  --primary-light: #e8eeff;
+  --secondary: #ff8a65;
+  --accent: #66bb6a;
+  --text: #2d3436;
+  --text-light: #636e72;
+  --border: #e0e7ff;
+  --radius: 20px;
+  --shadow: 0 2px 16px rgba(79,124,255,0.10);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  color: var(--text);
+}
+.container{max-width:480px;margin:0 auto;padding:16px}
+
+/* ── Top Bar ── */
+.top-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0 16px;
+}
+.back-btn{
+  font-size:24px;cursor:pointer;text-decoration:none;color:var(--text);
+  display:flex;align-items:center;gap:4px;
+  font-weight:500;font-size:16px;
+}
+.page-title{font-size:20px;font-weight:700;}
+.student-info{
+  font-size:13px;color:var(--text-light);
+  display:flex;align-items:center;gap:6px;
+}
+
+/* ── Unit Tabs ── */
+.unit-tabs{
+  display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  white-space:nowrap;
+}
+.unit-tabs::-webkit-scrollbar{display:none}
+.unit-tab{
+  padding:8px 18px;border-radius:20px;font-size:14px;font-weight:500;
+  background:var(--card);color:var(--text-light);border:1.5px solid var(--border);
+  cursor:pointer;transition:all 0.15s;flex-shrink:0;
+}
+.unit-tab.active{
+  background:var(--primary);color:#fff;border-color:var(--primary);
+}
+
+/* ── Unit Groups ── */
+.unit-group{display:none}
+.unit-group.active{display:block}
+
+/* ── Lesson Card ── */
+.lesson-card{
+  background:var(--card);border-radius:14px;padding:14px 16px;
+  box-shadow:var(--shadow);margin-bottom:10px;display:flex;
+  align-items:center;gap:12px;cursor:pointer;text-decoration:none;color:inherit;
+  transition:transform 0.1s;position:relative;overflow:hidden;
+}
+.lesson-card:active{transform:scale(0.98)}
+.lesson-card .color-bar{
+  position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--primary);border-radius:0 4px 4px 0;
+}
+.lesson-card .l-info{flex:1}
+.lesson-card .l-number{font-size:14px;font-weight:600}
+.lesson-card .l-title{font-size:13px;color:var(--text-light);margin-top:2px}
+.lesson-indicator{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:600;flex-shrink:0;
+}
+.lesson-indicator.done{background:#e8f5e9;color:#43a047}
+.lesson-indicator.in-progress{background:#fff8e1;color:#f57f17}
+.lesson-indicator.not-started{background:#f3f4f6;color:#bdbdbd}
+
+/* ── Empty State ── */
+.empty-state{text-align:center;padding:64px 20px;color:var(--text-light)}
+.empty-state .empty-icon{font-size:64px;margin-bottom:12px}
+.empty-state p{font-size:15px;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="container">
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <a href="{{ url_for('student.chinese') }}" class="back-btn">‹ 返回</a>
+  <div class="page-title">课程练习</div>
+  <div class="student-info">
+    <span>{{ student.name }} · {{ student.grade or '三年级' }}</span>
+  </div>
+</div>
+
+{% if units and units|length > 0 %}
+<!-- Unit Tabs -->
+<div class="unit-tabs" id="unitTabs">
+  {% for u in units %}
+  <div class="unit-tab{% if loop.first %} active{% endif %}" data-unit="{{ loop.index0 }}" onclick="switchUnit(this, {{ loop.index0 }})">
+    {{ u.unit_name }}
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Unit Groups -->
+{% for u in units %}
+<div class="unit-group{% if loop.first %} active{% endif %}" data-unit="{{ loop.index0 }}">
+  {% if u.lessons and u.lessons|length > 0 %}
+    {% for l in u.lessons %}
+    <a href="{% if l._has_practice %}{{ url_for('student.schedule_practice', schedule_id=l.id) }}{% else %}#{% endif %}" class="lesson-card"
+       onclick="{% if not l._has_practice %}alert('该课暂无练习');return false{% endif %}">
+      <div class="color-bar"></div>
+      <div class="l-info">
+        <div class="l-number">第{{ l.lesson_number }}课</div>
+        <div class="l-title">{{ l.lesson_title }}</div>
+      </div>
+      {% if l._schedule_status == 'completed' %}
+      <div class="lesson-indicator done">✅</div>
+      {% elif l._schedule_status == 'in_progress' %}
+      <div class="lesson-indicator in-progress">⏳</div>
+      {% else %}
+      <div class="lesson-indicator not-started">⚪</div>
+      {% endif %}
+    </a>
+    {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📖</div>
+    <p>暂无课程练习</p>
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📖</div>
+  <p>暂无课程练习</p>
+</div>
+{% endif %}
+
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function switchUnit(el, idx) {
+  document.querySelectorAll('.unit-tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.unit-group').forEach(function(g) { g.classList.remove('active'); });
+  el.classList.add('active');
+  var group = document.querySelector('.unit-group[data-unit="' + idx + '"]');
+  if (group) group.classList.add('active');
+  // Scroll tab into view
+  el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+}
+</script>
+{% endblock %}

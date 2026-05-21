@@ -1,0 +1,311 @@
+{% extends 'pad_base.html' %}
+{% block title %}拍照批改 — {{ student.name }}{% endblock %}
+{% block page_id %}wrong_book{% endblock %}
+{% block head_extra %}
+<style>
+:root {
+  --bg: #f0f6ff;
+  --card: #ffffff;
+  --primary: #4f7cff;
+  --primary-light: #e8eeff;
+  --secondary: #ff8a65;
+  --accent: #66bb6a;
+  --text: #2d3436;
+  --text-light: #636e72;
+  --border: #e0e7ff;
+  --radius: 20px;
+  --shadow: 0 2px 16px rgba(79,124,255,0.10);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  color: var(--text);
+}
+.container{max-width:480px;margin:0 auto;padding:16px}
+
+/* ── Top Bar ── */
+.top-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0 16px;
+}
+.back-btn{
+  font-size:24px;cursor:pointer;text-decoration:none;color:var(--text);
+  display:flex;align-items:center;gap:4px;
+  font-weight:500;font-size:16px;
+}
+.page-title{font-size:20px;font-weight:700;}
+.student-info{
+  font-size:13px;color:var(--text-light);
+  display:flex;align-items:center;gap:6px;
+}
+
+/* ── Subject Selection ── */
+.subject-row{
+  display:flex;gap:10px;margin-bottom:18px;
+}
+.subject-btn{
+  flex:1;padding:10px 8px;border-radius:12px;text-align:center;
+  font-size:14px;font-weight:500;cursor:pointer;border:none;
+  transition:all 0.15s;
+}
+.subject-btn.active{
+  background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(79,124,255,0.3);
+}
+.subject-btn.inactive{
+  background:var(--card);color:var(--text-light);border:1.5px solid var(--border);
+}
+.subject-btn:active{transform:scale(0.96)}
+
+/* ── Upload Zone ── */
+.upload-zone{
+  border:2.5px dashed var(--border);border-radius:var(--radius);
+  padding:48px 20px;text-align:center;cursor:pointer;
+  background:var(--card);transition:all 0.15s;margin-bottom:16px;
+}
+.upload-zone:hover{border-color:var(--primary);background:var(--primary-light)}
+.upload-zone .uz-icon{font-size:48px;margin-bottom:12px}
+.upload-zone .uz-text{font-size:15px;color:var(--text-light);font-weight:500}
+.upload-zone .uz-sub{font-size:12px;color:var(--text-light);margin-top:4px;opacity:0.7}
+.upload-zone input[type="file"]{display:none}
+.upload-zone .album-btn{
+  display:inline-block;margin-top:12px;padding:8px 20px;
+  background:var(--primary-light);color:var(--primary);border-radius:10px;
+  font-size:13px;font-weight:500;border:none;cursor:pointer;
+}
+
+/* ── Result Area ── */
+.result-area{
+  display:none;background:var(--card);border-radius:var(--radius);
+  padding:20px 18px;box-shadow:var(--shadow);margin-bottom:16px;
+}
+.result-area .ra-progress{
+  text-align:center;padding:24px 0;color:var(--text-light);
+}
+.result-area .ra-progress .spinner{
+  width:36px;height:36px;border:3px solid var(--border);
+  border-top-color:var(--primary);border-radius:50%;
+  margin:0 auto 12px;animation:spin 0.8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result-area .ra-summary{
+  display:flex;gap:16px;margin-bottom:14px;justify-content:center;
+}
+.result-area .ra-stat{
+  text-align:center;padding:10px 20px;border-radius:12px;
+  background:var(--bg);flex:1;
+}
+.result-area .ra-stat .num{font-size:24px;font-weight:700}
+.result-area .ra-stat .label{font-size:12px;color:var(--text-light);margin-top:2px}
+.result-area .ra-stat.correct .num{color:var(--accent)}
+.result-area .ra-stat.wrong .num{color:#e53935}
+.result-area .ra-items{margin-bottom:14px}
+.result-area .ra-item{
+  display:flex;align-items:center;gap:10px;padding:10px 0;
+  border-bottom:1px solid var(--border);
+}
+.result-area .ra-item:last-child{border-bottom:none}
+.result-area .ra-item .ra-char{font-size:18px;font-weight:600;width:36px;text-align:center}
+.result-area .ra-item .ra-char.wrong{color:#e53935}
+.result-area .ra-item .ra-char.correct{color:var(--accent)}
+.result-area .ra-item .ra-answer{font-size:13px;color:var(--text-light)}
+.result-area .ra-item .ra-answer .correct-ans{color:var(--accent);font-weight:600}
+.ra-save-btn{
+  width:100%;padding:14px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,var(--accent),#43a047);color:#fff;
+  font-size:16px;font-weight:600;cursor:pointer;transition:opacity 0.15s;
+}
+.ra-save-btn:active{opacity:0.8}
+.ra-save-btn:disabled{opacity:0.5;cursor:not-allowed}
+.ra-preview-img{
+  width:100%;border-radius:12px;margin-bottom:14px;
+  max-height:300px;object-fit:contain;background:#f5f5f5;
+}
+
+/* ── History Section ── */
+.history-section{
+  background:var(--card);border-radius:var(--radius);padding:18px;
+  box-shadow:var(--shadow);margin-bottom:16px;
+}
+.history-section .hs-title{
+  font-size:15px;font-weight:600;margin-bottom:12px;
+}
+.history-section .hs-empty{
+  text-align:center;padding:24px 0;color:var(--text-light);font-size:14px;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="container">
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <a href="{{ url_for('student.home') }}" class="back-btn">‹ 返回</a>
+  <div class="page-title">📸 拍照批改</div>
+  <div class="student-info">
+    <span>{{ student.name }} · {{ student.grade or '三年级' }}</span>
+  </div>
+</div>
+
+<!-- Subject Selection -->
+<div class="subject-row" id="subjectRow">
+  <button class="subject-btn active" data-subject="chinese" onclick="selectSubject(this, 'chinese')">语文</button>
+  <button class="subject-btn inactive" data-subject="math" onclick="selectSubject(this, 'math')">数学</button>
+  <button class="subject-btn inactive" data-subject="english" onclick="selectSubject(this, 'english')">英语</button>
+</div>
+
+<!-- Upload Zone -->
+<div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+  <div class="uz-icon">📷</div>
+  <div class="uz-text">点击拍照或选择照片</div>
+  <div class="uz-sub">支持 JPG / PNG 格式</div>
+  <button type="button" class="album-btn" onclick="event.stopPropagation();document.getElementById('fileInput').click();">📁 从相册选择</button>
+  <input type="file" id="fileInput" accept="image/*" capture="environment" onchange="handleFileUpload(this)">
+</div>
+
+<!-- Result Area -->
+<div class="result-area" id="resultArea">
+  <div id="resultProgress" class="ra-progress">
+    <div class="spinner"></div>
+    <div>AI批改中...</div>
+  </div>
+  <div id="resultContent" style="display:none">
+    <img id="previewImg" class="ra-preview-img" src="" alt="上传图片">
+    <div class="ra-summary">
+      <div class="ra-stat correct">
+        <div class="num" id="correctCount">0</div>
+        <div class="label">✅ 正确</div>
+      </div>
+      <div class="ra-stat wrong">
+        <div class="num" id="wrongCount">0</div>
+        <div class="label">❌ 错误</div>
+      </div>
+    </div>
+    <div class="ra-items" id="wrongItems"></div>
+    <button class="ra-save-btn" id="saveBtn" onclick="saveToWrongBook()">📥 确认入库</button>
+  </div>
+</div>
+
+<!-- History Section -->
+<div class="history-section">
+  <div class="hs-title">📋 最近批改记录</div>
+  <div class="hs-empty">暂无批改记录</div>
+</div>
+
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+var selectedSubject = 'chinese';
+var currentResult = null;
+
+function selectSubject(el, subject) {
+  document.querySelectorAll('.subject-btn').forEach(function(b) {
+    b.className = 'subject-btn inactive';
+  });
+  el.className = 'subject-btn active';
+  selectedSubject = subject;
+}
+
+function handleFileUpload(input) {
+  var file = input.files[0];
+  if (!file) return;
+
+  // Show preview
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('previewImg').src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+
+  // Show result area with progress
+  var resultArea = document.getElementById('resultArea');
+  resultArea.style.display = 'block';
+  document.getElementById('resultProgress').style.display = 'block';
+  document.getElementById('resultContent').style.display = 'none';
+
+  // Upload
+  var formData = new FormData();
+  formData.append('photo', file);
+  formData.append('subject', selectedSubject);
+
+  fetch('/student/photo-correction/upload', {
+    method: 'POST',
+    body: formData,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    document.getElementById('resultProgress').style.display = 'none';
+    document.getElementById('resultContent').style.display = 'block';
+
+    if (data.error) {
+      document.getElementById('wrongItems').innerHTML = '<div style="text-align:center;padding:16px;color:#e53935">' + data.error + '</div>';
+      return;
+    }
+
+    document.getElementById('correctCount').textContent = data.correct_count || 0;
+    document.getElementById('wrongCount').textContent = data.wrong_count || 0;
+
+    currentResult = data;
+
+    var itemsHtml = '';
+    if (data.wrong_items && data.wrong_items.length > 0) {
+      data.wrong_items.forEach(function(item) {
+        itemsHtml +=
+          '<div class="ra-item">' +
+            '<div class="ra-char wrong">' + (item.written || '?') + '</div>' +
+            '<div class="ra-answer">你写：<span style="color:#e53935">' + (item.written || '') + '</span>' +
+            ' → 正确：<span class="correct-ans">' + (item.correct || '') + '</span></div>' +
+          '</div>';
+      });
+    } else {
+      itemsHtml = '<div style="text-align:center;padding:16px;color:var(--accent);font-weight:500">🎉 全部正确！</div>';
+    }
+    document.getElementById('wrongItems').innerHTML = itemsHtml;
+    document.getElementById('saveBtn').disabled = !(data.wrong_items && data.wrong_items.length > 0);
+  })
+  .catch(function(e) {
+    document.getElementById('resultProgress').style.display = 'none';
+    document.getElementById('resultContent').style.display = 'block';
+    document.getElementById('wrongItems').innerHTML = '<div style="text-align:center;padding:16px;color:#e53935">批改失败，请重试</div>';
+    console.error(e);
+  });
+
+  input.value = '';
+}
+
+function saveToWrongBook() {
+  if (!currentResult || !currentResult.wrong_items || currentResult.wrong_items.length === 0) return;
+
+  var btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ 保存中...';
+
+  fetch('/student/photo-correction/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+    body: JSON.stringify({ result: currentResult, subject: selectedSubject })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (data.ok) {
+      btn.textContent = '✅ 已入库';
+      btn.style.background = '#e8f5e9';
+      btn.style.color = '#43a047';
+    } else {
+      btn.disabled = false;
+      btn.textContent = '📥 确认入库';
+      alert(data.error || '保存失败，请重试');
+    }
+  })
+  .catch(function(e) {
+    btn.disabled = false;
+    btn.textContent = '📥 确认入库';
+    alert('保存失败，请重试');
+    console.error(e);
+  });
+}
+</script>
+{% endblock %}

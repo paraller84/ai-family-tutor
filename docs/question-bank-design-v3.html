@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIFamilyTutor 题库设计方案 v3 — LLM驱动出题 + 反馈闭环</title>
+<style>
+  body { background:#0d1117; color:#c9d1d9; font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; margin:0; padding:30px; }
+  h1 { color:#58a6ff; font-size:28px; border-bottom:1px solid #21262d; padding-bottom:12px; }
+  h2 { color:#58a6ff; font-size:20px; margin-top:32px; }
+  h3 { color:#f0883e; font-size:16px; margin-top:24px; }
+  h4 { color:#d2a8ff; font-size:14px; margin-top:18px; }
+  .meta { color:#8b949e; font-size:13px; margin-bottom:24px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0 20px; font-size:13px; }
+  th { background:#161b22; color:#58a6ff; text-align:left; padding:8px 12px; border:1px solid #30363d; font-weight:600; }
+  td { padding:8px 12px; border:1px solid #30363d; vertical-align:top; }
+  tr:nth-child(even) { background:#0d1117; }
+  tr:nth-child(odd) { background:#161b22; }
+  .pk { color:#f0883e; font-weight:600; }
+  .fk { color:#7ee787; }
+  .uniq { color:#d2a8ff; }
+  .highlight { background:#1f6feb33; border:1px solid #1f6feb66; border-radius:8px; padding:16px; margin:16px 0; }
+  .warn { background:#d2992233; border:1px solid #d2992266; border-radius:6px; padding:10px 14px; margin:10px 0; font-size:13px; }
+  .info { background:#1f6feb22; border:1px solid #1f6feb66; border-radius:6px; padding:10px 14px; margin:10px 0; font-size:13px; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:12px; font-size:13px; color:#8b949e; overflow-x:auto; }
+  .flow-box { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px; margin:16px 0; }
+  .flow-step { display:inline-block; padding:6px 12px; margin:3px; border-radius:6px; font-size:12px; }
+  .step-in { background:#1f6feb22; border:1px solid #1f6feb66; }
+  .step-llm { background:#d2992233; border:1px solid #d2992266; }
+  .step-out { background:#23863633; border:1px solid #23863666; }
+  .step-fb { background:#da363333; border:1px solid #da363366; }
+</style>
+</head>
+<body>
+
+<h1>AIFamilyTutor 题库设计方案 v3</h1>
+<div class="meta">核心变化：系统是"上下文策展人"，LLM是"出题引擎"，反馈是"优化燃料"<br>2026-05-16 | v2 → v3 重构</div>
+
+<h2>一、v2 → v3 的认知升级</h2>
+
+<table>
+  <tr><th>维度</th><th>v2（错误假设）</th><th>v3（修正）</th></tr>
+  <tr>
+    <td>出题逻辑</td>
+    <td>试卷分析 → 结构化模型 → 程序化填空出题</td>
+    <td><strong>试卷分析 → 上下文 → LLM基于分析结果+课本内容出题</strong></td>
+  </tr>
+  <tr>
+    <td>系统职责</td>
+    <td>存储规则、执行规则</td>
+    <td><strong>准备LLM的"出题上下文包"，收集反馈迭代</strong></td>
+  </tr>
+  <tr>
+    <td>模型角色</td>
+    <td>策略模板</td>
+    <td><strong>出题上下文的一部分——告诉LLM"考试是什么风格"</strong></td>
+  </tr>
+  <tr>
+    <td>难度控制</td>
+    <td>静态难度标签</td>
+    <td><strong>基于学生答题数据的动态难度校准</strong></td>
+  </tr>
+  <tr>
+    <td>题库本质</td>
+    <td>存储所有题目</td>
+    <td><strong>缓存+反馈追踪器（不必存所有题，核心是记录"出过什么+答得如何"）</strong></td>
+  </tr>
+</table>
+
+<h2>二、核心架构：LLM出题上下文包</h2>
+
+<div class="highlight">
+<strong>系统给LLM准备的这个"上下文包"决定了出题质量，是设计的核心。</strong>
+</div>
+
+<p>每次预生成调用 DeepSeek（擅长小学语文出题）时，需要提供以下信息：</p>
+
+<pre>
+┌─────────────────────────────────────────────────┐
+│              LLM 出题上下文包                      │
+├─────────────────────────────────────────────────┤
+│  1️⃣ 【真实考题样例】                              │
+│     ← 从 exam_questions 中选几道代表性题目         │
+│     目的：让LLM知道"这种卷子的题目长什么样"         │
+│                                                   │
+│  2️⃣ 【试卷分析摘要】                              │
+│     ← 从 exam_analysis 读取题型分布/知识点分布      │
+│     目的：让LLM知道"按什么结构出题"                 │
+│                                                   │
+│  3️⃣ 【课本内容源】                                │
+│     ← 当前要出题的知识点对应的课本内容               │
+│     如：要出"看拼音写词语" → 提供 textbook_words    │
+│     如：要出"古诗填空" → 提供 textbook_lesson_texts │
+│                                                   │
+│  4️⃣ 【学生画像】                                  │
+│     ← 近期正确率、薄弱知识点、已练过的题              │
+│     目的：让LLM校准难度、避免重复                    │
+│                                                   │
+│  5️⃣ 【教师指令】                                  │
+│     ← "出8道看拼音写词语，难度适中，               │
+│        从第17-24课本课词库选材"                     │
+└─────────────────────────────────────────────────┘</pre>
+
+<h2>三、系统组件设计</h2>
+
+<h3>3.1 整体数据流</h3>
+
+<div class="flow-box">
+  <span class="flow-step step-in">📸 试卷OCR</span> →
+  <span class="flow-step step-in">🤖 AI分析<br>产出分析摘要</span> →
+  <span class="flow-step step-in">📋 exam_analysis<br>存储分析结果</span><br>
+  <span class="flow-step step-in">📚 课本内容</span> →
+  <span class="flow-step step-in">📖 textbook_*</span><br>
+  <span class="flow-step step-in">📊 学生答题数据</span> →
+  <span class="flow-step step-in">📈 practice_records</span><br>
+  <span style="display:inline-block; margin:6px 0; font-size:13px; color:#8b949e;">↓ 预生成时组装 ↓</span><br>
+  <span class="flow-step step-llm">🧩 系统组装"出题上下文包"</span> →
+  <span class="flow-step step-llm">🤖 DeepSeek<br>（小学语文出题专家）</span> →
+  <span class="flow-step step-out">📝 生成题目JSON</span><br>
+  <span class="flow-step step-out">🗄️ question_bank<br>缓存+统计</span> →
+  <span class="flow-step step-out">🎯 每日练习</span> →
+  <span class="flow-step step-fb">📊 答题记录</span> →
+  <span class="flow-step step-fb">🔄 反馈循环<br>→ 下次上下文包优化</span>
+</div>
+
+<h3>3.2 exam_analysis — 试卷分析结果表</h3>
+<p><strong>新核心表。</strong>取代 v2 的 exam_models。存储AI对一张试卷的完整分析结果，是LLM出题上下文的"原材料"。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td>1</td></tr>
+  <tr><td>paper_id</td><td>INTEGER</td><td>关联试卷ID [FK→exam_papers.id]</td><td>1</td></tr>
+  <tr><td>analysis_version</td><td>TEXT</td><td>AI分析模型版本，追踪分析质量迭代</td><td>'v1'</td></tr>
+  <tr><td colspan="4"><hr></td></tr>
+  <tr><td colspan="4" style="background:#1f6feb22;"><strong>↓ 以下全部是AI分析产出的JSON结构 ↓</strong></td></tr>
+  <tr><td><strong>exam_summary</strong></td><td>TEXT(JSON)</td><td><strong>试卷概要</strong>：总分、大题数、每大题的名称/题型/题量/分值</td><td><em>见例1</em></td></tr>
+  <tr><td><strong>question_type_breakdown</strong></td><td>TEXT(JSON)</td><td><strong>题型明细</strong>：每种题型有几道、总分占比</td><td><em>见例2</em></td></tr>
+  <tr><td><strong>knowledge_point_coverage</strong></td><td>TEXT(JSON)</td><td><strong>知识点覆盖分析</strong>：哪些知识点被考到、各多少分</td><td><em>见例3</em></td></tr>
+  <tr><td><strong>difficulty_assessment</strong></td><td>TEXT(JSON)</td><td><strong>整体难度评估</strong>：基础/中等/挑战题占比</td><td><em>见例4</em></td></tr>
+  <tr><td><strong>question_patterns</strong></td><td>TEXT(JSON)</td><td><strong>出题规律描述</strong>：自然语言描述的"这张试卷是怎么出题的"</td><td><em>见例5</em></td></tr>
+  <tr><td><strong>representative_samples</strong></td><td>TEXT(JSON)</td><td><strong>代表性题目索引</strong>：每种题型选1-2道代表性题目存入（题目ID列表）</td><td><em>见例6</em></td></tr>
+  <tr><td colspan="4"><hr></td></tr>
+  <tr><td>raw_analysis</td><td>TEXT(JSON)</td><td>AI的完整原始分析输出（完整JSON保留）</td><td></td></tr>
+  <tr><td>analyzed_at</td><td>TEXT</td><td>分析时间</td><td></td></tr>
+</table>
+
+<h4>JSON 示例（实际存储）：</h4>
+
+<pre><strong>例1 — exam_summary</strong>
+{
+  "total_score": 100,
+  "sections": [
+    {"name": "看拼音写词语", "count": 8, "score": 16, "question_type":"pinyin_to_word"},
+    {"name": "给加点字选择正确读音", "count": 6, "score": 12, "question_type":"pronunciation_choice"},
+    {"name": "补充词语并选词填空", "count": 4, "score": 12, "question_type":"word_completion"},
+    {"name": "按要求改写句子", "count": 4, "score": 12, "question_type":"sentence_transform"},
+    {"name": "根据课文内容填空", "count": 6, "score": 18, "question_type":"lesson_fill"},
+    {"name": "阅读理解", "count": 3, "score": 18, "question_type":"reading_comprehension"},
+    {"name": "习作", "count": 1, "score": 12, "question_type":"composition"}
+  ]
+}
+
+<strong>例2 — question_type_breakdown</strong>
+{
+  "pinyin_to_word": {"count": 8, "total_score": 16, "percentage": 16},
+  "pronunciation_choice": {"count": 6, "total_score": 12, "percentage": 12},
+  "word_completion": {"count": 4, "total_score": 12, "percentage": 12},
+  ...
+}
+
+<strong>例3 — knowledge_point_coverage</strong>
+{
+  "char_write": {"sections": [1], "total_score": 16, "tested_chars": ["世界","春天","祖国",...]},
+  "char_recognize": {"sections": [2], "total_score": 12, "tested_chars": ["承担","骄傲",...]},
+  "word_collocation": {"sections": [3], "total_score": 12},
+  "sentence_making": {"sections": [4], "total_score": 12},
+  "lesson_memorization": {"sections": [5], "total_score": 18},
+  "reading_lesson": {"sections": [6], "total_score": 18},
+  "composition": {"sections": [7], "total_score": 12}
+}
+
+<strong>例4 — difficulty_assessment</strong>
+{
+  "overall_level": "medium",
+  "easy_count": 18, "medium_count": 12, "hard_count": 6,
+  "easy_percentage": 50, "medium_percentage": 33, "hard_percentage": 17,
+  "details": "基础题主要是拼音和字词（第1-2题），中等题集中在句子和课内填空（第3-5题），挑战题是阅读理解和习作（第6-7题）"
+}
+
+<strong>例5 — question_patterns（出题规律，自然语言描述）</strong>
+{
+  "pattern_summary": "这是一份标准的三年级下册期中考试卷。题目设计遵循'字词→句子→课文→阅读→作文'的梯度。字词部分从课本词库中选取了常见词语，句子部分考察了陈述句与反问句的转换，阅读理解选自课内重点段落，习作为半命题记叙文。",
+  "pinyin_to_word": "典型考法：给出拼音，让学生写词语。选材范围主要是本单元会写字组成的词语。",
+  "pronunciation_choice": "典型考法：给多音字/易读错的字提供2-4个读音选项。通常考察会认字中的多音字。",
+  "reading_comprehension": "选取课文中的片段，问3个问题：概括大意、理解词语含义、结合生活谈感受。"
+}
+
+<strong>例6 — representative_samples（代表性题目索引）</strong>
+{
+  "pinyin_to_word": {"sample_ids": [1, 2, 3]},
+  "pronunciation_choice": {"sample_ids": [4]},
+  "word_completion": {"sample_ids": [5]},
+  ...
+}</pre>
+
+<h3>3.3 question_bank — 统一题库（重新设计）</h3>
+<p>不是所有题目的全集，而是<strong>已生成题目的缓存 + 答题统计追踪器</strong>。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>用途</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td></td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td></td></tr>
+  <tr><td>source_exam_id</td><td>INTEGER</td><td>来源试卷分析ID [FK→exam_analysis.id]</td><td>知道这道题是根据哪份试卷的分析生成的</td></tr>
+  <tr><td>question_type</td><td>TEXT</td><td>题型编码</td><td>筛选时用</td></tr>
+  <tr><td>knowledge_point_id</td><td>INTEGER</td><td>知识点ID [FK→knowledge_points.id]</td><td>标签用</td></tr>
+  <tr><td>difficulty_assigned</td><td>INTEGER</td><td>LLM出题时给的初始难度（1-5）</td><td>初始值</td></tr>
+  <tr><td>difficulty_effective</td><td>REAL</td><td>基于学生实际答题推算的有效难度</td><td><strong>动态校准后</strong></td></tr>
+  <tr><td>question_text</td><td>TEXT</td><td>题目文字</td><td></td></tr>
+  <tr><td>choices</td><td>TEXT</td><td>选项（JSON，选择题用）</td><td></td></tr>
+  <tr><td>answer</td><td>TEXT</td><td>标准答案</td><td></td></tr>
+  <tr><td>content_ref</td><td>TEXT</td><td>关联课本内容标识、知识点对应的字/词/课文</td><td>用于LLM出题时上下文参考</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>适用学期</td><td></td></tr>
+  <tr><td>generated_at</td><td>TEXT</td><td>生成时间</td><td></td></tr>
+  <tr><td>status</td><td>TEXT</td><td>active / archived</td><td></td></tr>
+  <tr><td colspan="4"><span class="uniq">UNIQUE(student_id, question_text, semester)</span></td></tr>
+</table>
+
+<h3>3.4 practice_records — 答题记录表</h3>
+<p><strong>反馈闭环的核心数据源。</strong>记录每次练习中学生每道题的答题结果。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>用途</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td></td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td></td></tr>
+  <tr><td>session_id</td><td>INTEGER</td><td>练习会话ID [FK→practice_sessions.id]</td><td>关联到哪次练习</td></tr>
+  <tr><td>question_id</td><td>INTEGER</td><td>题库题目ID [FK→question_bank.id]</td><td>关联到哪道题</td></tr>
+  <tr><td>student_answer</td><td>TEXT</td><td>学生答案原文</td><td></td></tr>
+  <tr><td>is_correct</td><td>INTEGER</td><td>是否正确：1=对，0=错</td><td><strong>难度校准的关键字段</strong></td></tr>
+  <tr><td>time_spent</td><td>INTEGER</td><td>答题耗时（秒）</td><td>辅助判断：非常慢的也算"有困难"</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>答题时间</td><td></td></tr>
+  <tr><td colspan="4" class="uniq">UNIQUE(session_id, question_id)</td></tr>
+</table>
+
+<h3>3.5 难度校准引擎 — 反馈循环</h3>
+
+<p><strong>每道题有两种难度：</strong></p>
+<table>
+  <tr><th>难度</th><th>来源</th><th>意义</th></tr>
+  <tr><td><code>difficulty_assigned</code></td><td>LLM生成时标注的初始难度</td><td>LLM的预判（不一定准）</td></tr>
+  <tr><td><code>difficulty_effective</code></td><td>基于学生的实际答题数据计算</td><td><strong>真正的难度</strong>从答题记录推算</td></tr>
+</table>
+
+<p><strong>有效难度的计算公式：</strong></p>
+<pre>
+difficulty_effective = 1 + (1 - correct_rate) × 4
+
+其中 correct_rate = correct_count / (correct_count + wrong_count)
+
+示例：
+  - 答了5次，全对 → correct_rate=1.0 → difficulty_effective=1（最简单）
+  - 答了5次，错2次 → correct_rate=0.6 → difficulty_effective=2.6
+  - 答了5次，全错 → correct_rate=0 → difficulty_effective=5（最难）
+
+注意：答题次数≥3时才计算 effective，不足则沿用 assigned
+</pre>
+
+<p><strong>反馈到出题上下文：</strong></p>
+<pre>
+下次预生成时，系统给LLM的"学生画像"包括：
+  ├── 当前正确率：68%
+  ├── 薄弱知识点：近义词（正确率35%）、成语（正确率42%）
+  ├── 能力强项：看拼音写词语（正确率92%）
+  ├── 难度反馈：上次出的"word_collocation"偏难（实际正确率仅25%）
+  └── 指令："出题时对近义词部分降低难度至基础级别"
+</pre>
+
+<h2>四、LLM出题上下文包的完整结构</h2>
+
+<p>这是<strong>系统给DeepSeek的最终提示词</strong>的设计结构。系统的职责就是组装好这个包：</p>
+
+<pre>
+📦 出题上下文包（组装逻辑）
+
+=== 1. 系统角色（固定） ===
+"你是一位经验丰富的小学语文出题专家，擅长三年级语文命题..."
+
+=== 2. 试卷分析摘要（← exam_analysis） ===
+来自最近分析的试卷：
+  - 题型分布：看拼音写词语(8题)、选读音(6题)、词语填空(4题)...
+  - 题型考查对照表：pinyin_to_word → 会写字, pronunciation_choice → 会认字...
+  - 整体难度：60%基础 + 30%中等 + 10%挑战
+
+=== 3. 代表性真题样例（← exam_questions → representative_samples） ===
+（每种类别展示1-2道真实考题作为参考，让LLM知道"长什么样"）
+
+=== 4. 课本内容源（← textbook_*） ===
+当前学期内容：
+  第17课《燕子》——会写字：凑、拂、集、聚、形、掠...
+  第18课《荷花》——会写字：胀、瓣、蓬、姿、势...
+
+=== 5. 学生画像（← practice_records 统计） ===
+整体正确率：72%
+薄弱知识点：近义词(35%) → 需要更多练习
+优势知识点：看拼音写词语(92%) → 可以跳过基础题
+上次已出范围：第17-18课词语（已练过），这次从第19-20课取材
+
+=== 6. 出题指令 ===
+目前知识点缺口：
+  - pinyin_to_word：缺8道（建议从第19-20课取材）
+  - pronunciation_choice：缺6道（建议从第17-20课会认字中选）
+  - word_completion：缺4道
+请在输出前：不要与已有题库重复（列出前3次已出的题以防重复）
+难度要求：基础60%、中等30%、挑战10%
+
+=== 7. 输出格式要求（Schema） ===
+[
+  {
+    "question_type": "pinyin_to_word",
+    "question_text": "看拼音写词语：wǔ dǎo",
+    "answer": "舞蹈",
+    "difficulty": 2,
+    "knowledge_point_id": 2,
+    "content_ref": "3下/19/舞蹈"
+  },
+  ...
+]
+</pre>
+
+<h2>五、LLM上下文包的组装逻辑（数据结构对应）</h2>
+
+<table>
+  <tr><th>上下文包组成部分</th><th>数据来源表</th><th>组装逻辑</th></tr>
+  <tr>
+    <td>试卷分析摘要</td>
+    <td>exam_analysis.question_type_breakdown</td>
+    <td>取最新的试卷分析结果（或人工指定）</td>
+  </tr>
+  <tr>
+    <td>代表性真题样例</td>
+    <td>exam_analysis.representative_samples → exam_questions</td>
+    <td>按题型从样本中取1-2道</td>
+  </tr>
+  <tr>
+    <td>课本内容源</td>
+    <td>textbook_chars / textbook_words / textbook_lesson_texts</td>
+    <td>根据出题范围（单元/课）筛选</td>
+  </tr>
+  <tr>
+    <td>学生整体正确率</td>
+    <td>practice_records 聚合查询</td>
+    <td>SELECT is_correct, question_type, knowledge_point_id</td>
+  </tr>
+  <tr>
+    <td>薄弱知识点</td>
+    <td>practice_records + knowledge_points</td>
+    <td>按knowledge_point分组算正确率，排序取最差</td>
+  </tr>
+  <tr>
+    <td>已出题范围防重</td>
+    <td>question_bank.last_used_date</td>
+    <td>最近7天出过的同知识点同题型题目列表</td>
+  </tr>
+  <tr>
+    <td>出题指令（用户/系统）</td>
+    <td>配置 / practice_sessions</td>
+    <td>用户选的练习类型 + 范围</td>
+  </tr>
+</table>
+
+<h2>六、系统职责 vs LLM职责</h2>
+
+<table>
+  <tr><th style="background:#1f6feb22;">系统职责（我设计）</th><th style="background:#d2992233;">LLM职责（DeepSeek）</th></tr>
+  <tr>
+    <td>
+      • OCR识别试卷<br>
+      • AI分析试卷 → 产出结构化分析<br>
+      • 存储分析结果（exam_analysis）<br>
+      • 存储课本内容（textbook_*）<br>
+      • 记录答题数据（practice_records）<br>
+      • 组装出题上下文包（7个模块）<br>
+      • 调用DeepSeek API<br>
+      • 校验LLM输出格式<br>
+      • 入库缓存（question_bank）<br>
+      • 统计反馈 → 更新难度
+    </td>
+    <td>
+      • 理解试卷分析结果<br>
+      • 参考真实考题样例<br>
+      • 按课本内容生成新题目<br>
+      • 考虑学生薄弱点校准难度<br>
+      • 避免与已出题重复<br>
+      • 输出结构化JSON<br>
+      • 确保答案正确
+    </td>
+  </tr>
+</table>
+
+<h2>七、数据结构变更总结</h2>
+
+<table>
+  <tr><th>操作</th><th>表名</th><th>核心字段（新增/变更）</th></tr>
+  <tr>
+    <td style="border-left:3px solid #3fb950;">✅ 保留</td>
+    <td>students, textbook_units, textbook_lessons, textbook_chars, textbook_words, textbook_lesson_texts, training_*, knowledge_points, exam_papers, practice_sessions</td>
+    <td>基本不变（课本/培训库作为出题内容源）</td>
+  </tr>
+  <tr>
+    <td style="border-left:3px solid #f0883e;">🟡 重设计</td>
+    <td><strong>exam_questions</strong></td>
+    <td>移除旧设计中的programmatic字段（knowledge_point_mapping等），保留原始题目+代表性样例索引</td>
+  </tr>
+  <tr>
+    <td style="border-left:3px solid #f0883e;">🟡 重设计</td>
+    <td><strong>question_bank</strong></td>
+    <td>从"全量题库"改为"生成缓存+统计追踪"，新增difficulty_assigned/difficulty_effective双轨制</td>
+  </tr>
+  <tr>
+    <td style="border-left:3px solid #58a6ff;">🆕 新建</td>
+    <td><strong>exam_analysis</strong></td>
+    <td>替代v2的exam_models。存储AI对试卷的结构化分析结果，是LLM出题上下文的核心原材料</td>
+  </tr>
+  <tr>
+    <td style="border-left:3px solid #58a6ff;">🆕 新建</td>
+    <td><strong>practice_records</strong></td>
+    <td>每题答题记录。反馈闭环的数据基础，用于难度校准和出题优化</td>
+  </tr>
+  <tr>
+    <td style="border-left:3px solid #8b949e;">⚪ 可选</td>
+    <td>generation_jobs</td>
+    <td>预生成日志（可选，首次可先不做）</td>
+  </tr>
+</table>
+
+<h2>八、v3 核心设计原则</h2>
+
+<ol>
+  <li><strong>系统不做出题决策，只做上下文策展</strong>——LLM才是出题引擎，系统负责把最完整的上下文喂给它</li>
+  <li><strong>反馈闭环是系统价值所在</strong>——答题记录 + 难度校准是系统比纯LLM调用更有价值的增量</li>
+  <li><strong>exam_analysis 是出题基因</strong>——试卷分析产出的是结构化描述，而不是程序化规则</li>
+  <li><strong>双轨难度制</strong>——LLM标注的初始难度 vs 实际答题推算的有效难度，后者更可信</li>
+  <li><strong>question_bank 是缓存不是全集</strong>——存近期生成+有统计数据的题目即可，不必无限膨胀</li>
+</ol>
+
+</body>
+</html>

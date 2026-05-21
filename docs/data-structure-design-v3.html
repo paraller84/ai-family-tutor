@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIFamilyTutor 数据结构设计方案 v3.0</title>
+<style>
+  body { background:#0d1117; color:#c9d1d9; font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; margin:0; padding:30px; }
+  h1 { color:#58a6ff; font-size:28px; border-bottom:1px solid #21262d; padding-bottom:12px; }
+  h2 { color:#58a6ff; font-size:20px; margin-top:32px; }
+  h3 { color:#f0883e; font-size:16px; margin-top:24px; }
+  .meta { color:#8b949e; font-size:13px; margin-bottom:24px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0 20px; font-size:13px; }
+  th { background:#161b22; color:#58a6ff; text-align:left; padding:8px 12px; border:1px solid #30363d; font-weight:600; }
+  td { padding:8px 12px; border:1px solid #30363d; vertical-align:top; }
+  tr:nth-child(even) { background:#0d1117; }
+  tr:nth-child(odd) { background:#161b22; }
+  .pk { color:#f0883e; font-weight:600; }
+  .fk { color:#7ee787; }
+  .uniq { color:#d2a8ff; }
+  .note { color:#8b949e; font-size:12px; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px; font-weight:600; margin-right:4px; }
+  .badge-blue { background:#1f6feb33; color:#58a6ff; border:1px solid #1f6feb66; }
+  .badge-green { background:#23863633; color:#3fb950; border:1px solid #23863666; }
+  .badge-orange { background:#d2992233; color:#d29922; border:1px solid #d2992266; }
+  .er-diagram { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:20px; margin:16px 0; font-family: 'Courier New', monospace; font-size:13px; line-height:1.6; color:#c9d1d9; }
+  .er-diagram .table-box { margin:8px 0; }
+  .er-diagram .tb-name { color:#58a6ff; font-weight:600; }
+  .er-diagram .tb-fields { color:#8b949e; }
+  .er-diagram .arrow { color:#f0883e; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px; font-weight:600; margin-right:4px; background:#21262d; color:#c9d1d9; }
+</style>
+</head>
+<body>
+
+<h1>AIFamilyTutor 数据结构设计方案 v3.0</h1>
+<div class="meta">更新于 2026-05-16 • 三库隔离架构（课本/试卷/培训资料）</div>
+
+<h2>一、三库架构总览</h2>
+
+<p>语文练习有三个独立的输入源，各自独立存储，互不干扰。表名以三字母前缀区分来源。</p>
+
+<table>
+  <tr><th>来源</th><th>中文名</th><th>前缀</th><th>存储内容</th><th>组织层级</th></tr>
+  <tr><td><span class="badge badge-blue">📚</span></td><td><strong>课本库</strong></td><td><code>textbook_</code></td><td>字 + 词</td><td>年级 → 单元 → 课（3层）</td></tr>
+  <tr><td><span class="badge badge-green">📋</span></td><td><strong>试卷库</strong></td><td><code>exam_</code></td><td>题目（含答案）</td><td>试卷编号 → 题型（2层）</td></tr>
+  <tr><td><span class="badge badge-orange">📖</span></td><td><strong>培训资料库</strong></td><td><code>training_</code></td><td>字 + 词（无完整题目）</td><td>资料名 → 单元（2层）</td></tr>
+</table>
+
+<h2>二、ER 关系图</h2>
+
+<div class="er-diagram">
+<pre style="font-family:'Courier New',monospace; font-size:13px; line-height:1.5; color:#c9d1d9; background:#161b22; padding:16px; border-radius:8px; border:1px solid #30363d; overflow-x:auto;">
+students（学生）
+  │
+  ├── textbook_units（课本单元）
+  │     └── textbook_lessons（课本课）
+  │           ├── textbook_chars（课本字）
+  │           ├── textbook_lesson_texts（课文全文）
+  │           └── textbook_words（课本词）
+  │
+  ├── exam_papers（试卷）
+  │     └── exam_questions（题目）
+  │
+  └── training_materials（培训资料）
+        └── training_units（培训单元）
+              ├── training_chars（培训字）
+              └── training_words（培训词）
+</pre>
+</div>
+</div>
+
+<h2>三、📚 课本库（textbook_）</h2>
+
+<h3>3.1 textbook_units — 课本单元表</h3>
+<p class="note">存储每个学期下的单元划分。以三年级下册为例共8个单元。</p>
+<table>
+  <tr><th style="width:180px">字段名</th><th style="width:150px">类型</th><th>中文释义</th><th style="width:100px">约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键，自增ID</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键，关联 students 表</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>学期/年级标识</td><td>NOT NULL</td><td>'3下'</td></tr>
+  <tr><td>unit_number</td><td>INTEGER</td><td>单元编号，同一学期内从1开始</td><td>NOT NULL</td><td>4</td></tr>
+  <tr><td>unit_title</td><td>TEXT</td><td>单元名称/标题</td><td>DEFAULT ''</td><td>'第四单元·观察与发现'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>记录创建时间</td><td>DEFAULT now()</td><td>'2026-05-16'</td></tr>
+  <tr><td colspan="5"><span class="uniq">UNIQUE(student_id, semester, unit_number)</span> — 同学生同年级下单元号唯一</td></tr>
+</table>
+
+<h3>3.2 textbook_lessons — 课本课表</h3>
+<p class="note">存储每节课的信息。课号在全册范围内唯一（如三年级下册共28课）。通过 unit_number 关联到所属单元。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>学期</td><td>NOT NULL</td><td>'3下'</td></tr>
+  <tr><td>unit_number</td><td>INTEGER</td><td>归属的单元号，关联 textbook_units</td><td>NOT NULL</td><td>4</td></tr>
+  <tr><td>lesson_number</td><td>INTEGER</td><td>课号，全册唯一（1~28）</td><td>NOT NULL</td><td>18</td></tr>
+  <tr><td>lesson_title</td><td>TEXT</td><td>课文标题/课名</td><td>DEFAULT ''</td><td>'我变成了一棵树'</td></tr>
+  <tr><td>lesson_type</td><td>TEXT</td><td>课的类型：精读 / 略读</td><td>DEFAULT '精读'</td><td>'略读'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td colspan="5"><span class="uniq">UNIQUE(student_id, semester, lesson_number)</span> — 同学生同年级下课号唯一</td></tr>
+</table>
+
+<h3>3.3 textbook_chars — 课本字库</h3>
+<p class="note">存储语文课本中的每个生字。同一字在不同课可重复出现（分别记录），支持跨课属性变化（会认→会写）。<strong>不冗余存储 unit_number</strong>，通过 lesson_number 反查 lessons 表获取。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>学期</td><td>NOT NULL</td><td>'3下'</td></tr>
+  <tr><td>lesson_number</td><td>INTEGER</td><td>所属课号（0=未归类）</td><td>DEFAULT 0</td><td>18</td></tr>
+  <tr><td>char</td><td>TEXT</td><td>汉字本身</td><td>NOT NULL</td><td>'零'</td></tr>
+  <tr><td>pinyin</td><td>TEXT</td><td>拼音（带声调）</td><td>DEFAULT ''</td><td>'líng'</td></tr>
+  <tr><td>meaning</td><td>TEXT</td><td>组词，逗号分隔</td><td>DEFAULT ''</td><td>'零食,零钱,零蛋'</td></tr>
+  <tr><td>recognition_type</td><td>TEXT</td><td><strong>认字类型</strong>：'recognize'=会认字, 'write'=会写字</td><td>DEFAULT 'recognize'</td><td>'write'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td colspan="5"><span class="uniq">UNIQUE(student_id, semester, lesson_number, char)</span> — 同课下每字唯一，不同课可重复</td></tr>
+</table>
+
+<h3>3.4 textbook_words — 课本词库</h3>
+<p class="note">存储语文课本中的词语。通过 lesson_number 关联到所属课。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>学期</td><td>NOT NULL</td><td>'3下'</td></tr>
+  <tr><td>lesson_number</td><td>INTEGER</td><td>所属课号（0=未归类）</td><td>DEFAULT 0</td><td>18</td></tr>
+  <tr><td>word</td><td>TEXT</td><td>词语本身</td><td>NOT NULL</td><td>'继续'</td></tr>
+  <tr><td>pinyin</td><td>TEXT</td><td>词语的拼音（全拼）</td><td>DEFAULT ''</td><td>'jì xù'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td colspan="5"><span class="uniq">UNIQUE(student_id, semester, lesson_number, word)</span> — 同课下每词唯一</td></tr>
+</table>
+
+<h3>3.5 textbook_lesson_texts — 课本课文全文表</h3>
+<p class="note">存储每课课文完整原文。OCR 识别课本附录后自动存入，供后续阅读理解练习、课文背诵检查等场景使用。与 textbook_lessons 一一对应。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>学期</td><td>NOT NULL</td><td>'3下'</td></tr>
+  <tr><td>lesson_number</td><td>INTEGER</td><td>所属课号，关联 textbook_lessons</td><td>NOT NULL</td><td>2</td></tr>
+  <tr><td>lesson_title</td><td>TEXT</td><td>课文标题</td><td>NOT NULL</td><td>'燕子'</td></tr>
+  <tr><td>source_text</td><td>TEXT</td><td><strong>课文全文</strong>，OCR 识别的完整原文</td><td>NOT NULL</td><td>'一身乌黑的羽毛...'</td></tr>
+  <tr><td>word_count</td><td>INTEGER</td><td>全文字数（用于统计）</td><td>DEFAULT 0</td><td>312</td></tr>
+  <tr><td>is_memorization</td><td>INTEGER</td><td>是否要求背诵全文：0=否，1=是</td><td>DEFAULT 0</td><td>1</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td>updated_at</td><td>TEXT</td><td>最后修改时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td colspan="5"><span class="uniq">UNIQUE(student_id, semester, lesson_number)</span> — 同学生同年级下每课仅一条全文记录</td></tr>
+</table>
+
+<h2>五、📋 试卷库（exam_）</h2>
+
+<h3>5.1 exam_papers</h3>
+<p class="note">存储每份试卷的基本信息。paper_number 是用户自定义的编号（如'2026-3下-期中'），作为关联锚点。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>paper_number</td><td>TEXT</td><td><strong>试卷编号</strong>，用户自定义，如'2026-3下-期中'</td><td>NOT NULL</td><td>'2026-3下-期中'</td></tr>
+  <tr><td>paper_title</td><td>TEXT</td><td>试卷名称</td><td>DEFAULT ''</td><td>'三年级下册期中测试卷'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td colspan="5"><span class="uniq">UNIQUE(student_id, paper_number)</span> — 同学生下试卷编号唯一</td></tr>
+</table>
+
+<h3>5.2 exam_questions</h3>
+<p class="note">存储试卷中的每一道题目。按大题号(section_number)和小题号(question_number)双重定位。question_type 即分类维度。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>paper_number</td><td>TEXT</td><td>关联试卷编号</td><td>NOT NULL</td><td>'2026-3下-期中'</td></tr>
+  <tr><td>question_type</td><td>TEXT</td><td><strong>题型</strong>：分类维度，如 pinyin_to_char / fill_in / choice / poem_fill</td><td>NOT NULL</td><td>'pinyin_to_char'</td></tr>
+  <tr><td>section_number</td><td>INTEGER</td><td>大题号（试卷上的第一大题、第二大题...）</td><td>DEFAULT 1</td><td>2</td></tr>
+  <tr><td>question_number</td><td>INTEGER</td><td>小题号（大题下的第1、2、3...题）</td><td>NOT NULL</td><td>3</td></tr>
+  <tr><td>question_text</td><td>TEXT</td><td>题目内容（题干文字）</td><td>NOT NULL</td><td>'看拼音写词语：chūn tiān'</td></tr>
+  <tr><td>choices</td><td>TEXT</td><td>选择题的选项，JSON 数组格式（非选择题留空数组）</td><td>DEFAULT '[]'</td><td>'["春天","冬天","秋天","夏天"]'</td></tr>
+  <tr><td>answer</td><td>TEXT</td><td>标准答案</td><td>DEFAULT ''</td><td>'春天'</td></tr>
+  <tr><td>score</td><td>INTEGER</td><td>该题分值</td><td>DEFAULT 5</td><td>5</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td colspan="5"><span class="uniq">UNIQUE(student_id, paper_number, section_number, question_number)</span> — 同试卷同大题下小题号唯一</td></tr>
+</table>
+
+<h2>六、📖 培训资料库（training_）</h2>
+
+<h3>6.1 training_materials</h3>
+<p class="note">存储培训资料的基本信息（如练习册、课外教辅等）。material_name 作为关联锚点。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>material_name</td><td>TEXT</td><td><strong>资料名称</strong>，如'53天天练'、'黄冈小状元'</td><td>NOT NULL</td><td>'53天天练'</td></tr>
+  <tr><td>material_title</td><td>TEXT</td><td>资料全称</td><td>DEFAULT ''</td><td>'5·3天天练 三年级下册'</td></tr>
+  <tr><td>source_type</td><td>TEXT</td><td>资料来源分类：'教辅' / '练习册' / '课外拓展'</td><td>DEFAULT '教辅'</td><td>'练习册'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td colspan="5"><span class="uniq">UNIQUE(student_id, material_name)</span> — 同学生下资料名唯一</td></tr>
+</table>
+
+<h3>6.2 training_units</h3>
+<p class="note">培训资料内部的单元划分。同课本库但无"课"层级，只有"单元"一级。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>material_name</td><td>TEXT</td><td>归属的资料名，关联 training_materials</td><td>NOT NULL</td><td>'53天天练'</td></tr>
+  <tr><td>unit_number</td><td>INTEGER</td><td>单元编号，同一资料内从1开始</td><td>NOT NULL</td><td>3</td></tr>
+  <tr><td>unit_title</td><td>TEXT</td><td>单元标题</td><td>DEFAULT ''</td><td>'第三单元'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td colspan="5"><span class="uniq">UNIQUE(student_id, material_name, unit_number)</span> — 同资料下单元号唯一</td></tr>
+</table>
+
+<h3>6.3 training_chars</h3>
+<p class="note">存储培训资料中出现的生字。结构同 textbook_chars 但关联到资料名+单元号。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>material_name</td><td>TEXT</td><td>归属的资料名</td><td>NOT NULL</td><td>'53天天练'</td></tr>
+  <tr><td>unit_number</td><td>INTEGER</td><td>单元号（0=未归类）</td><td>DEFAULT 0</td><td>3</td></tr>
+  <tr><td>char</td><td>TEXT</td><td>汉字</td><td>NOT NULL</td><td>'零'</td></tr>
+  <tr><td>pinyin</td><td>TEXT</td><td>拼音</td><td>DEFAULT ''</td><td>'líng'</td></tr>
+  <tr><td>meaning</td><td>TEXT</td><td>组词，逗号分隔</td><td>DEFAULT ''</td><td>'零食,零钱'</td></tr>
+  <tr><td>recognition_type</td><td>TEXT</td><td>认字类型：recognize / write</td><td>DEFAULT 'recognize'</td><td>'write'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td colspan="5"><span class="uniq">UNIQUE(student_id, material_name, unit_number, char)</span> — 同资料同单元下每字唯一</td></tr>
+</table>
+
+<h3>6.4 training_words</h3>
+<p class="note">存储培训资料中出现的词语。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>material_name</td><td>TEXT</td><td>归属的资料名</td><td>NOT NULL</td><td>'53天天练'</td></tr>
+  <tr><td>unit_number</td><td>INTEGER</td><td>单元号（0=未归类）</td><td>DEFAULT 0</td><td>3</td></tr>
+  <tr><td>word</td><td>TEXT</td><td>词语</td><td>NOT NULL</td><td'继续'</td></tr>
+  <tr><td>pinyin</td><td>TEXT</td><td>拼音</td><td>DEFAULT ''</td><td>'jì xù'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td colspan="5"><span class="uniq">UNIQUE(student_id, material_name, unit_number, word)</span> — 同资料同单元下每词唯一</td></tr>
+</table>
+
+<h2>七、📝 练习会话日志</h2>
+
+<h3>7.1 practice_sessions</h3>
+<p class="note">三库共用的统一练习记录表。scope_config 用 JSON 统一描述练习范围，source_type 区分来自哪个库。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>source_type</td><td>TEXT</td><td><strong>来源类型</strong>：'textbook' / 'exam' / 'training'</td><td>NOT NULL</td><td>'textbook'</td></tr>
+  <tr><td>scope_config</td><td>TEXT</td><td><strong>范围配置</strong>：JSON，描述练习选中的学期/单元/课</td><td>NOT NULL</td><td>'{"semester":"3下","unit":4,"lesson":18}'</td></tr>
+  <tr><td>mode</td><td>TEXT</td><td>练习模式：'daily' 每日练习 / 'challenge' 挑战 / 'exam' 试卷模式</td><td>NOT NULL</td><td>'daily'</td></tr>
+  <tr><td>started_at</td><td>TEXT</td><td>练习开始时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td>ended_at</td><td>TEXT</td><td>练习结束时间</td><td>NULL</td><td></td></tr>
+  <tr><td>total_questions</td><td>INTEGER</td><td>总题数</td><td>DEFAULT 0</td><td>10</td></tr>
+  <tr><td>correct_count</td><td>INTEGER</td><td>答对题数</td><td>DEFAULT 0</td><td>7</td></tr>
+</table>
+
+<h2>八、scope_config JSON 字段详解</h2>
+
+<p><code>scope_config</code> 是练习会话中记录「本次练习范围」的 JSON 字符串。三种来源的格式如下：</p>
+
+<table>
+  <tr><th>来源</th><th>JSON 示例</th><th>含义</th></tr>
+  <tr><td><span class="badge badge-blue">课本</span></td><td><code>{"semester":"3下","unit":"all","lesson":"all"}</code></td><td>全学期范围</td></tr>
+  <tr><td><span class="badge badge-blue">课本</span></td><td><code>{"semester":"3下","unit":4,"lesson":"all"}</code></td><td>仅第四单元全部课</td></tr>
+  <tr><td><span class="badge badge-blue">课本</span></td><td><code>{"semester":"3下","unit":4,"lesson":18}</code></td><td>仅第18课</td></tr>
+  <tr><td><span class="badge badge-green">试卷</span></td><td><code>{"paper_number":"2026-3下-期中","question_type":"all"}</code></td><td>整张试卷</td></tr>
+  <tr><td><span class="badge badge-green">试卷</span></td><td><code>{"paper_number":"2026-3下-期中","question_type":"pinyin_to_char"}</code></td><td>试卷中某类题型</td></tr>
+  <tr><td><span class="badge badge-orange">培训</span></td><td><code>{"material_name":"53天天练","unit":"all"}</code></td><td>整本培训资料</td></tr>
+  <tr><td><span class="badge badge-orange">培训</span></td><td><code>{"material_name":"53天天练","unit":3}</code></td><td>培训资料的第三单元</td></tr>
+</table>
+
+<h2>九、已消除的设计问题</h2>
+
+<table>
+  <tr><th>v2.0 中的问题</th><th>问题类型</th><th>v3.0 处理</th></tr>
+  <tr><td>chars/words 同时存 unit_number + lesson_number</td><td>🔴 数据冗余</td><td>仅存 lesson_number，unit_number 通过 lessons 表 JOIN 推导</td></tr>
+  <tr><td>page_lesson_map 作为核心表</td><td>🔴 位置错误</td><td>移到 OCR 导入逻辑层，不作为数据模型核心表</td></tr>
+  <tr><td>lesson_texts 未包含</td><td>🔴 缺</td><td>已补，见 3.5 节</td></tr>
+  <tr><td>training_questions 表</td><td>🔴 用户确认培训只存字词</td><td>改为 training_chars + training_words</td></tr>
+  <tr><td>旧 chinese_chars / chinese_words 表</td><td>🔴 命名+关系混淆</td><td>废弃，用 textbook_ 系列新表完全替代</td></tr>
+  <tr><td>practice_sessions 无范围记录</td><td>🔴 缺字段</td><td>增加 source_type + scope_config 统一记录</td></tr>
+  <tr><td>字段无中文释义</td><td>🔴 可读性差</td><td>✅ 此版本已全部补充</td></tr>
+</table>
+
+<h2>十、旧数据迁移 SQL</h2>
+
+<pre style="background:#161b22; border:1px solid #30363d; border-radius:6px; padding:12px; font-size:13px; color:#8b949e;">
+-- 迁移旧 chinese_chars → textbook_chars
+INSERT INTO textbook_chars(student_id, semester, lesson_number, char, pinyin, meaning, recognition_type)
+SELECT student_id, semester, 0, char, pinyin, meaning, recognition_type FROM chinese_chars;
+
+-- 迁移旧 chinese_words → textbook_words
+INSERT INTO textbook_words(student_id, semester, lesson_number, word, pinyin)
+SELECT student_id, semester, 0, word, pinyin FROM chinese_words;
+</pre>
+
+</body>
+</html>

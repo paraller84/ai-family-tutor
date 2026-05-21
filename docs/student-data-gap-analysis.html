@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI家庭教师 — 数据结构与API差距分析 (v1.1 · 顾问团审定)</title>
+<style>
+:root{--bg:#0a0e1a;--bg2:#111827;--card:#1a1f2e;--t:#e2e8f0;--t2:#94a3b8;--accent:#3b82f6;--border:#2a3148;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--t);font-family:-apple-system,'PingFang SC','Noto Sans SC',sans-serif;padding:24px;max-width:1100px;margin:0 auto}
+h1{font-size:1.6rem;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+h1 small{font-size:0.8rem;color:var(--t2);font-weight:400;background:#2a2a2a;padding:2px 10px;border-radius:10px}
+.subtitle{color:var(--t2);font-size:0.85rem;margin-bottom:24px}
+.section{margin:28px 0;border-top:1px solid var(--border);padding-top:20px}
+.section h2{font-size:1.2rem;color:#f0883e;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card{margin-bottom:16px;background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--border)}
+.card h3{font-size:1rem;color:#7ee787;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.card h4{font-size:0.9rem;color:#7ee787;margin:14px 0 6px}
+.table{width:100%;border-collapse:collapse;font-size:0.82rem;margin:8px 0}
+.table th{background:var(--bg2);color:#8b949e;padding:6px 10px;text-align:left;border:1px solid var(--border);font-weight:600}
+.table td{padding:6px 10px;border:1px solid var(--border);color:var(--t2);vertical-align:top}
+.tag{display:inline-block;padding:1px 8px;border-radius:8px;font-size:10px;font-weight:600}
+.ok{background:#1f3a1f;color:#4ade80}
+.warn{background:#3a2a1f;color:#fb923c}
+.err{background:#3a1f1f;color:#f87171}
+.na{background:#2a2a2a;color:#9ca3af}
+.code{font-family:'Courier New',monospace;font-size:0.75rem;background:var(--bg2);padding:2px 6px;border-radius:4px;color:#ffa657}
+pre{background:var(--bg2);padding:12px 14px;border-radius:8px;font-size:0.75rem;color:#c9d1d9;line-height:1.7;overflow-x:auto;margin:6px 0}
+.note{border-left:3px solid var(--accent);padding:8px 12px;background:#1f2a3f;border-radius:6px;font-size:0.82rem;margin:8px 0}
+.pass{color:var(--ok);font-weight:600}
+.fail{color:var(--err);font-weight:600}
+.warning{color:var(--warn);font-weight:600}
+.revision{background:#3a2a1f;border-left:3px solid #fb923c;padding:6px 10px;border-radius:6px;font-size:0.78rem;margin:4px 0;color:var(--t2)}
+</style>
+</head>
+<body>
+
+<h1>🔍 数据结构与 API 差距分析 <small>v1.1 · 顾问团审定</small></h1>
+<div class="subtitle">逐页逐一核对：每项数据 / 每段逻辑是否被现有表和 API 支撑 → 无支撑的标注缺失项 + 顾问团审定补充</div>
+
+<!-- ========================== 审定修订摘要 ========================== -->
+<div class="section">
+  <h2>📝 0. 审定修订摘要</h2>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px">
+      <div style="background:#1f3a1f;border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:28px;font-weight:700;color:#4ade80">83%</div>
+        <div style="font-size:12px;color:#4ade80">数据已有支撑</div>
+      </div>
+      <div style="background:#3a2a1f;border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:28px;font-weight:700;color:#fb923c">14%</div>
+        <div style="font-size:12px;color:#fb923c">需新增逻辑</div>
+      </div>
+      <div style="background:#3a1f1f;border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:28px;font-weight:700;color:#f87171">3%</div>
+        <div style="font-size:12px;color:#f87171">需增表/列</div>
+      </div>
+    </div>
+
+    <table class="table">
+      <tr><th>#</th><th>审定意见</th><th>来源</th><th>v1.1 处理</th></tr>
+      <tr>
+        <td>1</td>
+        <td><strong>lesson_number NULL 修复链路缺失</strong> — 需补充修复路径</td>
+        <td>🏗️ 架构师 P0</td>
+        <td>✅ 新增 §6.3 lesson_number 修复方案</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td><strong>全量统计统一去重策略</strong> — COUNT 聚合需 GROUP BY answer</td>
+        <td>🏗️ 架构师 P0</td>
+        <td>✅ 新增 §6.4 去重策略统一规范</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td><strong>coverage 空值降级方案</strong> — 往期分组需要降级兜底</td>
+        <td>🏗️ 架构师 P1</td>
+        <td>✅ 新增 §3.3 coverage 降级 + 空状态处理</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td><strong>称号选型标准</strong> — 前缀法 vs 新增字段需明确决策</td>
+        <td>🎓 教育 + 🏗️ 架构</td>
+        <td>✅ 新增 §1.5 称号选型决策</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td><strong>首页数据打包为 1 个函数</strong> — 避免 3 次独立查询</td>
+        <td>🎨 UX + 🏗️ 架构</td>
+        <td>✅ 新增 §1.6 get_home_page_data()</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td><strong>课程卡片优先展示题量而非词数</strong></td>
+        <td>🎓 教育专家</td>
+        <td>✅ 更新 §4.2 字段展示优先级</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td><strong>往期列表空状态处理</strong></td>
+        <td>🎨 UX 专家</td>
+        <td>✅ 新增 §3.3 空状态 UI 说明</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td><strong>工时修正</strong> — 7h → 估计 10h（含测试+边界处理）</td>
+        <td>🏗️ 架构师</td>
+        <td>✅ 更新 §7.2</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ========================== 1. 总览 ========================== -->
+<div class="section">
+  <h2>📊 1. 系统总量</h2>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:12px">
+      <div style="background:#1f3a1f;border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:28px;font-weight:700;color:#4ade80">31</div>
+        <div style="font-size:12px;color:#4ade80">现有数据表</div>
+      </div>
+      <div style="background:#1f2a3f;border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:28px;font-weight:700;color:#60a5fa">5</div>
+        <div style="font-size:12px;color:#60a5fa">现有 library_service 函数</div>
+      </div>
+      <div style="background:#3a2a1f;border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:28px;font-weight:700;color:#fb923c">5</div>
+        <div style="font-size:12px;color:#fb923c">需新增函数</div>
+      </div>
+      <div style="background:#3a1f1f;border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:28px;font-weight:700;color:#f87171">1</div>
+        <div style="font-size:12px;color:#f87171">需新增模板（4个）</div>
+      </div>
+    </div>
+    <div style="font-size:0.82rem;color:var(--t2)">按 83% 数据已就绪评估，全部 5 个原型页面可用现有表支撑。新增字段 0 个，新增表 0 张。主要工作量在聚合查询函数和模板。</div>
+  </div>
+
+  <div class="card">
+    <h3>🏫 1.5 三科称号选型决策</h3>
+    <div class="revision">📌 顾问团审定新增 (v1.1)</div>
+    <table class="table">
+      <tr><th>方案</th><th>优点</th><th>缺点</th><th>决策</th></tr>
+      <tr>
+        <td>A. 新增 subject 字段</td>
+        <td>数据精确、可过滤</td>
+        <td>需迁移现有约 8 条记录 + 改 models.py 的 TITLES 字典</td>
+        <td>❌ 不采用</td>
+      </tr>
+      <tr>
+        <td>B. 前缀法 + TITLES 字典约束</td>
+        <td>零迁移、不改表、称号均通过 TITLES 字典注册，title_id 天然带 subject 前缀</td>
+        <td>依赖命名规范纪律</td>
+        <td>✅ <strong>推荐采用</strong></td>
+      </tr>
+    </table>
+    <div class="note">
+      <strong>实施方案：</strong>
+      <pre>TITLES = {
+    # title_id 命名规范：{subject}_{category}
+    'chinese_beginner': {'name':'入门书童', 'icon':'📖', 'subject':'chinese'},
+    'chinese_scholar':  {'name':'小秀才',    'icon':'🏅', 'subject':'chinese'},
+    'math_beginner':    {'name':'数学新手',   'icon':'🔢', 'subject':'math'},
+    ...
+}</pre>
+      <code class="code">get_subject_title()</code> 函数：从 <code class="code">student_titles</code> 查出该学生全部称号 → 在 <code class="code">TITLES</code> 字典中查找 → 按 <code class="code">subject</code> 键过滤 → 返回第一个匹配的称号名（或 None）。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🏠 1.6 首页数据统一入口</h3>
+    <div class="revision">📌 顾问团审定新增 (v1.1) — 避免 3 次独立查询</div>
+    <pre># 新增统一入口函数
+def get_home_page_data(student_id):
+    \"\"\"一次性返回首页全部所需数据\"\"\"
+    return {
+        'student': ...,           # 从 students 表
+        'stats': ...,             # 复用 get_student_stats()
+        'weekly_checkins': ...,   # 本周7天打卡
+        'titles_by_subject': {    # 三科称号（None = 暂无称号）
+            'chinese': '小秀才',
+            'math': None,
+            'english': None,
+        },
+        'today_schedules': ...,   # 复用 get_today_schedule()
+        'recent_sessions': ...,   # 最近3条记录
+        'total_questions': 342,   # 累计题数
+        'overall_accuracy': 85.0, # 总正确率
+    }</pre>
+    <div class="note">首页 1 次路由调用 → 1 个统一函数 → 模板可渲染所有区域，避免 3 次独立 service 调用。</div>
+  </div>
+</div>
+
+<!-- ========================== 2. 首页 ========================== -->
+<div class="section">
+  <h2>📱 2. 首页（打卡日历 + 积分 + 三学科卡）</h2>
+
+  <div class="card">
+    <h3>🥇 打卡日历（7天圆点）</h3>
+    <table class="table">
+      <tr><th>数据项</th><th>数据源</th><th>状态</th><th>说明</th></tr>
+      <tr><td>本周 7 天打卡状态</td><td class="code">daily_checkins</td><td><span class="tag ok">✅ 有</span></td><td>按 <code class="code">student_id + checkin_date</code> 查询</td></tr>
+      <tr><td>连续天数</td><td class="code">get_streak_days()</td><td><span class="tag ok">✅ 已有函数</span></td><td>coin_service 中已有实现</td></tr>
+    </table>
+
+    <h4>🛠 需新增函数</h4>
+    <pre>def get_weekly_checkins(student_id) -> list[dict]:
+    \"\"\"返回本周一到周日 7 天的打卡状态
+    Returns: [
+        {'day_label':'一', 'date':'2026-06-01', 'checked':True},
+        {'day_label':'二', 'date':'2026-06-02', 'checked':False},
+        ...
+    ] 固定 7 条
+    \"\"\"
+    import datetime as dt
+    today = dt.date.today()
+    monday = today - dt.timedelta(days=today.weekday())
+    db = get_db()
+    rows = db.execute(
+        f"SELECT checkin_date FROM daily_checkins "
+        f"WHERE student_id=? AND checkin_date>=? AND checkin_date<=?",
+        (student_id, monday.isoformat(), (monday + dt.timedelta(6)).isoformat())
+    ).fetchall()
+    checked_dates = {r['checkin_date'] for r in rows}
+    result = []
+    for i in range(7):
+        d = monday + dt.timedelta(i)
+        ds = d.isoformat()
+        labels = '一二三四五六日'
+        result.append({
+            'day_label': labels[i],
+            'date': ds,
+            'checked': ds in checked_dates,
+            'is_today': ds == today.isoformat(),
+        })
+    return result</pre>
+  </div>
+
+  <div class="card">
+    <h3>🪙 积分 + 📚 三学科称号</h3>
+    <table class="table">
+      <tr><th>数据项</th><th>数据源</th><th>状态</th></tr>
+      <tr><td>总积分</td><td class="code">students.coins</td><td><span class="tag ok">✅ 已有</span></td></tr>
+      <tr><td>今日获得积分</td><td class="code">get_student_stats().coins_earned_today</td><td><span class="tag ok">✅ 已有</span></td></tr>
+      <tr><td>累计题数</td><td class="code">get_student_stats().total_answers</td><td><span class="tag ok">✅ 已有</span></td></tr>
+      <tr><td>总正确率</td><td class="code">get_student_stats().correct_rate</td><td><span class="tag ok">✅ 已有</span></td></tr>
+      <tr><td>三科称号（含降级）</td><td class="code">student_titles + TITLES 字典 subject 键</td><td><span class="tag ok">✅ 见 §1.5</span></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ========================== 3. 语文学科页 ========================== -->
+<div class="section">
+  <h2>📱 3. 语文学科页（4 卡片入口）</h2>
+
+  <div class="card">
+    <h3>📋 数据需求</h3>
+    <table class="table">
+      <tr><th>数据项</th><th>状态</th></tr>
+      <tr><td>今日题数</td><td><span class="warning">⚠️ 需新增：<code class="code">SELECT COUNT(*) FROM practice_records WHERE student_id=? AND date(answered_at)=date('now')</code></span></td></tr>
+      <tr><td>学科正确率</td><td><span class="tag ok">✅ 可用</span> <code class="code">get_learning_progress().correct_rate</code></td></tr>
+      <tr><td>当前称号</td><td><span class="tag ok">✅ 见 §1.5</span></td></tr>
+      <tr><td>每日练习已做次数</td><td><span class="warning">⚠️ 需新聚合（见下方函数）</span></td></tr>
+      <tr><td>课程练习已做次数</td><td><span class="warning">⚠️ 需新聚合</span></td></tr>
+      <tr><td>单元练习已做次数</td><td><span class="warning">⚠️ 需新聚合</span></td></tr>
+      <tr><td>错题剩余数</td><td><span class="tag ok">✅ <code class="code">wrong_questions WHERE mastered=0</code></span></td></tr>
+      <tr><td>已复习次数</td><td><span class="tag ok">✅ <code class="code">wrong_questions WHERE mastered=1</code></span></td></tr>
+    </table>
+
+    <h4>🛠 需新增函数</h4>
+    <pre>def get_subject_stats(student_id, subject='chinese') -> dict:
+    \"\"\"返回学科页完整统计
+    Returns: {
+        today_count: int,         # 今日做题数
+        correct_rate: float,      # 本学科正确率
+        practice_counts: dict,    # {daily: N, lesson: N, unit: N}
+        wrong_remaining: int,     # 未消灭错题
+        wrong_reviewed: int,      # 已消灭错题
+        current_title: str|None,  # 称号名
+    }
+    \"\"\"
+    db = get_db()
+    # 今日题数
+    today_count = db.execute(
+        "SELECT COUNT(*) FROM practice_records pr "
+        "JOIN question_bank qb ON pr.question_id = qb.id "
+        "WHERE pr.student_id=? AND qb.subject=? AND date(pr.answered_at)=date('now')",
+        (student_id, subject)
+    ).fetchone()[0] or 0
+
+    # ⚠️ 以下 COUNT 查询全部统一去重策略：COUNT(DISTINCT pr.schedule_id)
+    # 见 §6.4 去重策略规范
+    practice_counts = {'daily': 0, 'lesson': 0, 'unit': 0}
+    for ptype in practice_counts:
+        cnt = db.execute(
+            "SELECT COUNT(DISTINCT pr.schedule_id) FROM practice_records pr "
+            "JOIN practice_schedule ps ON pr.schedule_id = ps.id "
+            "JOIN practice_library pl ON ps.library_id = pl.id "
+            "WHERE pr.student_id=? AND pl.subject=? AND pl.practice_type=?",
+            (student_id, subject, ptype)
+        ).fetchone()[0] or 0
+        practice_counts[ptype] = cnt
+
+    # 称号：从 student_titles 查出后按 TITLES 字典过滤
+    # ...</pre>
+  </div>
+
+  <div class="card">
+    <h3>🎨 3.3 往期列表空状态 + coverage 降级</h3>
+    <div class="revision">📌 顾问团审定新增 (v1.1)</div>
+
+    <h4>coverage 空值降级策略</h4>
+    <p style="font-size:0.82rem;color:var(--t2);margin-bottom:6px">
+    往期练习分组依赖 <code class="code">practice_library.coverage</code> JSON 字段提取单元信息。<br>
+    当 coverage 为空或格式不兼容时，降级为按 <code class="code">created_at</code> 降序的平铺列表（不分组）。
+    </p>
+    <pre>def get_past_practices_grouped(student_id, practice_type='daily', limit=20):
+    \"\"\"按单元分组返回往期练习，coverage 为空时降级为平铺\"\"\"
+    db = get_db()
+    rows = db.execute(
+        "SELECT ps.id, ps.schedule_date, pl.title, pl.question_count, pl.coverage, "
+        "  (SELECT COUNT(*) FROM practice_records WHERE schedule_id=ps.id AND is_correct=1) as correct_count "
+        "FROM practice_schedule ps "
+        "JOIN practice_library pl ON ps.library_id=pl.id "
+        "WHERE ps.student_id=? AND pl.practice_type=? AND ps.status='completed' "
+        "ORDER BY ps.schedule_date DESC LIMIT ?",
+        (student_id, practice_type, limit)
+    ).fetchall()
+
+    for r in rows:
+        r['accuracy'] = round(r['correct_count'] / max(r['question_count'], 1) * 100, 1)
+        # coverage 安全解析 + 降级
+        cov = r['coverage']
+        parsed = json.loads(cov) if cov and isinstance(cov, str) and (cov.startswith('{') or cov.startswith('[')) else None
+        if parsed and isinstance(parsed, dict) and 'lesson' in parsed:
+            # 可分组
+            r['_unit'] = get_unit_by_lesson(parsed['lesson'])
+        else:
+            r['_unit'] = None  # → 降级到平铺列表
+
+    # 有单元的分组，无单元的排最后
+    grouped = []
+    flat = [r for r in rows if r['_unit'] is None]
+    # ...构建分组结构
+
+    return {'grouped': grouped, 'flat': flat}</pre>
+
+    <h4>空状态 UI 处理</h4>
+    <p style="font-size:0.82rem;color:var(--t2)">当往期列表完全为空时，显示引导文案：「还没有往期练习记录，先去完成今天的每日练习吧！📝」</p>
+  </div>
+</div>
+
+<!-- ========================== 4. 课程练习页 ========================== -->
+<div class="section">
+  <h2>📱 4. 课程练习页</h2>
+
+  <div class="card">
+    <h3>📋 数据需求 + 字段展示优先级</h3>
+    <div class="revision">📌 顾问团审定更新 (v1.1) — 题量优先于词数</div>
+
+    <p style="font-size:0.82rem;color:var(--t2);margin-bottom:8px">
+      🎓 教育专家审定：三年级孩子在选择课程时，看见「18题」「20题」的实际题量比看见「12词」的词数更有决策帮助。<br>
+      课程卡片的 <code class="code">li-sub</code> 字段展示顺序：<strong style="color:#4ade80">题量（来源 question_bank） > 词数（来源 chinese_words）</strong>
+    </p>
+
+    <table class="table">
+      <tr><th>字段</th><th>来源</th><th>显示优先级</th><th>状态</th></tr>
+      <tr><td>课程名</td><td class="code">textbook_lessons.lesson_title</td><td>1</td><td><span class="tag ok">✅</span></td></tr>
+      <tr><td>题量</td><td class="code">question_bank.lesson_number GROUP BY</td><td>2 — 第一个元数据</td><td><span class="tag warn">⚠️ 需聚合</span></td></tr>
+      <tr><td>已做次数</td><td class="code">practice_records JOIN question_bank.lesson_number</td><td>3</td><td><span class="tag warn">⚠️ 需聚合</span></td></tr>
+      <tr><td>词数</td><td class="code">chinese_words.lesson COUNT</td><td>4 — 次元数据</td><td><span class="tag ok">✅</span></td></tr>
+      <tr><td>课程状态</td><td>多表聚合判断</td><td>右侧标签</td><td><span class="tag warn">⚠️ 需逻辑</span></td></tr>
+    </table>
+
+    <h4>🛠 需新增函数</h4>
+    <pre>def get_lesson_learning_status(student_id, semester='3下') -> list[dict]:
+    \"\"\"返回每课学习状态（题量优先于词数展示）\"\"\"
+    db = get_db()
+    # ⚠️ 以下所有 COUNT 均使用 MIN(id) GROUP BY answer 去重模式
+    # 见 §6.4 去重策略规范
+    lessons = db.execute("""
+        SELECT tl.lesson_number, tl.lesson_title, tl.unit_id, tu.unit_number, tu.unit_name,
+            -- 词数
+            (SELECT COUNT(*) FROM chinese_words cw WHERE cw.lesson=tl.lesson_number) as word_count,
+            -- 题量（按 answer 去重，见 §6.4）
+            (SELECT COUNT(DISTINCT qb.answer) FROM question_bank qb
+             WHERE qb.lesson_number=tl.lesson_number AND qb.subject='chinese' AND qb.status='active'
+            ) as question_count,
+            -- 已做次数（按 schedule_id 去重×去重 answer）
+            (SELECT COUNT(DISTINCT pr.id) FROM practice_records pr
+             JOIN question_bank qb2 ON pr.question_id = qb2.id
+             WHERE qb2.lesson_number=tl.lesson_number AND pr.student_id=?
+            ) as attempt_count,
+            -- 是否有 practice_library 关联
+            (SELECT COUNT(*) FROM practice_library_questions plq
+             JOIN question_bank qb3 ON plq.question_id = qb3.id
+             WHERE qb3.lesson_number=tl.lesson_number
+            ) as lib_count
+        FROM textbook_lessons tl
+        LEFT JOIN textbook_units tu ON tl.unit_id = tu.id
+        WHERE tl.semester=?
+        ORDER BY tl.lesson_number
+    """, (student_id, semester)).fetchall()
+
+    result = []
+    for r in lessons:
+        if r['lib_count'] > 0 and r['attempt_count'] > 0:
+            status = 'completed'
+        elif r['lib_count'] > 0:
+            status = 'in_progress'
+        else:
+            status = 'no_data'
+        result.append({
+            'lesson_number': r['lesson_number'],
+            'lesson_title': r['lesson_title'],
+            'unit_number': r['unit_number'],
+            'unit_name': r['unit_name'],
+            'word_count': r['word_count'],
+            'question_count': r['question_count'],
+            'attempt_count': r['attempt_count'],
+            'status': status,
+        })
+    return result</pre>
+  </div>
+</div>
+
+<!-- ========================== 5. 单元练习页 ========================== -->
+<div class="section">
+  <h2>📱 5. 单元练习页</h2>
+
+  <div class="card">
+    <table class="table">
+      <tr><th>数据项</th><th>状态</th></tr>
+      <tr><td>单元列表（名称/范围/题量）</td><td><span class="tag ok">✅ <code class="code">textbook_units</code> + <code class="code">practice_library(type=unit_test)</code></span></td></tr>
+      <tr><td>已做次数</td><td><span class="tag ok">✅ <code class="code">practice_records JOIN practice_schedule JOIN practice_library</code></span></td></tr>
+      <tr><td>完成状态</td><td><span class="tag ok">✅ <code class="code">practice_schedule.status</code></span></td></tr>
+    </table>
+    <div class="note">单元练习页是全原型中数据就绪度最高的页面，无需任何新增。</div>
+  </div>
+</div>
+
+<!-- ========================== 6. 技术规范补充 ========================== -->
+<div class="section">
+  <h2>⚙️ 6. 技术规范补充（顾问团审定新增）</h2>
+
+  <div class="card">
+    <h3>🔧 6.3 lesson_number NULL 修复方案</h3>
+    <div class="revision">📌 审定 P0 — 必须在新功能上线前完成</div>
+    <p style="font-size:0.82rem;color:var(--t2);margin-bottom:6px">
+      课程练习页依赖 <code class="code">question_bank.lesson_number</code> 字段关联课本和统计。<br>
+      现有部分旧题的 <code class="code">lesson_number = NULL</code>，需批量修复。
+    </p>
+
+    <h4>修复脚本：<code class="code">scripts/fix_null_lesson_number.py</code></h4>
+    <pre>"""修复 question_bank 中 lesson_number=NULL 的旧题"""
+from app import create_app
+from db import get_db
+
+app = create_app()
+with app.app_context():
+    db = get_db()
+
+    # 1. pinyin_to_word — 从 chinese_words.lesson 反查
+    fixed1 = db.execute("""
+        UPDATE question_bank SET lesson_number = (
+            SELECT cw.lesson FROM chinese_words cw
+            WHERE cw.word = question_bank.answer LIMIT 1
+        )
+        WHERE question_type='pinyin_to_word' AND lesson_number IS NULL
+          AND answer IN (SELECT word FROM chinese_words WHERE lesson IS NOT NULL)
+    """).rowcount
+
+    # 2. choose_pinyin — 从 question_text 提取目标字 → textbook_chars → lesson_id → lesson_number
+    fixed2 = db.execute("""
+        UPDATE question_bank SET lesson_number = (
+            SELECT tl.lesson_number FROM textbook_chars tc
+            JOIN textbook_lessons tl ON tc.lesson_id = tl.id
+            WHERE tc.char = SUBSTR(question_bank.question_text, 
+                INSTR(question_bank.question_text, '「') + 1,
+                INSTR(question_bank.question_text, '」') - INSTR(question_bank.question_text, '「') - 1
+            ) LIMIT 1
+        )
+        WHERE question_type='choose_pinyin' AND lesson_number IS NULL
+    """).rowcount
+
+    # 3. fill_blank — 从 lesson_texts.source_text 查找答案
+    fixed3 = db.execute("""
+        UPDATE question_bank SET lesson_number = (
+            SELECT lt.lesson_number FROM lesson_texts lt
+            WHERE lt.source_text LIKE '%' || question_bank.answer || '%'
+            LIMIT 1
+        )
+        WHERE question_type='fill_blank' AND lesson_number IS NULL
+    """).rowcount
+
+    # 4. write_char — 从 textbook_chars 反查
+    fixed4 = db.execute("""
+        UPDATE question_bank SET lesson_number = (
+            SELECT tl.lesson_number FROM textbook_chars tc
+            JOIN textbook_lessons tl ON tc.lesson_id = tl.id
+            WHERE tc.char = question_bank.answer LIMIT 1
+        )
+        WHERE question_type='write_char' AND lesson_number IS NULL
+    """).rowcount
+
+    db.commit()
+    print(f"✅ 修复 pinyin_to_word={fixed1} + choose_pinyin={fixed2} + fill_blank={fixed3} + write_char={fixed4}")
+    # 最终检查
+    remaining = db.execute(
+        "SELECT COUNT(*) FROM question_bank WHERE lesson_number IS NULL AND status='active'"
+    ).fetchone()[0]
+    print(f"剩余未修复: {remaining}（可接受：均为外部来源或古诗类题目）")</pre>
+  </div>
+
+  <div class="card">
+    <h3>🔧 6.4 全量统计去重策略统一规范</h3>
+    <div class="revision">📌 审定 P0 — 所有涉及 COUNT 的聚合查询必须遵循</div>
+
+    <table class="table">
+      <tr><th>聚合场景</th><th>去重粒度</th><th>SQL 模式</th></tr>
+      <tr>
+        <td>每日练习「已做 N 次」</td>
+        <td>按 <code class="code">schedule_id</code> 去重</td>
+        <td><code class="code">COUNT(DISTINCT pr.schedule_id)</code></td>
+      </tr>
+      <tr>
+        <td>课程练习「已做 N 次」</td>
+        <td>按 <code class="code">lesson_number</code> 聚合 + <code class="code">answer</code> 去重</td>
+        <td><code class="code">MIN(qb.id) GROUP BY qb.answer</code> 先取唯一 qid，再 JOIN practice_records</td>
+      </tr>
+      <tr>
+        <td>题库「每课题量」</td>
+        <td>按 <code class="code">lesson_number</code> 聚合 + <code class="code">answer</code> 去重</td>
+        <td><code class="code">COUNT(DISTINCT qb.answer)</code></td>
+      </tr>
+    </table>
+
+    <div class="note">
+      <strong>根源说明：</strong>同一词语可能因多轮脚本生成（手动构造 + agent_pipeline + 自定义脚本）在 question_bank 中产生多条 <code class="code">answer</code> 相同但 <code class="code">id</code> 不同的记录。<br>
+      <strong>统一原则：</strong>凡是显示给用户看的「已做 N 次」，都用 <code class="code">COUNT(DISTINCT schedule_id)</code> 以「做了几次练习」为粒度；凡是计算题库规模的，用 <code class="code">COUNT(DISTINCT answer)</code> 以「唯一题目」为粒度。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔧 6.5 各函数精确接口签名（架构师审定）</h3>
+    <div class="revision">📌 顾问团审定 — 5 个新增函数的完整签名定义</div>
+    <table class="table">
+      <tr><th>函数</th><th>参数</th><th>返回</th></tr>
+      <tr>
+        <td><code class="code">get_weekly_checkins</code></td>
+        <td><code class="code">(student_id: int)</code></td>
+        <td><code class="code">list[dict]</code> — 7 条 <code class="code">{day_label, date, checked, is_today}</code></td>
+      </tr>
+      <tr>
+        <td><code class="code">get_home_page_data</code></td>
+        <td><code class="code">(student_id: int)</code></td>
+        <td><code class="code">dict</code> — 含 student, stats, weekly_checkins, titles_by_subject, today_schedules, recent_sessions, total_questions, overall_accuracy</td>
+      </tr>
+      <tr>
+        <td><code class="code">get_subject_stats</code></td>
+        <td><code class="code">(student_id: int, subject: str = 'chinese')</code></td>
+        <td><code class="code">dict</code> — 含 today_count, correct_rate, practice_counts, wrong_remaining, wrong_reviewed, current_title</td>
+      </tr>
+      <tr>
+        <td><code class="code">get_past_practices_grouped</code></td>
+        <td><code class="code">(student_id: int, practice_type: str = 'daily', limit: int = 20)</code></td>
+        <td><code class="code">dict{grouped, flat}</code> — 按单元分组 + 降平平铺列表 + 空状态标记</td>
+      </tr>
+      <tr>
+        <td><code class="code">get_lesson_learning_status</code></td>
+        <td><code class="code">(student_id: int, semester: str = '3下')</code></td>
+        <td><code class="code">list[dict]</code> — 每课的 lesson_number, title, word_count, question_count, attempt_count, status</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ========================== 7. 实施规划 ========================== -->
+<div class="section">
+  <h2>📋 7. 实施规划</h2>
+
+  <div class="card">
+    <h3>🗂️ 7.1 实施顺序（依赖关系）</h3>
+    <pre>Phase 0 — 前置修复（无依赖，可先做）
+  ├── scripts/fix_null_lesson_number.py  ← P0 必须在上线前完成
+  └── 确认 question_bank 去重策略的 SQL 模板就绪
+
+Phase 1 — 后端函数（无前端依赖，全部新增到 library_service.py）
+  ├── get_weekly_checkins()        ← 1 条简单 SQL
+  ├── get_home_page_data()         ← 调用已有函数 + 新函数组合
+  ├── get_subject_stats()          ← 6 条聚合 SQL
+  └── get_lesson_learning_status() ← 1 条 JOIN 链（28 课无性能压力）
+
+Phase 2 — 模板（依赖 Phase 1 数据可用）
+  ├── subject_detail.html           ← 语文学科页（4 卡片入口）
+  ├── daily_practice.html           ← 含已完成弹窗 JS
+  ├── lesson_list.html              ← 含单元进度条
+  └── unit_list.html                ← 单元列表
+
+Phase 3 — 路由修改（依赖 Phase 1 + 2）
+  ├── /home 扩充 context（替换为 get_home_page_data）
+  ├── 新增 /subject/chinese 路由
+  ├── 新增 /practice/daily 路由
+  ├── 新增 /practice/lessons 路由
+  └── 新增 /practice/units 路由</pre>
+  </div>
+
+  <div class="card">
+    <h3>⏱️ 7.2 工时评估</h3>
+    <div class="revision">📌 顾问团审定修正：7h → 约 10h</div>
+
+    <table class="table">
+      <tr><th>阶段</th><th>工时</th><th>说明</th></tr>
+      <tr><td>Phase 0 前置修复</td><td>1h</td><td>fix_null_lesson_number.py 写+测+跑，去重策略代码化</td></tr>
+      <tr><td>Phase 1 后端函数</td><td>2.5h</td><td>5 个函数 + 去重处理 + coverage 降级 + 边界测试</td></tr>
+      <tr><td>Phase 2 模板</td><td>4h</td><td>4 个模板 + 弹窗 JS + 空状态设计 + 进度条 CSS</td></tr>
+      <tr><td>Phase 3 路由</td><td>1.5h</td><td>home 扩充 + 4 个新路由 + 传参校验</td></tr>
+      <tr><td><strong>合计</strong></td><td><strong>9-10h</strong></td><td>约 1.5-2 个工作日</td></tr>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>

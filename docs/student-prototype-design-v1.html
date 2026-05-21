@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI家庭教师 — 学生端原型设计 v2.0</title>
+<style>
+:root {
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #111827;
+  --bg-card: #1a1f2e;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --accent: #3b82f6;
+  --accent2: #8b5cf6;
+  --accent3: #f59e0b;
+  --border-color: #2a3148;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg-primary);color:var(--text-primary);font-family:-apple-system,'PingFang SC','Noto Sans SC',sans-serif;padding:20px 16px;max-width:1200px;margin:0 auto}
+h1{font-size:1.8rem;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+h1 small{font-size:0.9rem;color:var(--text-secondary);font-weight:400}
+.subtitle{color:var(--text-secondary);font-size:0.9rem;margin-bottom:24px}
+.section{margin:32px 0;border-top:1px solid var(--border-color);padding-top:24px}
+.section h2{font-size:1.3rem;color:#f0883e;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.page-card{margin-bottom:32px;background:var(--bg-card);border-radius:16px;padding:20px;border:1px solid var(--border-color)}
+.page-card h3{font-size:1.15rem;color:#7ee787;margin-bottom:4px}
+.page-desc{font-size:0.85rem;color:var(--text-secondary);margin-bottom:16px}
+.device-row{display:flex;gap:20px;flex-wrap:wrap}
+.phone-frame{width:340px;background:#f0f6ff;border-radius:24px;overflow:hidden;border:3px solid #333;position:relative;min-height:700px}
+.phone-frame .status-bar{background:#fff;padding:8px 16px;display:flex;justify-content:space-between;font-size:11px;color:#555;border-bottom:1px solid #eee}
+.phone-frame .screen{padding:12px;min-height:640px}
+.pad-frame{width:660px;background:#f0f6ff;border-radius:16px;overflow:hidden;border:3px solid #555;min-height:600px}
+.pad-frame .pad-header{background:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
+.pad-frame .pad-body{display:flex;min-height:520px}
+.pad-frame .pad-sidebar{width:180px;background:#1a1a2e;color:#fff;padding:16px;flex-shrink:0;position:relative}
+.pad-frame .pad-main{flex:1;padding:16px;overflow-y:auto}
+.frame-label{font-size:0.75rem;color:#888;margin-bottom:6px;text-align:center}
+
+/* Phone bottom nav */
+.bottom-nav{display:flex;background:#fff;border-radius:20px 20px 0 0;padding:8px 0;margin:16px -12px -12px;box-shadow:0 -4px 20px rgba(0,0,0,0.08)}
+.nav-item{flex:1;text-align:center;padding:6px 0;color:#888;text-decoration:none;font-size:11px}
+.nav-item.active{color:#4f7cff}
+.nav-item .n-icon{font-size:20px;display:block;margin-bottom:2px}
+
+/* Page type badges */
+.page-type{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600;margin-right:6px}
+.type-new{background:#1f3a1f;color:#4ade80}
+.type-enhanced{background:#1f2a3f;color:#60a5fa}
+.type-existing{background:#2a2a2a;color:#9ca3af}
+
+/* ─── HOME ─── */
+.home-screen{font-family:-apple-system,'PingFang SC',sans-serif}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 8px}
+.top-user{display:flex;align-items:center;gap:8px}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#6c5ce7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+.top-name{font-size:15px;font-weight:700;color:#2d3436}
+.top-grade{font-size:11px;color:#888}
+.top-coins{background:#fff;padding:4px 14px;border-radius:20px;font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,0.06);color:#2d3436}
+
+/* Check-in calendar strip */
+.checkin-strip{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.checkin-strip .ci-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.checkin-strip .ci-title{font-size:13px;font-weight:600;color:#2d3436}
+.checkin-strip .ci-count{font-size:12px;color:#f59e0b;font-weight:600}
+.ci-dots{display:flex;gap:6px;align-items:center}
+.ci-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500}
+.ci-dot.done{background:#e8f5e9;color:#43a047}
+.ci-dot.today{background:#4f7cff;color:#fff;font-weight:700}
+.ci-dot.missed{background:#fde8e8;color:#ef4444}
+.ci-dot.future{background:#f0f0f0;color:#ccc}
+.ci-dot.gap{background:transparent;color:#ddd}
+.ci-tag{font-size:10px;padding:2px 10px;border-radius:10px;font-weight:600}
+.ci-tag.done{background:#e8f5e9;color:#43a047}
+.ci-tag.missed{background:#fde8e8;color:#ef4444}
+.ci-tag.today-btn{background:#f59e0b;color:#fff;cursor:pointer}
+
+/* Subject cards on home */
+.subj-home-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.subj-home-card{background:#fff;border-radius:16px;padding:16px 10px;box-shadow:0 2px 12px rgba(0,0,0,0.06);text-align:center;text-decoration:none;color:#2d3436}
+.subj-home-card .sh-icon{font-size:32px;margin-bottom:6px}
+.subj-home-card .sh-name{font-size:14px;font-weight:600}
+.subj-home-card .sh-title{font-size:11px;color:#888;margin-top:2px}
+.subj-home-card .sh-count{font-size:12px;color:#4f7cff;font-weight:500;margin-top:6px}
+.chinese-card{background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:1.5px solid #a5d6a7}
+.math-card{background:linear-gradient(135deg,#e3f2fd,#e8eaf6);border:1.5px solid #90caf9}
+.english-card{background:linear-gradient(135deg,#fce4ec,#f3e5f5);border:1.5px solid #f48fb1}
+
+/* ─── SUBJECT DASHBOARD ─── */
+.sbj-header{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eee;margin-bottom:14px}
+.sbj-header .sbj-back{font-size:22px;color:#888;text-decoration:none;line-height:1}
+.sbj-header .sbj-title{font-size:18px;font-weight:700;color:#2d3436}
+.sbj-header .sbj-meta{font-size:11px;color:#888;margin-top:2px}
+.sbj-stats{display:flex;gap:8px;margin-bottom:14px}
+.sbj-stat{flex:1;background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.sbj-stat .ss-num{font-size:18px;font-weight:700;color:#4f7cff;display:block}
+.sbj-stat .ss-label{font-size:11px;color:#888;margin-top:2px}
+
+/* Subject 4-card grid */
+.sbj-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.sbj-card{background:#fff;border-radius:16px;padding:18px 14px;box-shadow:0 2px 10px rgba(0,0,0,0.06);text-decoration:none;color:#2d3436;position:relative;overflow:hidden;min-height:120px}
+.sbj-card .sc-icon{font-size:32px;margin-bottom:6px}
+.sbj-card .sc-title{font-size:15px;font-weight:600}
+.sbj-card .sc-sub{font-size:11px;color:#888;margin-top:2px}
+.sbj-card .sc-badge{position:absolute;top:10px;right:10px;font-size:11px;background:#e8eeff;color:#4f7cff;padding:2px 8px;border-radius:10px;font-weight:600}
+.sbj-card .sc-count{font-size:12px;color:#4f7cff;font-weight:500;margin-top:6px}
+.sbj-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.sc-daily::after{background:linear-gradient(90deg,#4fc3f7,#29b6f6)}
+.sc-lesson::after{background:linear-gradient(90deg,#81c784,#66bb6a)}
+.sc-unit::after{background:linear-gradient(90deg,#ff8a65,#ff7043)}
+.sc-wrong::after{background:linear-gradient(90deg,#ba68c8,#ab47bc)}
+
+/* ─── DAILY PRACTICE ─── */
+.dp-section{margin-bottom:14px}
+.dp-section .dp-title{font-size:14px;font-weight:600;color:#2d3436;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.dp-card{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.04);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.dp-card .dp-info{flex:1}
+.dp-card .dp-name{font-size:14px;font-weight:500;color:#2d3436}
+.dp-card .dp-meta{font-size:11px;color:#888;margin-top:2px}
+.dp-card .dp-stats{display:flex;align-items:center;gap:8px}
+.dp-card .dp-attempt{font-size:11px;color:#888;background:#f5f5f5;padding:3px 8px;border-radius:8px}
+.dp-card .dp-btn{background:#4f7cff;color:#fff;padding:6px 14px;border-radius:10px;font-size:12px;font-weight:600;text-decoration:none;border:none;cursor:pointer}
+.dp-card .dp-done{color:#43a047;font-size:12px;font-weight:600}
+
+/* ─── LESSON LIST ─── */
+.lesson-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.lesson-item{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.04);display:flex;align-items:center;justify-content:space-between;border-left:4px solid #4f7cff;text-decoration:none;color:#2d3436}
+.lesson-item .li-info{flex:1}
+.lesson-item .li-number{font-size:11px;color:#4f7cff;font-weight:600;margin-bottom:2px}
+.lesson-item .li-name{font-size:15px;font-weight:600}
+.lesson-item .li-sub{font-size:11px;color:#888;margin-top:2px}
+.lesson-item .li-attempt{font-size:11px;color:#888;background:#f5f5f5;padding:3px 8px;border-radius:8px}
+.lesson-item .li-status{font-size:11px;font-weight:600}
+.lesson-item .li-done{color:#43a047;font-weight:600;font-size:12px}
+
+/* ─── UNIT LIST ─── */
+.unit-item{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.04);display:flex;align-items:center;justify-content:space-between;border-left:4px solid #ff8a65;text-decoration:none;color:#2d3436;margin-bottom:8px}
+.unit-item .ui-info{flex:1}
+.unit-item .ui-range{font-size:11px;color:#ff8a65;font-weight:600;margin-bottom:2px}
+.unit-item .ui-name{font-size:15px;font-weight:600}
+.unit-item .ui-meta{font-size:11px;color:#888;margin-top:2px}
+.unit-item .ui-attempt{font-size:11px;color:#888;background:#f5f5f5;padding:3px 8px;border-radius:8px}
+.unit-item .ui-status{font-size:11px;font-weight:600;color:#43a047}
+
+/* ─── DAILY REDO MODAL ─── */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal-box{background:#fff;border-radius:20px;padding:24px;width:300px;box-shadow:0 8px 32px rgba(0,0,0,0.15)}
+.modal-box .m-title{font-size:17px;font-weight:700;color:#2d3436;margin-bottom:4px;text-align:center}
+.modal-box .m-sub{font-size:13px;color:#888;margin-bottom:16px;text-align:center}
+.modal-box .m-btn{display:block;width:100%;padding:12px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px;text-align:center;text-decoration:none;border:none}
+.modal-box .m-btn.primary{background:#4f7cff;color:#fff}
+.modal-box .m-btn.secondary{background:#f5f5f5;color:#2d3436}
+.modal-box .m-btn.cancel{background:transparent;color:#888;font-weight:400}
+
+/* ─── PAST PRACTICE LIST ─── */
+.past-item{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,0.04);display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;text-decoration:none;color:#2d3436}
+.past-item .pi-date{font-size:13px;font-weight:500}
+.past-item .pi-meta{font-size:11px;color:#888}
+.past-item .pi-count{font-size:11px;color:#4f7cff;font-weight:500}
+
+/* ─── Pad sidebar ─── */
+.pad-sb-header{text-align:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.1)}
+.pad-sb-avatar{width:48px;height:48px;border-radius:50%;background:#4f7cff;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.pad-sb-name{font-size:14px;font-weight:600}
+.pad-sb-grade{font-size:11px;opacity:0.6}
+.pad-sb-nav{margin-top:16px}
+.pad-sb-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;margin-bottom:4px}
+.pad-sb-item:hover{background:rgba(255,255,255,0.08)}
+.pad-sb-item.active{background:rgba(79,124,255,0.3);color:#fff;font-weight:600}
+.pad-sb-item .sb-icon{font-size:18px}
+.pad-sb-stats{position:absolute;bottom:16px;left:16px;right:16px;padding:12px;background:rgba(255,255,255,0.06);border-radius:12px;text-align:center}
+.pad-sb-stats .sb-label{font-size:10px;opacity:0.5}
+.pad-sb-stats .sb-value{font-size:14px;font-weight:600;margin-top:2px}
+
+/* ─── Spec table ─── */
+.spec-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:0.85rem}
+.spec-table th{background:var(--bg-card);color:#8b949e;padding:8px 12px;text-align:left;border:1px solid var(--border-color)}
+.spec-table td{padding:8px 12px;border:1px solid var(--border-color);color:var(--text-secondary)}
+.spec-table tr:hover td{background:var(--bg-card)}
+.spec-table .tag{display:inline-block;padding:1px 8px;border-radius:8px;font-size:11px;font-weight:500}
+.tag-green{background:#1f3a1f;color:#4ade80}
+.tag-blue{background:#1f2a3f;color:#60a5fa}
+.tag-gray{background:#2a2a2a;color:#9ca3af}
+.tag-orange{background:#3a2a1f;color:#fb923c}
+</style>
+</head>
+<body>
+
+<h1>🎒 AI家庭教师 · 学生端原型设计 <small>v2.1</small></h1>
+<div class="subtitle">顾问团评估后迭代：Tab改名+题量标注+激励反馈+往期单元分组+称号降级+进度条</div>
+
+<!-- ===================================================== -->
+<div class="section">
+  <h2>📋 1. 页面清单</h2>
+  <div class="page-card">
+    <table class="spec-table">
+      <tr><th>#</th><th>页面</th><th>说明</th><th>类型</th></tr>
+      <tr><td>1</td><td>🏠 首页</td><td>打卡日历(7天圆点) + 整体积分 + 三个学科称号卡片(语文/数学/英语)</td><td><span class="tag tag-green">新增</span></td></tr>
+      <tr><td>2</td><td>📚 语文学科页</td><td>4 大卡片入口：每日练习 / 课程练习 / 单元练习 / 错题本</td><td><span class="tag tag-green">新增</span></td></tr>
+      <tr><td>3</td><td>📝 每日练习页</td><td>今日练习卡片(已完成/未完成) + 当日完成时弹窗提示</td><td><span class="tag tag-green">新增</span></td></tr>
+      <tr><td>4</td><td>📖 课程练习页</td><td>课程名称列表，每个为独立卡片，展示课程名+次数+状态</td><td><span class="tag tag-green">新增</span></td></tr>
+      <tr><td>5</td><td>📊 单元练习页</td><td>单元名称列表，每个为独立卡片，展示单元名+次数+进度</td><td><span class="tag tag-green">新增</span></td></tr>
+      <tr><td>6</td><td>📕 错题本页</td><td>错题列表 + 消灭错题（从现有 wrong_book.html 改造）</td><td><span class="tag tag-blue">增强</span></td></tr>
+    </table>
+    <div style="margin-top:10px;padding:8px 12px;background:#1f2a3f;border-left:3px solid #60a5fa;border-radius:8px;font-size:0.85rem">
+      <strong>用户需求要点映射：</strong><br>
+      ① 首页：打卡日历 + 整体积分 + 三个学科称号（点击进入学科）✅<br>
+      ② 语文：每日练习 / 课程练习 / 单元练习 / 错题本 ✅<br>
+      ③ 每日练习：直接进入练习题；已完成→弹窗提示重做或选往期 ✅<br>
+      ④ 课程练习：课程名称列表，选课进入 ✅<br>
+      ⑤ 单元练习：单元名称列表，点击进入 ✅<br>
+      ⑥ 全部卡片形式 + 记录做过的次数 ✅
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================== -->
+<div class="section">
+  <h2>📱 2. 全部页面原型</h2>
+
+  <!-- ──── Page 1: Home ──── -->
+  <div class="page-card">
+    <h3>1. 🏠 首页</h3>
+    <div class="page-desc">顶部显示学生头像+名字+🔥连续天数。打卡日历以7天圆点行展示（已做绿/今日蓝高亮/未来灰/未做红）。中部显示总积分。下方三个学科称号卡片（无称号时显示「暂无称号」），点击进入对应学科练习页。底部设5Tab导航。</div>
+
+    <div class="device-row">
+      <!-- Phone -->
+      <div class="phone-frame">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="screen home-screen">
+
+          <!-- Top Bar -->
+          <div class="top-bar">
+            <div class="top-user">
+              <div class="avatar">😊</div>
+              <div>
+                <div class="top-name">小明</div>
+                <div class="top-grade">三年级 · 🔥 5天连续</div>
+              </div>
+            </div>
+            <div class="top-coins">🪙 128</div>
+          </div>
+
+          <!-- Check-in Calendar (7-day strip) -->
+          <div class="checkin-strip">
+            <div class="ci-header">
+              <span class="ci-title">📅 本周打卡</span>
+              <span class="ci-count">🔥 5天</span>
+            </div>
+            <div class="ci-dots" style="justify-content:space-between">
+              <div class="ci-dot done">一</div>
+              <div class="ci-dot done">二</div>
+              <div class="ci-dot done">三</div>
+              <div class="ci-dot today">四</div>
+              <div class="ci-dot future">五</div>
+              <div class="ci-dot future">六</div>
+              <div class="ci-dot future">日</div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:8px">
+              <span class="ci-tag done">✅ 已完成</span>
+              <span class="ci-tag today-btn" style="margin-left:auto">☀️ 今日已签到</span>
+            </div>
+          </div>
+
+          <!-- Coins Display -->
+          <div style="background:linear-gradient(135deg,#fef3e0,#fff5e6);border-radius:16px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+            <div><div style="font-size:13px;color:#888;font-weight:500">🪙 总积分</div><div style="font-size:26px;font-weight:800;color:#f39c12">128</div></div>
+            <div style="text-align:right"><div style="font-size:11px;color:#888">今日获得</div><div style="font-size:16px;font-weight:700;color:#43a047">+26</div></div>
+          </div>
+
+          <!-- Three Subject Cards -->
+          <div style="font-size:13px;font-weight:600;color:#2d3436;margin-bottom:8px">📚 选择学科开始练习</div>
+          <div class="subj-home-grid">
+
+            <!-- Chinese (active) -->
+            <a class="subj-home-card chinese-card" style="text-decoration:none;color:#2d3436">
+              <div class="sh-icon">📝</div>
+              <div class="sh-name">语文</div>
+              <div class="sh-title">识字·阅读·写作</div>
+              <div class="sh-count">🏅 小秀才</div>
+            </a>
+
+            <!-- Math (comming soon) -->
+            <div class="subj-home-card math-card" style="opacity:0.5;pointer-events:none">
+              <div class="sh-icon">🧮</div>
+              <div class="sh-name">数学</div>
+              <div class="sh-title">算术·几何·思维</div>
+              <div class="sh-count" style="color:#888">即将开放</div>
+            </div>
+
+            <!-- English (comming soon) -->
+            <div class="subj-home-card english-card" style="opacity:0.5;pointer-events:none">
+              <div class="sh-icon">📖</div>
+              <div class="sh-name">英语</div>
+              <div class="sh-title">单词·语法·阅读</div>
+              <div class="sh-count" style="color:#888">即将开放</div>
+            </div>
+
+          </div>
+
+          <!-- Quick Stats -->
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <div style="flex:1;background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+              <span style="font-size:18px;font-weight:700;color:#4f7cff;display:block">342</span>
+              <span style="font-size:11px;color:#888">累计题数</span>
+            </div>
+            <div style="flex:1;background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+              <span style="font-size:18px;font-weight:700;color:#4f7cff;display:block">3</span>
+              <span style="font-size:11px;color:#888">已得称号</span>
+            </div>
+            <div style="flex:1;background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+              <span style="font-size:18px;font-weight:700;color:#22c55e;display:block">85%</span>
+              <span style="font-size:11px;color:#888">总正确率</span>
+            </div>
+          </div>
+
+          <!-- Bottom Nav -->
+          <div class="bottom-nav">
+            <a class="nav-item active"><span class="n-icon">🏠</span>首页</a>
+            <a class="nav-item"><span class="n-icon">📖</span>课本</a>
+            <a class="nav-item"><span class="n-icon">🏆</span>荣誉</a>
+            <a class="nav-item"><span class="n-icon">🪙</span>商城</a>
+            <a class="nav-item"><span class="n-icon">👤</span>我的</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pad -->
+      <div class="pad-frame">
+        <div class="pad-header"><span>🏠 小书房 · 小明</span><span>🪙 128 积分 · 🔥 5天连续</span></div>
+        <div class="pad-body">
+          <div class="pad-sidebar">
+            <div class="pad-sb-header"><div class="pad-sb-avatar">😊</div><div class="pad-sb-name">小明</div><div class="pad-sb-grade">三年级</div></div>
+            <div class="pad-sb-nav">
+              <a class="pad-sb-item active"><span class="sb-icon">🏠</span> 首页</a>
+              <a class="pad-sb-item"><span class="sb-icon">📕</span> 错题本</a>
+              <a class="pad-sb-item"><span class="sb-icon">🏆</span> 荣誉墙</a>
+              <a class="pad-sb-item"><span class="sb-icon">🪙</span> 商城</a>
+            </div>
+            <div class="pad-sb-stats"><div class="sb-label">连续学习</div><div class="sb-value">🔥 5 天</div></div>
+          </div>
+          <div class="pad-main">
+            <div style="display:flex;gap:12px;margin-bottom:16px">
+              <div style="background:#fff;border-radius:14px;padding:14px 20px;flex:1;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+                <div style="font-size:11px;color:#888">📅 本周打卡</div>
+                <div style="display:flex;gap:6px;margin-top:8px">
+                  <div style="width:30px;height:30px;border-radius:50%;background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#43a047">一</div>
+                  <div style="width:30px;height:30px;border-radius:50%;background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#43a047">二</div>
+                  <div style="width:30px;height:30px;border-radius:50%;background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#43a047">三</div>
+                  <div style="width:30px;height:30px;border-radius:50%;background:#4f7cff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">四</div>
+                  <div style="width:30px;height:30px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:#ccc">五</div>
+                  <div style="width:30px;height:30px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:#ccc">六</div>
+                  <div style="width:30px;height:30px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:#ccc">日</div>
+                </div>
+              </div>
+              <div style="background:linear-gradient(135deg,#fef3e0,#fff5e6);border-radius:14px;padding:14px 20px;flex:1;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+                <div style="font-size:11px;color:#888">🪙 总积分</div>
+                <div style="font-size:32px;font-weight:800;color:#f39c12;margin-top:2px">128</div>
+                <div style="font-size:11px;color:#43a047">今日 +26</div>
+              </div>
+            </div>
+            <div style="font-size:14px;font-weight:600;color:#2d3436;margin-bottom:10px">📚 选择学科</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+              <a style="background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:1.5px solid #a5d6a7;border-radius:16px;padding:24px 16px;text-align:center;text-decoration:none;color:#2d3436;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+                <div style="font-size:42px">📝</div>
+                <div style="font-size:16px;font-weight:600;margin-top:6px">语文</div>
+                <div style="font-size:12px;color:#888;margin-top:2px">识字·阅读·写作</div>
+                <div style="font-size:12px;color:#4f7cff;font-weight:500;margin-top:6px">🏅 小秀才</div>
+              </a>
+              <div style="background:linear-gradient(135deg,#e3f2fd,#e8eaf6);border:1.5px solid #90caf9;border-radius:16px;padding:24px 16px;text-align:center;opacity:0.5;pointer-events:none;color:#2d3436">
+                <div style="font-size:42px">🧮</div>
+                <div style="font-size:16px;font-weight:600;margin-top:6px">数学</div>
+                <div style="font-size:12px;color:#888;margin-top:2px">即将开放</div>
+              </div>
+              <div style="background:linear-gradient(135deg,#fce4ec,#f3e5f5);border:1.5px solid #f48fb1;border-radius:16px;padding:24px 16px;text-align:center;opacity:0.5;pointer-events:none;color:#2d3436">
+                <div style="font-size:42px">📖</div>
+                <div style="font-size:16px;font-weight:600;margin-top:6px">英语</div>
+                <div style="font-size:12px;color:#888;margin-top:2px">即将开放</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px">
+              <div style="background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+                <div style="font-size:22px;font-weight:700;color:#4f7cff">342</div><div style="font-size:11px;color:#888">累计题数</div>
+              </div>
+              <div style="background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+                <div style="font-size:22px;font-weight:700;color:#4f7cff">3</div><div style="font-size:11px;color:#888">已得称号</div>
+              </div>
+              <div style="background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+                <div style="font-size:22px;font-weight:700;color:#22c55e">85%</div><div style="font-size:11px;color:#888">总正确率</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──── Page 2: Subject Dashboard ──── -->
+  <div class="page-card">
+    <h3>2. 📚 语文学科页</h3>
+    <div class="page-desc">进入语文后，顶部显示学科总览（今日题数/正确率/称号），下方4个大卡片入口：每日练习、课程练习、单元练习、错题本。每个卡片展示做过的次数。</div>
+
+    <div class="device-row">
+      <!-- Phone -->
+      <div class="phone-frame">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="screen home-screen">
+
+          <!-- Header -->
+          <div class="sbj-header">
+            <a class="sbj-back">‹</a>
+            <div>
+              <div class="sbj-title">📝 语文</div>
+              <div class="sbj-meta">三年级下册 · 小秀才称号</div>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="sbj-stats">
+            <div class="sbj-stat"><span class="ss-num">15</span><span class="ss-label">今日题数</span></div>
+            <div class="sbj-stat"><span class="ss-num">87%</span><span class="ss-label">正确率</span></div>
+            <div class="sbj-stat"><span class="ss-num">🏅</span><span class="ss-label">小秀才</span></div>
+          </div>
+
+          <!-- 4 Card Entry -->
+          <div class="sbj-card-grid">
+
+            <!-- Daily Practice -->
+            <a class="sbj-card sc-daily">
+              <div class="sc-icon">📝</div>
+              <div class="sc-title">每日练习</div>
+              <div class="sc-sub">15题 · 巩固今日所学</div>
+              <div class="sc-badge">今日待做</div>
+              <div class="sc-count">已做 12 次</div>
+            </a>
+
+            <!-- Course Practice -->
+            <a class="sbj-card sc-lesson">
+              <div class="sc-icon">📖</div>
+              <div class="sc-title">课程练习</div>
+              <div class="sc-sub">按课练习 · 逐课巩固</div>
+              <div class="sc-badge">7门课程</div>
+              <div class="sc-count">已做 18 次</div>
+            </a>
+
+            <!-- Unit Practice -->
+            <a class="sbj-card sc-unit">
+              <div class="sc-icon">📊</div>
+              <div class="sc-title">单元练习</div>
+              <div class="sc-sub">综合考评 · 覆盖全单元</div>
+              <div class="sc-badge">2个单元</div>
+              <div class="sc-count">已做 3 次</div>
+            </a>
+
+            <!-- Wrong Book -->
+            <a class="sbj-card sc-wrong">
+              <div class="sc-icon">📕</div>
+              <div class="sc-title">错题本</div>
+              <div class="sc-sub">复习错题 · 消灭薄弱</div>
+              <div class="sc-badge">5道错题</div>
+              <div class="sc-count">已复习 2 次</div>
+            </a>
+
+          </div>
+
+          <!-- Bottom Nav -->
+          <div class="bottom-nav">
+            <a class="nav-item active"><span class="n-icon">🏠</span>首页</a>
+            <a class="nav-item"><span class="n-icon">📖</span>课本</a>
+            <a class="nav-item"><span class="n-icon">🏆</span>荣誉</a>
+            <a class="nav-item"><span class="n-icon">🪙</span>商城</a>
+            <a class="nav-item"><span class="n-icon">👤</span>我的</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pad -->
+      <div class="pad-frame">
+        <div class="pad-header"><span>📝 语文 · 三年级下册</span><span>🏅 小秀才 · 🪙 128 积分</span></div>
+        <div class="pad-body">
+          <div class="pad-sidebar">
+            <div class="pad-sb-header"><div class="pad-sb-avatar">😊</div><div class="pad-sb-name">小明</div><div class="pad-sb-grade">三年级</div></div>
+            <div class="pad-sb-nav">
+              <a class="pad-sb-item"><span class="sb-icon">🏠</span> 首页</a>
+              <a class="pad-sb-item active"><span class="sb-icon">📝</span> 语文</a>
+            </div>
+          </div>
+          <div class="pad-main">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+              <div style="background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+                <div style="font-size:24px;font-weight:700;color:#4f7cff">15</div><div style="font-size:12px;color:#888">今日题数</div>
+              </div>
+              <div style="background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+                <div style="font-size:24px;font-weight:700;color:#22c55e">87%</div><div style="font-size:12px;color:#888">正确率</div>
+              </div>
+              <div style="background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+                <div style="font-size:24px;font-weight:700;color:#f59e0b">🏅 小秀才</div><div style="font-size:12px;color:#888">当前称号</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <a style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.06);text-decoration:none;color:#2d3436;border-bottom:3px solid #4fc3f7">
+                <div style="font-size:36px;margin-bottom:8px">📝</div>
+                <div style="font-size:16px;font-weight:600">每日练习</div>
+                <div style="font-size:12px;color:#888;margin-top:2px">15题 · 巩固今日所学</div>
+                <div style="display:flex;gap:6px;margin-top:10px">
+                  <span style="font-size:11px;background:#e8eeff;color:#4f7cff;padding:3px 10px;border-radius:10px;font-weight:600">今日待做</span>
+                  <span style="font-size:11px;color:#888">已做 12 次</span>
+                </div>
+              </a>
+              <a style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.06);text-decoration:none;color:#2d3436;border-bottom:3px solid #81c784">
+                <div style="font-size:36px;margin-bottom:8px">📖</div>
+                <div style="font-size:16px;font-weight:600">课程练习</div>
+                <div style="font-size:12px;color:#888;margin-top:2px">按课练习 · 逐课巩固</div>
+                <div style="display:flex;gap:6px;margin-top:10px">
+                  <span style="font-size:11px;background:#e8eeff;color:#4f7cff;padding:3px 10px;border-radius:10px;font-weight:600">7门课程</span>
+                  <span style="font-size:11px;color:#888">已做 18 次</span>
+                </div>
+              </a>
+              <a style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.06);text-decoration:none;color:#2d3436;border-bottom:3px solid #ff8a65">
+                <div style="font-size:36px;margin-bottom:8px">📊</div>
+                <div style="font-size:16px;font-weight:600">单元练习</div>
+                <div style="font-size:12px;color:#888;margin-top:2px">综合考评 · 覆盖全单元</div>
+                <div style="display:flex;gap:6px;margin-top:10px">
+                  <span style="font-size:11px;background:#e8eeff;color:#4f7cff;padding:3px 10px;border-radius:10px;font-weight:600">2个单元</span>
+                  <span style="font-size:11px;color:#888">已做 3 次</span>
+                </div>
+              </a>
+              <a style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.06);text-decoration:none;color:#2d3436;border-bottom:3px solid #ba68c8">
+                <div style="font-size:36px;margin-bottom:8px">📕</div>
+                <div style="font-size:16px;font-weight:600">错题本</div>
+                <div style="font-size:12px;color:#888;margin-top:2px">复习错题 · 消灭薄弱</div>
+                <div style="display:flex;gap:6px;margin-top:10px">
+                  <span style="font-size:11px;background:#fde8e8;color:#ef4444;padding:3px 10px;border-radius:10px;font-weight:600">5道错题</span>
+                  <span style="font-size:11px;color:#888">已复习 2 次</span>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──── Page 3: Daily Practice ──── -->
+  <div class="page-card">
+    <h3>3. 📝 每日练习页（含已完成弹窗）</h3>
+    <div class="page-desc">进入每日练习后，直接显示今日练习卡片（有次数标记）。今日若已完成，弹出窗口：重做今日 / 选择往期题目。所有内容以卡片形式展示。</div>
+
+    <div class="device-row">
+      <!-- Phone: completed state with modal -->
+      <div class="phone-frame">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="screen home-screen" style="position:relative">
+
+          <div class="sbj-header">
+            <a class="sbj-back">‹</a>
+            <div>
+              <div class="sbj-title">📝 每日练习</div>
+              <div class="sbj-meta">语文 · 三年级下册</div>
+            </div>
+            <div style="margin-left:auto;font-size:12px;color:#888">已做 12 次</div>
+          </div>
+
+          <!-- Today's practice card -->
+          <div class="dp-section">
+            <div class="dp-title">📌 今日练习</div>
+            <div class="dp-card" style="border:2px solid #e8f5e9;background:#fafffa">
+              <div class="dp-info">
+                <div class="dp-name">每日练习 · 6月3日</div>
+                <div class="dp-meta">15题 · 📝 看拼音写词语+选读音</div>
+              </div>
+              <div class="dp-stats">
+                <span class="dp-attempt">已做 1 次</span>
+                <span class="dp-done" style="background:#fff8e1;padding:4px 10px;border-radius:10px">⭐ 87分</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Past practice list grouped by unit -->
+          <div class="dp-section">
+            <div class="dp-title">📘 第五单元 · 往期</div>
+            <a class="past-item" style="text-decoration:none;color:#2d3436">
+              <div><div class="pi-date">6月2日 · 第16课宇宙另一边</div><div class="pi-meta">15题 · 正确率 80%</div></div>
+              <span class="pi-count">已做 2 次</span>
+            </a>
+            <a class="past-item" style="text-decoration:none;color:#2d3436">
+              <div><div class="pi-date">6月1日 · 第17课变成树</div><div class="pi-meta">15题 · 正确率 93%</div></div>
+              <span class="pi-count">已做 1 次</span>
+            </a>
+          </div>
+          <div class="dp-section">
+            <div class="dp-title">📗 第四单元 · 往期</div>
+            <a class="past-item" style="text-decoration:none;color:#2d3436">
+              <div><div class="pi-date">5月31日 · 第15课小虾</div><div class="pi-meta">15题 · 正确率 67%</div></div>
+              <span class="pi-count">已做 1 次</span>
+            </a>
+          </div>
+
+          <!-- Modal overlay -->
+          <div class="modal-overlay">
+            <div class="modal-box">
+              <div class="m-title">🎉 今日练习已完成</div>
+              <div class="m-sub">本次正确率 87%，很棒的进步！</div>
+              <a class="m-btn primary">🔄 重新做今天的题</a>
+              <a class="m-btn secondary">📋 选择往期题目</a>
+              <a class="m-btn cancel">返回</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phone: today's practice NOT yet done -->
+      <div class="phone-frame">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="screen home-screen">
+
+          <div class="sbj-header">
+            <a class="sbj-back">‹</a>
+            <div>
+              <div class="sbj-title">📝 每日练习</div>
+              <div class="sbj-meta">语文 · 三年级下册</div>
+            </div>
+            <div style="margin-left:auto;font-size:12px;color:#888">已做 11 次</div>
+          </div>
+
+          <!-- Not done yet -->
+          <div class="dp-section">
+            <div class="dp-title">📌 今日练习</div>
+            <div class="dp-card" style="border:2px solid #e8eeff;background:#f8faff">
+              <div class="dp-info">
+                <div class="dp-name">每日练习 · 6月3日</div>
+                <div class="dp-meta">15题 · 📝 看拼音写词语+选读音+课文填空</div>
+              </div>
+              <div class="dp-stats">
+                <span class="dp-attempt">已做 11 次</span>
+                <a class="dp-btn">开始</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="dp-section">
+            <div class="dp-title">🕐 往期练习</div>
+            <a class="past-item" style="text-decoration:none;color:#2d3436">
+              <div><div class="pi-date">6月2日 · 第18课</div><div class="pi-meta">15题 · 正确率 80%</div></div>
+              <span class="pi-count">已做 2 次</span>
+            </a>
+            <a class="past-item" style="text-decoration:none;color:#2d3436">
+              <div><div class="pi-date">6月1日 · 第16~17课</div><div class="pi-meta">15题 · 正确率 93%</div></div>
+              <span class="pi-count">已做 1 次</span>
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──── Page 4: Course Practice ──── -->
+  <div class="page-card">
+    <h3>4. 📖 课程练习页</h3>
+    <div class="page-desc">显示课程名称列表，每课为独立卡片，展示课号+课文名+已做次数+状态（已完成/有练习待做/尚未学习）。点击进入该课练习页。</div>
+
+    <div class="device-row">
+      <!-- Phone -->
+      <div class="phone-frame">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="screen home-screen">
+
+          <div class="sbj-header">
+            <a class="sbj-back">‹</a>
+            <div>
+              <div class="sbj-title">📖 课程练习</div>
+              <div class="sbj-meta">语文 · 7门课程</div>
+            </div>
+            <div style="margin-left:auto;font-size:12px;color:#888">已做 18 次</div>
+          </div>
+
+          <!-- Unit tabs -->
+          <div style="display:flex;gap:4px;margin-bottom:12px;background:#f0f0f0;border-radius:10px;padding:3px">
+            <span style="flex:1;padding:6px 8px;border-radius:8px;text-align:center;font-size:11px;font-weight:600;background:#fff;color:#4f7cff">第五单元 · 习作</span>
+            <span style="flex:1;padding:6px 8px;border-radius:8px;text-align:center;font-size:11px;color:#888">第六单元 · 童心</span>
+            <span style="flex:1;padding:6px 8px;border-radius:8px;text-align:center;font-size:11px;color:#888">第七单元 · 奥秘</span>
+          </div>
+
+          <!-- Lesson Cards -->
+          <div class="lesson-list">
+            <a class="lesson-item" style="text-decoration:none;color:#2d3436">
+              <div class="li-info">
+                <div class="li-number">第 16 课</div>
+                <div class="li-name">宇宙的另一边</div>
+                <div class="li-sub">习作单元 · 12词 · <span style="color:#4f7cff;font-weight:600">18题</span></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="li-attempt">已做 2 次</span>
+                <span class="li-done" style="color:#43a047;font-size:12px;font-weight:600">✅</span>
+              </div>
+            </a>
+            <a class="lesson-item" style="text-decoration:none;color:#2d3436">
+              <div class="li-info">
+                <div class="li-number">第 17 课</div>
+                <div class="li-name">我变成了一棵树</div>
+                <div class="li-sub">习作单元 · 9词 · <span style="color:#4f7cff;font-weight:600">18题</span></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="li-attempt">已做 1 次</span>
+                <span class="li-done" style="color:#43a047;font-size:12px;font-weight:600">✅</span>
+              </div>
+            </a>
+            <a class="lesson-item" style="border-left-color:#f59e0b;text-decoration:none;color:#2d3436">
+              <div class="li-info">
+                <div class="li-number">第 18 课</div>
+                <div class="li-name">童年的水墨画</div>
+                <div class="li-sub">第六单元 · 10词 · <span style="color:#f59e0b;font-weight:600">18题</span></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="li-attempt">已做 3 次</span>
+                <span style="font-size:11px;font-weight:600;color:#f57c00">⏳ 有练习</span>
+              </div>
+            </a>
+            <a class="lesson-item" style="border-left-color:#888;opacity:0.6;text-decoration:none;color:#2d3436">
+              <div class="li-info">
+                <div class="li-number">第 19 课</div>
+                <div class="li-name">剃头大师</div>
+                <div class="li-sub">第六单元 · 12词 · <span style="color:#888">18题</span> · 即将上线</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="li-attempt">暂无练习</span>
+              </div>
+            </a>
+            <a class="lesson-item" style="border-left-color:#888;opacity:0.6;text-decoration:none;color:#2d3436">
+              <div class="li-info">
+                <div class="li-number">第 20 课</div>
+                <div class="li-name">肥皂泡</div>
+                <div class="li-sub">第六单元 · 14词 · <span style="color:#888">20题</span> · 即将上线</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="li-attempt">暂无练习</span>
+              </div>
+            </a>
+            <a class="lesson-item" style="border-left-color:#888;opacity:0.6;text-decoration:none;color:#2d3436">
+              <div class="li-info">
+                <div class="li-number">第 21 课</div>
+                <div class="li-name">我不能失信</div>
+                <div class="li-sub">第六单元 · 8词 · <span style="color:#888">16题</span> · 即将上线</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="li-attempt">暂无练习</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pad -->
+      <div class="pad-frame">
+        <div class="pad-header"><span>📖 课程练习 · 语文</span><span>已做 18 次 · 3/7 课完成</span></div>
+        <div class="pad-body">
+          <div class="pad-sidebar">
+            <div class="pad-sb-header"><div class="pad-sb-avatar">😊</div><div class="pad-sb-name">小明</div><div class="pad-sb-grade">三年级</div></div>
+            <div class="pad-sb-nav">
+              <a class="pad-sb-item"><span class="sb-icon">🏠</span> 首页</a>
+              <a class="pad-sb-item active"><span class="sb-icon">📖</span> 课程练习</a>
+            </div>
+          </div>
+          <div class="pad-main">
+            <div style="display:flex;gap:8px;margin-bottom:16px">
+              <span style="padding:6px 16px;background:#4f7cff;color:#fff;border-radius:20px;font-size:12px;font-weight:600">第五单元 · 习作</span>
+              <span style="padding:6px 16px;border:1.5px solid #ddd;border-radius:20px;font-size:12px;color:#888;font-weight:500">第六单元 · 童心</span>
+              <span style="padding:6px 16px;border:1.5px solid #ddd;border-radius:20px;font-size:12px;color:#888;font-weight:500">第七单元 · 奥秘</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <a style="background:#fff;border-radius:14px;padding:16px;border-left:4px solid #4f7cff;box-shadow:0 2px 8px rgba(0,0,0,0.04);text-decoration:none;color:#2d3436">
+                <div style="font-size:11px;color:#4f7cff;font-weight:600">第 16 课</div>
+                <div style="font-size:15px;font-weight:600;margin:4px 0">宇宙的另一边</div>
+                <div style="font-size:11px;color:#888;margin-bottom:6px">习作单元 · 12词 · <span style="color:#4f7cff;font-weight:600">18题</span></div>
+                <div style="display:flex;justify-content:space-between">
+                  <span style="font-size:11px;color:#888">已做 2 次</span>
+                  <span style="color:#43a047;font-size:12px;font-weight:600">✅</span>
+                </div>
+              </a>
+              <a style="background:#fff;border-radius:14px;padding:16px;border-left:4px solid #4f7cff;box-shadow:0 2px 8px rgba(0,0,0,0.04);text-decoration:none;color:#2d3436">
+                <div style="font-size:11px;color:#4f7cff;font-weight:600">第 17 课</div>
+                <div style="font-size:15px;font-weight:600;margin:4px 0">我变成了一棵树</div>
+                <div style="font-size:11px;color:#888;margin-bottom:6px">习作单元 · 9词 · <span style="color:#4f7cff;font-weight:600">18题</span></div>
+                <div style="display:flex;justify-content:space-between">
+                  <span style="font-size:11px;color:#888">已做 1 次</span>
+                  <span style="color:#43a047;font-size:12px;font-weight:600">✅</span>
+                </div>
+              </a>
+              <a style="background:#fff;border-radius:14px;padding:16px;border-left:4px solid #f59e0b;box-shadow:0 0 0 2px #f59e0b33;text-decoration:none;color:#2d3436">
+                <div style="font-size:11px;color:#f59e0b;font-weight:600">第 18 课</div>
+                <div style="font-size:15px;font-weight:600;margin:4px 0">童年的水墨画</div>
+                <div style="font-size:11px;color:#888;margin-bottom:6px">第六单元 · 10词 · <span style="color:#f59e0b;font-weight:600">18题</span></div>
+                <div style="display:flex;justify-content:space-between">
+                  <span style="font-size:11px;color:#888">已做 3 次</span>
+                  <span style="color:#f57c00;font-size:12px;font-weight:600">⏳ 有练习</span>
+                </div>
+              </a>
+              <a style="background:#fff;border-radius:14px;padding:16px;border-left:4px solid #ccc;opacity:0.6;text-decoration:none;color:#2d3436">
+                <div style="font-size:11px;color:#888;font-weight:600">第 19 课</div>
+                <div style="font-size:15px;font-weight:600;margin:4px 0">剃头大师</div>
+                <div style="font-size:11px;color:#888;margin-bottom:6px">第六单元 · 12词</div>
+                <div style="font-size:11px;color:#888">未开始</div>
+              </a>
+            </div>
+          <!-- Unit progress bar -->
+          <div style="background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <span style="font-size:12px;font-weight:600;color:#2d3436">第六单元 · 童心</span>
+              <span style="font-size:11px;color:#4f7cff;font-weight:600">1/4课完成</span>
+            </div>
+            <div style="height:6px;background:#e0e7ff;border-radius:3px;overflow:hidden">
+              <div style="height:100%;width:25%;background:linear-gradient(90deg,#81c784,#66bb6a);border-radius:3px"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ──── Page 5: Unit Practice ──── -->
+  <div class="page-card">
+    <h3>5. 📊 单元练习页</h3>
+    <div class="page-desc">显示单元名称列表，每个单元为独立卡片，展示单元名+覆盖课号+题量+已做次数+状态。点击进入该单元练习页。</div>
+
+    <div class="device-row">
+      <!-- Phone -->
+      <div class="phone-frame">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="screen home-screen">
+
+          <div class="sbj-header">
+            <a class="sbj-back">‹</a>
+            <div>
+              <div class="sbj-title">📊 单元练习</div>
+              <div class="sbj-meta">语文 · 3个单元</div>
+            </div>
+            <div style="margin-left:auto;font-size:12px;color:#888">已做 3 次</div>
+          </div>
+
+          <!-- Unit cards -->
+          <div class="lesson-list">
+            <a class="unit-item" style="text-decoration:none;color:#2d3436;border-left-color:#81c784">
+              <div class="ui-info">
+                <div class="ui-range">第五单元 · 第 16~17 课</div>
+                <div class="ui-name">大胆想象</div>
+                <div class="ui-meta">34题 · 习作单元</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="ui-attempt">已做 1 次</span>
+                <span class="ui-status">✅ 已完成</span>
+              </div>
+            </a>
+            <a class="unit-item" style="text-decoration:none;color:#2d3436;border-left-color:#ff8a65">
+              <div class="ui-info">
+                <div class="ui-range">第六单元 · 第 18~21 课</div>
+                <div class="ui-name">童年的故事</div>
+                <div class="ui-meta">58题 · 全生词覆盖</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="ui-attempt">已做 2 次</span>
+                <span style="font-size:11px;font-weight:600;color:#f57c00">⏳ 未完成</span>
+              </div>
+            </a>
+            <div class="unit-item" style="border-left-color:#ccc;opacity:0.6;cursor:default">
+              <div class="ui-info">
+                <div class="ui-range">第七单元 · 第 22~24 课</div>
+                <div class="ui-name">奇妙的世界</div>
+                <div class="ui-meta">62题 · 即将生成</div>
+              </div>
+              <span style="font-size:11px;color:#888">尚未开放</span>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div style="display:flex;gap:10px;font-size:11px;color:#888;margin-top:8px">
+            <span>🟢 已完成</span>
+            <span>🟠 进行中</span>
+            <span>⚪ 未开放</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===================================================== -->
+<div class="section">
+  <h2>🗺️ 3. 页面流与导航</h2>
+  <div class="page-card">
+    <pre style="background:#161b22;padding:16px;border-radius:10px;font-size:0.8rem;color:#c9d1d9;line-height:1.9;margin-top:8px">
+┌──────────────────────────────────────┐
+│            首页（小书房）              │
+│  ┌─ 打卡日历（7天圆点）              │
+│  ├─ 🪙 总积分：128                  │
+│  ├─ 📚 学科称号卡片（语/数/英）       │
+│  │   └── 点击语文 ──────────────┐   │
+│  └─ 底部导航                       │   │
+└──────────────────────────────────────┘
+                                      │
+                    ┌─────────────────┘
+                    ▼
+┌──────────────────────────────────────┐
+│         📚 语文学科页                  │
+│  ┌─ 顶部统计（今日题数/正确率/称号）   │
+│  ├─ 四张卡片入口：                    │
+│  │  ┌──────────────────────┐       │
+│  │  │ 📝 每日练习   已做12次 │       │
+│  │  ├─ 📖 课程练习   已做18次 │       │
+│  │  ├─ 📊 单元练习   已做3次  │       │
+│  │  └─ 📕 错题本     已复习2次│       │
+│  └──────────────────────┘       │
+└──┬───────┬───────┬───────┬──────┘
+   │       │       │       │
+   ▼       ▼       ▼       ▼
+ ┌────┐ ┌──────┐ ┌─────┐ ┌──────┐
+ │每日│ │课程  │ │单元 │ │错题本│
+ │练习│ │练习  │ │练习 │ │      │
+ │    │ │      │ │    │ │      │
+ │点  │ │显示  │ │显   │ │错题  │
+ │击  │ │课程  │ │示单 │ │列表+ │
+ │直  │ │名称  │ │元名 │ │消灭  │
+ │接  │ │列表  │ │称列│ │      │
+ │进  │ │点击  │ │表   │ │      │
+ │入  │ │进入  │ │点击 │ │      │
+ │    │ │      │ │进入 │ │      │
+ │已  │ │      │ │    │ │      │
+ │完  │ │      │ │    │ │      │
+ │成→ │ │      │ │    │ │      │
+ │弹窗│ │      │ │    │ │      │
+ └────┘ └──────┘ └─────┘ └──────┘
+    │
+    ├── 重新做今天的题 → 进入答题页
+    └── 选择往期题目 → 往期列表 → 进入答题页
+    </pre>
+  </div>
+</div>
+
+<!-- ===================================================== -->
+<div class="section">
+  <h2>🧩 4. 卡片数据结构</h2>
+  <div class="page-card">
+    <table class="spec-table">
+      <tr><th>卡片类型</th><th>展示字段</th><th>数据来源</th></tr>
+      <tr><td>🏠 学科称号卡</td><td>学科名 + 称号 + 等级</td><td>student_titles 表 + title 统计</td></tr>
+      <tr><td>📝 每日练习卡</td><td>标题 + 题量 + 已做次数 + 状态(待做/已完成)</td><td>practice_library(practice_type=daily) + practice_schedule + practice_records 聚合</td></tr>
+      <tr><td>📖 课程练习卡</td><td>课号 + 课文名 + 已做次数 + 状态(已完成/待做/未开始)</td><td>textbook_lessons + practice_library + practice_records 按 lesson 聚合</td></tr>
+      <tr><td>📊 单元练习卡</td><td>单元名 + 覆盖课范围 + 题量 + 已做次数 + 状态</td><td>textbook_units + practice_library(practice_type=unit_test) + practice_records 聚合</td></tr>
+      <tr><td>📕 错题本卡</td><td>错题数 + 已复习次数</td><td>wrong_questions 表 + practice_records 聚合</td></tr>
+      <tr><td>🕐 往期练习卡</td><td>日期 + 标题 + 正确率 + 已做次数</td><td>practice_schedule + practice_records 聚合（非今日）</td></tr>
+    </table>
+
+    <div style="margin-top:12px;padding:10px 14px;background:#1f2a3f;border-left:3px solid #60a5fa;border-radius:8px;font-size:0.85rem">
+      <strong>次数计算逻辑</strong>：「已做 N 次」= 该练习包(practice_library)在 practice_schedule 中被关联，且该 schedule 已有 practice_records 记录的排程数量。即同一个练习包在同一天或不同天被分别完成，每次计为一次。粒度：按 schedule_id = practice_records 去重计数。
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

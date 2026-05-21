@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家长中心优化方案 v1</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
+    background: #0a0a0f;
+    color: #e0e0e0;
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+
+  /* Header */
+  .doc-header {
+    text-align: center;
+    margin-bottom: 48px;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 20px;
+    border: 1px solid rgba(108, 99, 255, 0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .doc-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(108,99,255,0.06) 0%, transparent 60%);
+  }
+  .doc-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #6c63ff, #5a52d5);
+    color: #fff;
+    padding: 4px 14px;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .doc-header h1 {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .doc-header .subtitle {
+    font-size: 1rem;
+    color: #8888aa;
+    font-weight: 400;
+    position: relative;
+  }
+  .doc-meta {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: #666;
+    position: relative;
+  }
+  .doc-meta span { display: flex; align-items: center; gap: 4px; }
+
+  /* Section titles */
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 48px 0 24px;
+    padding-left: 16px;
+    border-left: 4px solid #6c63ff;
+  }
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ccc;
+    margin: 32px 0 16px;
+  }
+
+  /* Cards */
+  .card {
+    background: linear-gradient(135deg, #13131f 0%, #1a1a2e 100%);
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 24px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(108, 99, 255, 0.2); }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-desc {
+    font-size: 0.85rem;
+    color: #8888aa;
+    margin-bottom: 16px;
+  }
+
+  /* Problem / Solution split */
+  .problem-box {
+    background: rgba(255, 71, 87, 0.06);
+    border: 1px solid rgba(255, 71, 87, 0.15);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .problem-box .label {
+    color: #ff4757;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .solution-box {
+    background: rgba(46, 213, 115, 0.06);
+    border: 1px solid rgba(46, 213, 115, 0.15);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .solution-box .label {
+    color: #2dd55a;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.85rem;
+  }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    background: rgba(108, 99, 255, 0.08);
+    border-bottom: 1px solid rgba(108, 99, 255, 0.2);
+    color: #aaa;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: #ccc;
+  }
+  tr:hover td { background: rgba(108, 99, 255, 0.03); }
+
+  /* Status tags */
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  .tag-red { background: rgba(255,71,87,0.12); color: #ff6b7a; }
+  .tag-green { background: rgba(46,213,115,0.12); color: #2dd55a; }
+  .tag-amber { background: rgba(255,165,0,0.12); color: #ffa500; }
+  .tag-blue { background: rgba(108,99,255,0.12); color: #8b83ff; }
+  .tag-gray { background: rgba(128,128,128,0.12); color: #999; }
+
+  /* Architecture diagram */
+  .arch-layer {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 20px 0;
+  }
+  .arch-row {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .arch-label {
+    width: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #666;
+    flex-shrink: 0;
+  }
+  .arch-block {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .arch-l1 { background: rgba(108,99,255,0.08); color: #8b83ff; border-color: rgba(108,99,255,0.15); }
+  .arch-l2 { background: rgba(46,213,115,0.08); color: #2dd55a; border-color: rgba(46,213,115,0.15); }
+  .arch-l3 { background: rgba(255,165,0,0.08); color: #ffa500; border-color: rgba(255,165,0,0.15); }
+  .arch-l4 { background: rgba(255,71,87,0.08); color: #ff6b7a; border-color: rgba(255,71,87,0.15); }
+  .arch-arrow {
+    text-align: center;
+    color: #555;
+    font-size: 0.8rem;
+    padding: 4px 0;
+  }
+
+  /* Navigation flow */
+  .nav-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .nav-node {
+    background: linear-gradient(135deg, #1a1a2e, #13131f);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 16px 20px;
+    flex: 1;
+    min-width: 160px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .nav-node:hover { border-color: rgba(108,99,255,0.3); }
+  .nav-node .icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .nav-node .name { font-weight: 700; font-size: 0.9rem; color: #fff; }
+  .nav-node .desc { font-size: 0.75rem; color: #8888aa; margin-top: 4px; }
+  .nav-node.active {
+    border-color: rgba(108,99,255,0.4);
+    background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(108,99,255,0.02));
+  }
+  .nav-arrow {
+    display: flex; align-items: center; color: #555; font-size: 1.2rem; font-weight: 700;
+  }
+
+  /* Function cards grid */
+  .func-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .func-card {
+    background: linear-gradient(135deg, #13131f, #1a1a2e);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 18px;
+    transition: all 0.2s;
+  }
+  .func-card:hover { border-color: rgba(108,99,255,0.2); }
+  .func-card .f-icon { font-size: 1.6rem; margin-bottom: 8px; }
+  .func-card .f-title { font-weight: 700; font-size: 0.9rem; color: #fff; margin-bottom: 4px; }
+  .func-card .f-desc { font-size: 0.78rem; color: #8888aa; }
+  .func-card .f-tags { margin-top: 8px; display: flex; gap: 4px; flex-wrap: wrap; }
+
+  /* Issues list */
+  .issue-list { list-style: none; padding: 0; }
+  .issue-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: #ccc;
+  }
+  .issue-list li:last-child { border-bottom: none; }
+  .issue-num {
+    width: 24px;
+    height: 24px;
+    background: rgba(255,71,87,0.12);
+    color: #ff6b7a;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Route table */
+  .route-table { font-size: 0.8rem; }
+  .route-table td:first-child { font-weight: 600; color: #aaa; }
+  .route-old { color: #ff6b7a; text-decoration: line-through; opacity: 0.7; }
+  .route-new { color: #2dd55a; font-weight: 600; }
+
+  /* Warnings */
+  .warning-box {
+    background: rgba(255,165,0,0.06);
+    border: 1px solid rgba(255,165,0,0.12);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-size: 0.85rem;
+    color: #bbb;
+  }
+  .warning-box .w-icon { color: #ffa500; font-weight: 700; }
+
+  /* Section divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(108,99,255,0.2), transparent);
+    margin: 48px 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ==================== HEADER ==================== -->
+  <div class="doc-header">
+    <span class="doc-badge">Architecture Redesign · v1</span>
+    <h1>🎓 AI家庭教师 · 家长中心优化方案</h1>
+    <p class="subtitle">基于 v5.0 三层数据架构的功能重组 + 科目分离模式</p>
+    <div class="doc-meta">
+      <span>📅 2026-05-17</span>
+      <span>🎯 优先科目：语文</span>
+      <span>🏗️ v5.0 架构对齐</span>
+    </div>
+  </div>
+
+  <!-- ==================== 一、现状问题 ==================== -->
+  <h2>🔍 一、现状问题分析</h2>
+
+  <p style="color:#8888aa;font-size:0.9rem;margin-bottom:24px;">
+  当前家长中心有 <strong style="color:#e0e0e0;">8 个功能入口</strong>，但存在职责重叠、数据层混乱、不符合 v5.0 架构的问题。
+  </p>
+
+  <div class="card">
+    <div class="card-title">📋 当前功能清单与问题诊断</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28px">#</th>
+          <th>功能</th>
+          <th>当前作用</th>
+          <th>问题</th>
+          <th>严重度</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:#555">1</td>
+          <td>👥 学生管理</td>
+          <td style="font-size:0.78rem;">CRUD 学生信息</td>
+          <td style="font-size:0.78rem;">✅ 正常，保留</td>
+          <td><span class="tag tag-green">无问题</span></td>
+        </tr>
+        <tr>
+          <td style="color:#555">2</td>
+          <td>📊 学习报告</td>
+          <td style="font-size:0.78rem;">按科目统计正确率</td>
+          <td style="font-size:0.78rem;">使用旧 practice_sessions 表，未接入 v5.0 practice_records</td>
+          <td><span class="tag tag-amber">需迁移</span></td>
+        </tr>
+        <tr>
+          <td style="color:#555">3</td>
+          <td>📋 学习计划</td>
+          <td style="font-size:0.78rem;">每科每日目标题数</td>
+          <td style="font-size:0.78rem;">基于旧 learning_plans 表，v5.0 已是 Agent 自动排程<br>→ 功能完全冗余</td>
+          <td><span class="tag tag-red">冗余</span></td>
+        </tr>
+        <tr>
+          <td style="color:#555">4</td>
+          <td>🎯 出题设置</td>
+          <td style="font-size:0.78rem;">课号/难度/学期</td>
+          <td style="font-size:0.78rem;">✅ 核心功能，保留。但需从"全局"改为"按科目"</td>
+          <td><span class="tag tag-amber">需改造</span></td>
+        </tr>
+        <tr>
+          <td style="color:#555">5</td>
+          <td>📖 词汇管理</td>
+          <td style="font-size:0.78rem;">英文/中文词汇查看和手动录入</td>
+          <td style="font-size:0.78rem;">与拍照导入功能重叠，且混排英/中，未按科目分离</td>
+          <td><span class="tag tag-red">职责模糊</span></td>
+        </tr>
+        <tr>
+          <td style="color:#555">6</td>
+          <td>📚 题库管理</td>
+          <td style="font-size:0.78rem;">CRUD 题目到旧 questions 表</td>
+          <td style="font-size:0.78rem;">v5.0 使用 question_bank 表（LLM预生成），非手动录入<br>→ 架构对立</td>
+          <td><span class="tag tag-red">架构对立</span></td>
+        </tr>
+        <tr>
+          <td style="color:#555">7</td>
+          <td>✅ 积分审批</td>
+          <td style="font-size:0.78rem;">审核孩子消费申请</td>
+          <td style="font-size:0.78rem;">✅ 正常，保留</td>
+          <td><span class="tag tag-green">无问题</span></td>
+        </tr>
+        <tr>
+          <td style="color:#555">8</td>
+          <td>💰 积分记录</td>
+          <td style="font-size:0.78rem;">消费流水</td>
+          <td style="font-size:0.78rem;">✅ 正常，保留</td>
+          <td><span class="tag tag-green">无问题</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚨 三大核心问题</div>
+    <ol class="issue-list">
+      <li>
+        <span class="issue-num">1</span>
+        <div>
+          <strong style="color:#e0e0e0;">「学习计划」功能完全冗余</strong><br>
+          <span style="color:#8888aa;">v5.0 中，Agent 自动根据出题策略生成 practice_schedule。家长无需手设"每日X题"——这是架构级别的职责转移。旧 learning_plans 表应在迁移后废弃。</span>
+        </div>
+      </li>
+      <li>
+        <span class="issue-num">2</span>
+        <div>
+          <strong style="color:#e0e0e0;">「题库管理」与 v5.0 架构对立</strong><br>
+          <span style="color:#8888aa;">当前题库操作的是旧 questions 表（手动CRUD），v5.0 的核心设计是 Agent(LLM) 预生成至 question_bank。让家长手动"新增题目"违背了「App只读不生成」原则。应改为「Agent生成题目的审查/校准界面」。</span>
+        </div>
+      </li>
+      <li>
+        <span class="issue-num">3</span>
+        <div>
+          <strong style="color:#e0e0e0;">「词汇管理」职责模糊 + 科目混排</strong><br>
+          <span style="color:#8888aa;">当前将英文单词、中文会写、中文会认放在同一页面管理。v5.0 中，词汇是 L1 内容源的一部分（课本导入），与出题/题库是上下游关系而非并列。应重组为"内容源管理"并按科目分离。</span>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <!-- ==================== 二、优化原则 ==================== -->
+  <h2>📐 二、优化设计原则</h2>
+
+  <div class="func-grid">
+    <div class="func-card">
+      <div class="f-icon">🏗️</div>
+      <div class="f-title">架构对齐</div>
+      <div class="f-desc">每个功能对应 v5.0 数据架构的一个明确层级（L1→L4），无跨层模糊</div>
+    </div>
+    <div class="func-card">
+      <div class="f-icon">🔀</div>
+      <div class="f-title">科目分离</div>
+      <div class="f-desc">除积分/学生管理外，所有功能先选科目再操作</div>
+    </div>
+    <div class="func-card">
+      <div class="f-icon">📐</div>
+      <div class="f-title">职责清晰</div>
+      <div class="f-desc">Agent 生成 ↔ App 只读 ↔ 家长审查校准，三权分离</div>
+    </div>
+    <div class="func-card">
+      <div class="f-icon">🎯</div>
+      <div class="f-title">最小改动</div>
+      <div class="f-desc">保留正常工作功能，仅改造/合并冗余部分</div>
+    </div>
+  </div>
+
+  <!-- ==================== 三、v5.0 架构映射 ==================== -->
+  <h2>🏛️ 三、功能与数据架构映射</h2>
+
+  <p style="color:#8888aa;font-size:0.9rem;margin-bottom:20px;">
+  每个家长功能必须有明确的数据层归属，按 v5.0 四层体系重新映射。
+  </p>
+
+  <div class="arch-layer">
+    <div class="arch-row">
+      <div class="arch-label">L1 内容源</div>
+      <div class="arch-block arch-l1">课本内容 (textbook_*)</div>
+      <div class="arch-block arch-l1">试卷 (exam_*)</div>
+      <div class="arch-block arch-l1">培训资料 (training_*)</div>
+    </div>
+    <div class="arch-arrow">↓ 功能：📖 内容源管理（课本导入+试卷管理+拍照导入）</div>
+
+    <div class="arch-row">
+      <div class="arch-label">L2 分析</div>
+      <div class="arch-block arch-l2">试卷分析 (exam_analysis)</div>
+    </div>
+    <div class="arch-arrow">↓ 功能：📊 试卷分析报告</div>
+
+    <div class="arch-row">
+      <div class="arch-label">L3 题库</div>
+      <div class="arch-block arch-l3">统一题库 (question_bank)</div>
+      <div class="arch-block arch-l3">练习库 (practice_library)</div>
+    </div>
+    <div class="arch-arrow">↓ 功能：🧠 题库管理（Agent生成审查）</div>
+
+    <div class="arch-row">
+      <div class="arch-label">L4 计划+执行</div>
+      <div class="arch-block arch-l4">练习计划 (practice_schedule)</div>
+      <div class="arch-block arch-l4">答题记录 (practice_records)</div>
+    </div>
+    <div class="arch-arrow">↓ 功能：📅 练习计划 + 📊 学习报告</div>
+  </div>
+
+  <!-- ==================== 四、优化后功能结构 ==================== -->
+  <div class="divider"></div>
+  <h2>🎯 四、优化后功能结构</h2>
+
+  <h3>入口层：家长中心首页</h3>
+
+  <div class="nav-flow">
+    <div class="nav-node">
+      <div class="icon">👥</div>
+      <div class="name">学生管理</div>
+      <div class="desc">公共/跨科目</div>
+    </div>
+    <div class="nav-arrow">→</div>
+    <div class="nav-node">
+      <div class="icon">💰</div>
+      <div class="name">积分管理</div>
+      <div class="desc">积分审批+流水</div>
+    </div>
+    <div class="nav-arrow">→</div>
+    <div class="nav-node active">
+      <div class="icon">📝</div>
+      <div class="name">语文</div>
+      <div class="desc">优先完善</div>
+    </div>
+    <div class="nav-arrow" style="opacity:0.3;">→</div>
+    <div class="nav-node" style="opacity:0.3;">
+      <div class="icon">📖</div>
+      <div class="name">英语</div>
+      <div class="desc">后续</div>
+    </div>
+    <div class="nav-arrow" style="opacity:0.3;">→</div>
+    <div class="nav-node" style="opacity:0.3;">
+      <div class="icon">🧮</div>
+      <div class="name">数学</div>
+      <div class="desc">后续</div>
+    </div>
+  </div>
+
+  <h3>科目内结构（以语文为例）</h3>
+
+  <div class="func-grid" style="grid-template-columns: repeat(3, 1fr);">
+    <div class="func-card">
+      <div class="f-icon">📖</div>
+      <div class="f-title">内容源管理</div>
+      <div class="f-desc">课本生字词/课文、导入的试卷、拍照OCR导入入口</div>
+      <div class="f-tags">
+        <span class="tag tag-blue">L1 内容源</span>
+        <span class="tag tag-amber">新设计</span>
+      </div>
+    </div>
+    <div class="func-card">
+      <div class="f-icon">🧠</div>
+      <div class="f-title">题库审查</div>
+      <div class="f-desc">查看Agent生成的题目，审核/校准/归档</div>
+      <div class="f-tags">
+        <span class="tag tag-blue">L3 题库</span>
+        <span class="tag tag-amber">改造</span>
+      </div>
+    </div>
+    <div class="func-card">
+      <div class="f-icon">📅</div>
+      <div class="f-title">练习计划</div>
+      <div class="f-desc">查看排程日历、补做管理</div>
+      <div class="f-tags">
+        <span class="tag tag-blue">L4 计划</span>
+        <span class="tag tag-amber">新设计</span>
+      </div>
+    </div>
+    <div class="func-card">
+      <div class="f-icon">📊</div>
+      <div class="f-title">学习报告</div>
+      <div class="f-desc">正确率趋势、薄弱知识点、错题集</div>
+      <div class="f-tags">
+        <span class="tag tag-blue">L4 执行</span>
+        <span class="tag tag-amber">需迁移</span>
+      </div>
+    </div>
+    <div class="func-card">
+      <div class="f-icon">🎯</div>
+      <div class="f-title">出题设置</div>
+      <div class="f-desc">课号/难度/学期/配比</div>
+      <div class="f-tags">
+        <span class="tag tag-blue">配置</span>
+        <span class="tag tag-green">保留</span>
+      </div>
+    </div>
+    <div class="func-card">
+      <div class="f-icon">🧪</div>
+      <div class="f-title">试卷分析</div>
+      <div class="f-desc">AI试卷分析结果查看</div>
+      <div class="f-tags">
+        <span class="tag tag-blue">L2 分析</span>
+        <span class="tag tag-gray">待定</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 五、详细功能定义 ==================== -->
+  <div class="divider"></div>
+  <h2>📋 五、详细功能定义</h2>
+
+  <h3>5.1 内容源管理（L1 层）<span class="tag tag-amber" style="margin-left:8px;">整合词汇管理+拍照导入</span></h3>
+
+  <div class="card">
+    <div class="card-title">📖 功能定位</div>
+    <div class="card-desc">管理所有导入的内容原材料——课本生字词、课文全文、试卷、培训资料。是后续所有出题的基础。</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>子页面</th>
+          <th>功能</th>
+          <th>数据源</th>
+          <th>来源</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>📸 拍照导入</strong></td>
+          <td style="font-size:0.78rem;">统一OCR入口，支持所有内容类型（生字表/会认字/词语表/课文等）</td>
+          <td style="font-size:0.78rem;">textbook_* / chinese_*</td>
+          <td><span class="tag tag-green">现有</span></td>
+        </tr>
+        <tr>
+          <td><strong>📖 课本浏览</strong></td>
+          <td style="font-size:0.78rem;">按学期-单元-课查看已导入的生字、词语、课文全文</td>
+          <td style="font-size:0.78rem;">textbook_lessons, chars, words</td>
+          <td><span class="tag tag-amber">改造（原词汇管理）</span></td>
+        </tr>
+        <tr>
+          <td><strong>📄 试卷管理</strong></td>
+          <td style="font-size:0.78rem;">查看已扫描的试卷、分析结果、错题高亮</td>
+          <td style="font-size:0.78rem;">exam_papers, exam_analysis</td>
+          <td><span class="tag tag-green">现有</span></td>
+        </tr>
+        <tr>
+          <td><strong>📘 培训资料</strong></td>
+          <td style="font-size:0.78rem;">课外练习题、辅导资料的OCR导入和管理</td>
+          <td style="font-size:0.78rem;">training_* (v5.0规划)</td>
+          <td><span class="tag tag-gray">待建</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="solution-box" style="margin-top:16px;">
+      <div class="label">✅ 优化要点</div>
+      <ul style="padding-left:18px;font-size:0.85rem;color:#ccc;line-height:1.8;">
+        <li>取消旧"词汇管理"名称，改为"内容源管理"——更准确反映 L1 定位</li>
+        <li>拍照导入作为子入口而非独立入口，降低入口复杂度</li>
+        <li>"课本浏览"替代"词汇查看"，按学期-课组织内容（而非扁平列表）</li>
+        <li>英文词汇在英语科目下管理（当前先做语文，英语暂保留旧入口不动）</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>5.2 题库审查（L3 层）<span class="tag tag-red" style="margin-left:8px;">需替换旧题库管理</span></h3>
+
+  <div class="card">
+    <div class="card-title">🧠 功能定位</div>
+    <div class="card-desc">这是 v5.0 的核心变化——家长不再手动"新增题目"，而是 <strong style="color:#e0e0e0;">审查Agent自动生成的题目</strong>，做校准和审核。</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>子页面</th>
+          <th>功能</th>
+          <th>与旧题库管理区别</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>🆕 待审核</strong></td>
+          <td style="font-size:0.78rem;">Agent 新生成的题目列表，家长确认/驳回/修改</td>
+          <td style="font-size:0.78rem;">旧：手动新增 → 新：AI生成→家长审核</td>
+        </tr>
+        <tr>
+          <td><strong>✅ 已入库</strong></td>
+          <td style="font-size:0.78rem;">所有 active 题目的总览，可按题型/难度/知识点筛选</td>
+          <td style="font-size:0.78rem;">旧：手动维护全部 → 新：Agent生成自动维护</td>
+        </tr>
+        <tr>
+          <td><strong>📊 统计</strong></td>
+          <td style="font-size:0.78rem;">题库总量、各题型分布、双轨难度分布、新陈代谢状态</td>
+          <td style="font-size:0.78rem;">全新——旧题库没有任何统计功能</td>
+        </tr>
+        <tr>
+          <td><strong>📝 手动校准</strong></td>
+          <td style="font-size:0.78rem;">家长对特定题目手动编辑答案/难度/知识点（仅限微调）</td>
+          <td style="font-size:0.78rem;">保留编辑能力，但以审核为主、编辑为辅</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="warning-box">
+      <span class="w-icon">⚠️</span> 
+      旧题库（questions 表）的题目在迁移完成前仍可通过独立入口查看，但不再作为新功能的主数据源。建议：迁移脚本将旧 questions 中有价值的题目倒入 question_bank（status=active）。
+    </div>
+  </div>
+
+  <h3>5.3 练习计划（L4 层）<span class="tag tag-green" style="margin-left:8px;">全新设计</span></h3>
+
+  <div class="card">
+    <div class="card-title">📅 功能定位</div>
+    <div class="card-desc">替代旧"学习计划"功能。家长不再设"每日X题"，而是 <strong style="color:#e0e0e0;">查看Agent自动排程的练习日历</strong>，可手动调整优先级。</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>子页面</th>
+          <th>功能</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>🗓️ 练习日历</strong></td>
+          <td style="font-size:0.78rem;">月视图/Today视图展示 Agent 安排的 practice_schedule，已完成/进行中/待完成 状态标色</td>
+        </tr>
+        <tr>
+          <td><strong>🔄 补做管理</strong></td>
+          <td style="font-size:0.78rem;">自动识别未完成的练习（schedule_date ≤ today && status≠completed），列表展示，可一键标记"今天补做"</td>
+        </tr>
+        <tr>
+          <td><strong>📋 本周预览</strong></td>
+          <td style="font-size:0.78rem;">本周所有已安排练习的览表：每日题型组成、题量、预计用时</td>
+        </tr>
+        <tr>
+          <td><strong>⚙️ 手动干预</strong></td>
+          <td style="font-size:0.78rem;">紧急情况下家长可主动触发Agent重新排程（如考试前加练）</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="solution-box" style="margin-top:16px;">
+      <div class="label">✅ 与旧"学习计划"的区别</div>
+      <ul style="padding-left:18px;font-size:0.85rem;color:#ccc;line-height:1.8;">
+        <li><strong>旧</strong>：家长设"每天10题"——粗糙的静态目标</li>
+        <li><strong>新</strong>：Agent按出题策略自动生成每日15题+单元测试 → 排程到日历 → 家长干预调整</li>
+        <li><strong>核心变化</strong>：从"家长定目标" → "家长看计划+微调"</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>5.4 出题设置（配置层）<span class="tag tag-green" style="margin-left:8px;">保留优化</span></h3>
+
+  <div class="card">
+    <div class="card-title">🎯 功能定位</div>
+    <div class="card-desc">保留当前 settings 页面的核心能力（课号/难度/学期），增加出题策略相关的高级配置。</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>配置项</th>
+          <th>当前状态</th>
+          <th>优化后</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>当前学期</td>
+          <td style="font-size:0.78rem;">✅ 已存在</td>
+          <td style="font-size:0.78rem;">保留·改为科目下有独立设置</td>
+        </tr>
+        <tr>
+          <td>当前课号</td>
+          <td style="font-size:0.78rem;">✅ 已存在</td>
+          <td style="font-size:0.78rem;">保留·改为科目下有独立设置</td>
+        </tr>
+        <tr>
+          <td>难度偏好</td>
+          <td style="font-size:0.78rem;">✅ 已存在 (1-5)</td>
+          <td style="font-size:0.78rem;">保留·作为Agent出题的初始值</td>
+        </tr>
+        <tr>
+          <td>三源配比</td>
+          <td style="font-size:0.78rem;">❌ 不存在</td>
+          <td style="font-size:0.78rem;">新增·可滑动调整当期/往期/跨期比例</td>
+        </tr>
+        <tr>
+          <td>题型偏好</td>
+          <td style="font-size:0.78rem;">❌ 不存在</td>
+          <td style="font-size:0.78rem;">新增·可选重点加强的基础题型</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>5.5 学习报告（L4 执行层）<span class="tag tag-amber" style="margin-left:8px;">需数据源迁移</span></h3>
+
+  <div class="card">
+    <div class="card-title">📊 功能定位</div>
+    <div class="card-desc">展示学生练习完成情况和正确率统计。当前查询 practice_sessions + practice_answers（旧表），需迁移到 v5.0 的 practice_records。</div>
+
+    <div class="solution-box">
+      <div class="label">✅ 迁移路径</div>
+      <ul style="padding-left:18px;font-size:0.85rem;color:#ccc;line-height:1.8;">
+        <li>短期：对旧表数据加一层视图，保持现有统计可用</li>
+        <li>中期：新增新表统计查询（practice_records 聚合）</li>
+        <li>长期：新数据写入 practice_records，旧表不再写入新数据</li>
+        <li><strong>立即改善</strong>：增加Agent评估展示（practice_schedule.agent_analysis 字段）</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ==================== 六、导航与路由规划 ==================== -->
+  <div class="divider"></div>
+  <h2>🧭 六、导航与路由规划</h2>
+
+  <div class="card">
+    <div class="card-title">🗺️ 完整路由树</div>
+    <p style="color:#8888aa;font-size:0.85rem;margin-bottom:16px;">蓝色 = 新增/改造 &nbsp;|&nbsp; 灰色 = 保留 &nbsp;|&nbsp; 删除线 = 废弃</p>
+    <table class="route-table">
+      <thead>
+        <tr><th>层级</th><th>旧路由</th><th>新路由</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>仪表盘</td>
+          <td class="route-old">/parent/dashboard</td>
+          <td class="route-new">/parent/dashboard</td>
+          <td style="font-size:0.78rem;">保留·入口卡片重组：公共+科目选择</td>
+        </tr>
+        <tr>
+          <td>学生管理</td>
+          <td class="route-old">/parent/students</td>
+          <td class="route-new">/parent/students</td>
+          <td style="font-size:0.78rem;">保留</td>
+        </tr>
+        <tr>
+          <td>积分公共</td>
+          <td class="route-old">/parent/coin-records, -approvals</td>
+          <td class="route-new">/parent/coins/records, /parent/coins/approvals</td>
+          <td style="font-size:0.78rem;">保留·可考虑合并为积分管理统一入口</td>
+        </tr>
+        <tr>
+          <td colspan="4" style="text-align:center;color:#555;font-weight:600;font-size:0.75rem;">—— 以下是按科目的功能树 ——</td>
+        </tr>
+        <tr>
+          <td>科目入口</td>
+          <td class="route-old" style="text-decoration:none;color:#888;">（不存在）</td>
+          <td class="route-new">/parent/subject/chinese</td>
+          <td style="font-size:0.78rem;">新增·科目首页仪表盘</td>
+        </tr>
+        <tr>
+          <td>内容源</td>
+          <td class="route-old">/parent/vocab/* (5条路由)</td>
+          <td class="route-new">/parent/subject/chinese/sources/*</td>
+          <td style="font-size:0.78rem;">改造·合并词汇管理到内容源</td>
+        </tr>
+        <tr>
+          <td>拍照导入</td>
+          <td class="route-old">/parent/vocab/photo-import</td>
+          <td class="route-new">/parent/subject/chinese/import</td>
+          <td style="font-size:0.78rem;">迁移·保持功能不变</td>
+        </tr>
+        <tr>
+          <td>题库审查</td>
+          <td class="route-old">/parent/question-bank/*</td>
+          <td class="route-new">/parent/subject/chinese/questions/*</td>
+          <td style="font-size:0.78rem;">改造·旧 questions 表 → v5.0 question_bank</td>
+        </tr>
+        <tr>
+          <td>练习计划</td>
+          <td class="route-old">/parent/plans</td>
+          <td class="route-new">/parent/subject/chinese/schedule</td>
+          <td style="font-size:0.78rem;">新增·废弃旧 plans，改为 practice_schedule 日历</td>
+        </tr>
+        <tr>
+          <td>出题设置</td>
+          <td class="route-old">/parent/settings/:id</td>
+          <td class="route-new">/parent/subject/chinese/settings</td>
+          <td style="font-size:0.78rem;">迁移·保持核心功能</td>
+        </tr>
+        <tr>
+          <td>学习报告</td>
+          <td class="route-old">/parent/reports</td>
+          <td class="route-new">/parent/subject/chinese/reports</td>
+          <td style="font-size:0.78rem;">迁移·数据源改为 practice_records</td>
+        </tr>
+        <tr>
+          <td colspan="4" style="text-align:center;color:#555;font-weight:600;font-size:0.75rem;">—— 废弃路由 ——</td>
+        </tr>
+        <tr>
+          <td>废弃</td>
+          <td class="route-old">/parent/vocab (词汇管理首页)</td>
+          <td style="color:#555;font-size:0.78rem;">→ 被内容源管理替代</td>
+          <td style="font-size:0.78rem;">保留旧页重定向</td>
+        </tr>
+        <tr>
+          <td>废弃</td>
+          <td class="route-old">/parent/plans (学习计划)</td>
+          <td style="color:#555;font-size:0.78rem;">→ 被练习计划替代</td>
+          <td style="font-size:0.78rem;">301到新入口</td>
+        </tr>
+        <tr>
+          <td>废弃</td>
+          <td class="route-old">/parent/question-bank (旧题库CRUD)</td>
+          <td style="color:#555;font-size:0.78rem;">→ 被题库审查替代</td>
+          <td style="font-size:0.78rem;">旧数据迁移后废弃</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ==================== 七、实施优先级 ==================== -->
+  <div class="divider"></div>
+  <h2>📌 七、实施优先级（语文先行）</h2>
+
+  <div class="card">
+    <div class="card-title">⚡ 分步实施路线</div>
+    <table>
+      <thead>
+        <tr><th>阶段</th><th>内容</th><th>影响范围</th><th>工作量评估</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag tag-red">P0</span></td>
+          <td style="font-size:0.78rem;">
+            <strong>改造 出题设置</strong>：从全局改为按科目<br>
+            - student_settings 表加 subject 字段<br>
+            - settings.html 改为科目内嵌<br>
+            - 保留原路由兼容旧入口
+          </td>
+          <td style="font-size:0.78rem;">settings.py + route</td>
+          <td style="font-size:0.78rem;">⭐</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-red">P0</span></td>
+          <td style="font-size:0.78rem;">
+            <strong>改造 仪表盘</strong>：增加科目选择入口<br>
+            - 新增 /parent/subject/chinese 科目首页<br>
+            - dashboard 卡片重组，保留公共功能
+          </td>
+          <td style="font-size:0.78rem;">dashboard.html + parent.py</td>
+          <td style="font-size:0.78rem;">⭐</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-amber">P1</span></td>
+          <td style="font-size:0.78rem;">
+            <strong>合并 内容源管理</strong>：词汇管理→内容源<br>
+            - 新建 sources 蓝图或子路由<br>
+            - 课本浏览页面（学期-课-字词三级展示）<br>
+            - 保留英文旧入口作为临时兼容
+          </td>
+          <td style="font-size:0.78rem;">vocab + sources 路由</td>
+          <td style="font-size:0.78rem;">⭐⭐</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-amber">P1</span></td>
+          <td style="font-size:0.78rem;">
+            <strong>新建 题库审查</strong>：替换旧题库管理<br>
+            - 接入 v5.0 question_bank 表<br>
+            - 待审核/已入库/统计 三个Tab<br>
+            - 旧 questions 表迁移脚本
+          </td>
+          <td style="font-size:0.78rem;">新 route + template</td>
+          <td style="font-size:0.78rem;">⭐⭐⭐</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-amber">P1</span></td>
+          <td style="font-size:0.78rem;">
+            <strong>新建 练习计划</strong>：替代旧学习计划<br>
+            - 基于 practice_schedule 的日历视图<br>
+            - 补做管理列表
+          </td>
+          <td style="font-size:0.78rem;">新 route + template</td>
+          <td style="font-size:0.78rem;">⭐⭐</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-blue">P2</span></td>
+          <td style="font-size:0.78rem;">
+            <strong>迁移 学习报告</strong>：旧表→practice_records<br>
+            - 支持Agent评估展示<br>
+            - 薄弱知识点聚合
+          </td>
+          <td style="font-size:0.78rem;">reports route 改造</td>
+          <td style="font-size:0.78rem;">⭐⭐</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-blue">P2</span></td>
+          <td style="font-size:0.78rem;">
+            <strong>废弃旧路由</strong>：保留重定向兼容<br>
+            - /parent/plans → /parent/subject/chinese/schedule<br>
+            - /parent/vocab → /parent/subject/chinese/sources<br>
+            - /parent/question-bank → /parent/subject/chinese/questions
+          </td>
+          <td style="font-size:0.78rem;">parent.py</td>
+          <td style="font-size:0.78rem;">⭐</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ==================== 八、影响评估 ==================== -->
+  <div class="divider"></div>
+  <h2>🔧 八、影响评估与风险</h2>
+
+  <div class="func-grid" style="grid-template-columns: repeat(2, 1fr);">
+    <div class="func-card">
+      <div class="f-icon">✅</div>
+      <div class="f-title">保留不变</div>
+      <div class="f-desc" style="font-size:0.78rem;">
+        • 学生管理（无影响）<br>
+        • 积分审批/记录（路由微调）<br>
+        • 拍照OCR导入代码（复用）
+      </div>
+    </div>
+    <div class="func-card">
+      <div class="f-icon">🔄</div>
+      <div class="f-title">需迁移</div>
+      <div class="f-desc" style="font-size:0.78rem;">
+        • 旧学习计划→练习计划（逻辑重写）<br>
+        • 旧题库→题库审查（数据迁移）<br>
+        • 词汇管理→内容源（UI重组）<br>
+        • 学习报告→practice_records
+      </div>
+    </div>
+    <div class="func-card">
+      <div class="f-icon">🗑️</div>
+      <div class="f-title">可废弃</div>
+      <div class="f-desc" style="font-size:0.78rem;">
+        • learning_plans 表（Agent接管）<br>
+        • questions 表（→question_bank迁移）<br>
+        • /parent/vocab 独立入口
+      </div>
+    </div>
+    <div class="func-card">
+      <div class="f-icon">⚠️</div>
+      <div class="f-title">风险点</div>
+      <div class="f-desc" style="font-size:0.78rem;">
+        • Agent 排程尚未实现→练习计划需占位<br>
+        • question_bank 可能尚未有数据→题库审查需空态<br>
+        • 英文/数学入口路由预留但暂不可用
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 九、小结 ==================== -->
+  <div class="divider"></div>
+  <div class="card" style="background:linear-gradient(135deg,rgba(108,99,255,0.06),rgba(108,99,255,0.02));border-color:rgba(108,99,255,0.2);">
+    <div class="card-title" style="color:#8b83ff;">📋 优化摘要</div>
+    <table>
+      <thead>
+        <tr><th>指标</th><th>优化前</th><th>优化后</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600;">功能入口数</td>
+          <td style="color:#ff6b7a;">8 个</td>
+          <td style="color:#2dd55a;">6 个（公共3 + 科目3-4）</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">数据架构对齐</td>
+          <td style="color:#ff6b7a;">❌ 混合旧表/新表</td>
+          <td style="color:#2dd55a;">✅ 完全对齐 v5.0 四层</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">科目分离</td>
+          <td style="color:#ff6b7a;">❌ 全局混排</td>
+          <td style="color:#2dd55a;">✅ 先选科目再操作</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">Agent角色</td>
+          <td style="color:#ff6b7a;">无（全靠手动）</td>
+          <td style="color:#2dd55a;">✅ Agent生成+家长审查</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">冗余功能数</td>
+          <td style="color:#ff6b7a;">3 个（计划/词汇/题库）</td>
+          <td style="color:#2dd55a;">0 个</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

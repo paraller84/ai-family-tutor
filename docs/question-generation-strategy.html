@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI家庭教师 — 出题策略方案 v1</title>
+<style>
+  body { background:#0a0e1a; color:#e2e8f0; font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; margin:0; padding:30px; }
+  h1 { color:#60a5fa; font-size:26px; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:24px; }
+  h2 { color:#60a5fa; font-size:20px; margin-top:36px; }
+  h3 { color:#f59e0b; font-size:16px; margin-top:28px; border-left:3px solid #f59e0b; padding-left:10px; }
+  h4 { color:#a78bfa; font-size:14px; margin-top:20px; }
+  .meta { color:#64748b; font-size:13px; margin-bottom:20px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0 20px; font-size:13px; }
+  th { background:#111827; color:#60a5fa; text-align:left; padding:8px 12px; border:1px solid #1e293b; font-weight:600; }
+  td { padding:8px 12px; border:1px solid #1e293b; vertical-align:top; }
+  tr:nth-child(even) { background:#0a0e1a; }
+  tr:nth-child(odd) { background:#111827; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; margin:1px; }
+  .tag-core { background:#1e3a5f; color:#93c5fd; border:1px solid #3b82f6; }
+  .tag-rotate { background:#3b2f1a; color:#fbbf24; border:1px solid #f59e0b; }
+  .rec { background:#14532d; border:1px solid #22c55e44; border-radius:8px; padding:12px 16px; margin:16px 0; font-size:13px; }
+  .rec strong { color:#4ade80; }
+  .option-box { background:#111827; border:1px solid #1e293b; border-radius:8px; padding:16px; margin:16px 0; }
+  .option-box h4 { margin-top:0; }
+  .option-box strong { color:#f59e0b; }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+  .flow-item { background:#1e293b; border:1px solid #334155; border-radius:6px; padding:8px 12px; font-size:12px; }
+  .highlight { background:#312e81; border-left:3px solid #818cf8; padding:10px 14px; margin:12px 0; font-size:13px; border-radius:0 6px 6px 0; }
+  pre { background:#0f172a; border:1px solid #1e293b; border-radius:6px; padding:12px; font-size:12px; color:#94a3b8; overflow-x:auto; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:10px; font-size:11px; font-weight:600; }
+  .badge-a { background:#3b82f644; color:#93c5fd; }
+  .badge-b { background:#f59e0b44; color:#fbbf24; }
+</style>
+</head>
+<body>
+
+<h1>出题策略方案 v1</h1>
+<div class="meta">每日15题 · 语文专项 · 2026-05-16</div>
+
+<!-- ==================== 一 ==================== -->
+<h2>一、内容来源</h2>
+
+<p>基于你的修正，三源分类及出题规则如下：</p>
+
+<table>
+<tr><th>来源</th><th>占比</th><th>内容定义</th><th>出题方式</th></tr>
+<tr>
+  <td><span class="tag tag-core">当期</span></td>
+  <td><strong>60%</strong> (约9题)</td>
+  <td>本学期新学的生字词<br>(含会写字+会认字)</td>
+  <td>从"当前学习窗口"选材<br>具体窗口大小见下文的"时间范围"</td>
+</tr>
+<tr>
+  <td><span class="tag tag-rotate">往期</span></td>
+  <td><strong>20%</strong> (约3题)</td>
+  <td>过往学期已会写的字词<br>纯粹复习</td>
+  <td>从过往学期的 textbook_chars(会写) 中<br>选近期练习中出现错误较多的</td>
+</tr>
+<tr>
+  <td><span class="tag tag-rotate">跨期</span></td>
+  <td><strong>20%</strong> (约3题)</td>
+  <td>过往学期的会认字<br>→ 当前升格为会写出题</td>
+  <td>从过往学期 char 表的 <strong>会认字</strong> 中选材<br>提示大模型"这些字原本是会认的，<br>现在要按会写标准出题"</td>
+</tr>
+</table>
+
+<div class="highlight">
+<strong>💡 跨期的价值：</strong>过往学期的会认字，到了三年级下已经积累了很多"半生不熟"的字——认得但不会写。跨期20%就是专门针对这类字，通过"看拼音写词语"强行让其升格为会写。这是提高识字转化率的核心杠杆。
+</div>
+
+<!-- ==================== 二 ==================== -->
+<h2>二、每日题型结构</h2>
+
+<p>采纳你的思路：<strong>核心固定 + 综合轮换</strong>。每天15题分两层：</p>
+
+<table>
+<tr><th>层级</th><th>题量</th><th>题型</th><th>说明</th></tr>
+<tr>
+  <td><span class="tag tag-core">🧱 核心固定</span></td>
+  <td><strong>12题</strong></td>
+  <td>
+    ① 看拼音写词语 · <strong>6-7题</strong><br>
+    ② 会认字选读音 · <strong>5-6题</strong>
+  </td>
+  <td>每天必有，选材覆盖当期+往期+跨期<br>相当于"每天练书写+练认读"</td>
+</tr>
+<tr>
+  <td><span class="tag tag-rotate">🔄 综合轮换</span></td>
+  <td><strong>3题</strong></td>
+  <td>每天一种，按周轮换：<br>
+    周一：句子练习<br>
+    周二：课文填空<br>
+    周三：组词/成语运用<br>
+    周四：古诗情境运用<br>
+    周五：阅读理解片段
+  </td>
+  <td>每天只出1种题型×3题<br>一周覆盖5种综合题型</td>
+</tr>
+</table>
+
+<h3>每日题型可视化</h3>
+<pre>
+┌──────────────────────────────────────────────┐
+│  周一                          │  周二        │
+│  ───────────                   │  ───────────  │
+│  看拼音写词语 7题  █████████   │  看拼音写词语 6题  ████████   │
+│  会认字选读音 5题  ██████      │  会认字选读音 6题  ████████   │
+│  句子练习     3题  ████       │  课文填空     3题  ████       │
+├──────────────────────────────────────────────┤
+│  周三                          │  周四        │
+│  ───────────                   │  ───────────  │
+│  看拼音写词语 6题  ████████    │  看拼音写词语 7题  █████████   │
+│  会认字选读音 6题  ████████    │  会认字选读音 5题  ██████      │
+│  组词运用     3题  ████       │  古诗填空     3题  ████       │
+├──────────────────────────────────────────────┤
+│  周五                          │  周末        │
+│  ───────────                   │  ───────────  │
+│  看拼音写词语 6题  ████████    │  看拼音写词语 7题  █████████   │
+│  会认字选读音 6题  ████████    │  会认字选读音 6题  ████████   │
+│  阅读理解     3题  ████       │  单元小测    — 全部字词过筛    │
+└──────────────────────────────────────────────┘
+</pre>
+
+<!-- ==================== 三 ==================== -->
+<h2>三、每日出题的时间范围（核心设计）</h2>
+
+<p>你问的核心问题是：<strong>"当前学习的范围"要不要跟每日练习匹配？</strong></p>
+
+<p>这是一个重要的架构抉择。我给了两个方案：</p>
+
+<div class="option-box">
+<h4>方案A：<span class="badge badge-a">推荐</span> 固定窗口法</h4>
+<p><strong>核心逻辑</strong>：家长在系统中设置"当前学习位置"（当前课号），系统自动以该位置为中心划定窗口。</p>
+<table>
+<tr><th>维度</th><th>规则</th><th>举例（当前学第10课）</th></tr>
+<tr><td><strong>每日窗口</strong></td><td><strong>当前课 ±1</strong>（共3课范围）</td><td>第9、10、11课</td></tr>
+<tr><td>窗口内选材</td><td>60%来自这3课的字词</td><td>9课10词 + 10课15词 + 11课8词 → 混选约9题</td></tr>
+<tr><td>窗口推进</td><td>家长手动修改"当前课号"</td><td>学到第12课→更新设置→窗口变更为11/12/13</td></tr>
+<tr><td>已过窗口的课</td><td>自动归入"学期复习池"</td><td>第1-8课 → 成为往期复习素材</td></tr>
+<tr><td>单元收尾</td><td>整单元学完后触发"单元测试"</td><td>第8课学完 → 生成第1-8课单元测试</td></tr>
+</table>
+
+<p><strong>优点</strong>：</p>
+<ul>
+  <li>每日练习与课堂进度强关联——孩子今天学的字词，晚上练习就出现</li>
+  <li>3课窗口保证新鲜度，不会重复练同一课</li>
+  <li>推进机制简单直观：家长只需要改一个数字</li>
+  <li>已过窗口的内容不会丢掉，而是变成了20%复习的来源</li>
+</ul>
+<p><strong>缺点</strong>：</p>
+<ul>
+  <li>需要家长主动更新当前课号（但频率不高，每周1-2次即可）</li>
+  <li>如果家长忘了更新，窗口停在同一位置会造成重复</li>
+</ul>
+</div>
+
+<div class="option-box">
+<h4>方案B：滚动覆盖法</h4>
+<p><strong>核心逻辑</strong>：不依赖家长标记，系统按时间自动滚动——始终以"最近OCR导入的3课"作为当前窗口。</p>
+<table>
+<tr><th>维度</th><th>规则</th><th>说明</th></tr>
+<tr><td>窗口定位</td><td>OCR最近导入的3课</td><td>你拍了第10课→窗口为8/9/10</td></tr>
+<tr><td>推进条件</td><td>家长拍照上传新课内容</td><td>拍了第11课→窗口推进到9/10/11</td></tr>
+<tr><td>优点</td><td>完全自动化</td><td>甚至不需要家长动手改设置</td></tr>
+<tr><td>缺点</td><td>依赖OCR频率</td><td>学完3课才拍一次？窗口就不准</td></tr>
+</table>
+<p><strong>问题</strong>：家长不会每课都拍照——通常是每单元/半学期才拍一次。窗口更新跟不上学校教学节奏。不推荐。</p>
+</div>
+
+<div class="rec">
+<strong>✅ 推荐：方案A（固定窗口法）</strong><br><br>
+理由：
+1. 三年级语文一般是每周2-3课的进度。3课窗口 = 1~1.5周的内容，更新频率合适（每周改1次数字）
+2. 更新的操作很简单 —— 在首页选一下"当前学到第X课"即可
+3. 已过窗口的内容自动进入20%复习池，不会浪费
+4. 跨期20%独立于窗口之外，从所有过往学期会认字中选材
+</div>
+
+<h3>时间窗口完整运行规则</h3>
+
+<pre>
+┌──────────────────────────────────────────────────────────┐
+│  出题时的选材逻辑（按优先级）                               │
+├──────────────────────────────────────────────────────────┤
+│                                                            │
+│  STEP 1: 确定当期窗口                                       │
+│  → 家长设置的"当前课号"为 C                                │
+│  → 窗口 = [C-1, C, C+1]                                    │
+│  → 边界处理：C=1时窗口=[1,2]；C=最后一课时窗口=[C-2, C-1, C] │
+│                                                            │
+│  STEP 2: 60%当期 → 从窗口3课的所有生字词中选材              │
+│                                                            │
+│  STEP 3: 20%往期 → 从"窗口之前"的所有课中选材               │
+│  优先选：最近练习中正确率 &lt; 70% 的字词                      │
+│                                                            │
+│  STEP 4: 20%跨期 → 从过往学期会认字中选材                   │
+│  优先选：与窗口课号同主题的单元相关的会认字                   │
+│                                                            │
+│  STEP 5: 组装15题 → LLM据此分布生成完整的每日练习            │
+│                                                            │
+│  课后追踪：正确率 &lt; 60% 的字词标记为"薄弱"                  │
+│  → 下次在 20%复习配额中优先出现                             │
+└──────────────────────────────────────────────────────────┘
+</pre>
+
+<!-- ==================== 四 ==================== -->
+<h2>四、批次规格</h2>
+
+<table>
+<tr><th>项目</th><th>日常节奏</th><th>启动节奏（第1周）</th></tr>
+<tr><td>生成周期</td><td>每周生成一次</td><td>首周先出3天（45题）试跑</td></tr>
+<tr><td>每次生成量</td><td>7份每日练习 × 15题 = 105题</td><td>3份 × 15题 = 45题</td></tr>
+<tr><td>单元测试</td><td>每单元结束生成1份</td><td>暂不出，等字词全了再出</td></tr>
+<tr><td>LLM调用次数</td><td>每周1-2次（每日练习1次+单元测试1次）</td><td>1次（45题一次性出）</td></tr>
+<tr><td>当前课号更新</td><td>每周改1次数字</td><td>你先设定初始值就好</td></tr>
+</table>
+
+<!-- ==================== 五 ==================== -->
+<h2>五、当前可落地步骤</h2>
+
+<p>基于以上方案，接下来的推进步骤：</p>
+
+<table>
+<tr><th>#</th><th>动作</th><th>产出</th></tr>
+<tr><td>1</td><td>你确认方案A或调整</td><td>设计定稿</td></tr>
+<tr><td>2</td><td>在 student.py 中增加<br>"当前学习位置"设置功能</td><td>家长端可设置当前课号</td></tr>
+<tr><td>3</td><td>在 practice_library 增加 coverage_info<br>存出题时的窗口范围</td><td>数据记录</td></tr>
+<tr><td>4</td><td>编写 Agent 出题管线脚本<br>→ 组装上下文包 → 调DeepSeek → 入库</td><td>出题管线</td></tr>
+<tr><td>5</td><td>首周试跑3天45题<br>→ 你审题 → 调整提示词</td><td>第一版题库</td></tr>
+</table>
+
+<div class="highlight">
+<strong>需要你决策的点：</strong>
+<br>① 方案A（固定窗口法）是否可行？
+<br>② 每日结构：核心12题(写+认) + 综合3题(轮换)，这个配比是否合理？
+<br>③ 综合题轮换顺序（句子→课文→组词→古诗→阅读）有没有要调整的？
+<br>④ 跨期20%的选材，是按过往学期整体随机，还是按"跟当期窗口主题接近的"来选？
+</div>
+
+</body>
+</html>

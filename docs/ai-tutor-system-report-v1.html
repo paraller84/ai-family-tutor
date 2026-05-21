@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI家庭教师 — 系统设计综合报告 v1.0</title>
+<style>
+  * { box-sizing:border-box; }
+  body { background:#0d1117; color:#c9d1d9; font-family:-apple-system,'PingFang SC','Noto Sans SC',sans-serif; margin:0; padding:30px; }
+  h1 { color:#58a6ff; font-size:28px; border-bottom:1px solid #21262d; padding-bottom:12px; margin-bottom:24px; }
+  h2 { color:#58a6ff; font-size:20px; margin-top:36px; border-bottom:1px solid #30363d; padding-bottom:6px; }
+  h3 { color:#f0883e; font-size:16px; margin-top:28px; border-left:3px solid #f0883e; padding-left:12px; }
+  h4 { color:#d2a8ff; font-size:14px; margin-top:20px; }
+  .meta { color:#8b949e; font-size:13px; margin-bottom:24px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0 20px; font-size:13px; }
+  th { background:#161b22; color:#58a6ff; text-align:left; padding:8px 12px; border:1px solid #30363d; font-weight:600; }
+  td { padding:8px 12px; border:1px solid #30363d; vertical-align:top; }
+  tr:nth-child(even) td { background:#0d1117; }
+  tr:nth-child(odd) td { background:#161b22; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; margin:1px; }
+  .tag-blue { background:#1f6feb33; color:#58a6ff; border:1px solid #1f6feb66; }
+  .tag-green { background:#23863633; color:#3fb950; border:1px solid #23863666; }
+  .tag-yellow { background:#d2992233; color:#d29922; border:1px solid #d2992266; }
+  .tag-purple { background:#a371f733; color:#a371f7; border:1px solid #a371f766; }
+  .tag-red { background:#da363333; color:#f85149; border:1px solid #da363366; }
+  .highlight { background:#1f6feb22; border:1px solid #1f6feb44; border-radius:8px; padding:14px 16px; margin:16px 0; font-size:13px; }
+  .warn { background:#d2992233; border:1px solid #d2992266; border-radius:6px; padding:10px 14px; margin:10px 0; font-size:13px; }
+  .rec { background:#14532d22; border:1px solid #22c55e44; border-radius:8px; padding:12px 16px; margin:16px 0; font-size:13px; }
+  .rec strong { color:#4ade80; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:12px; font-size:12px; color:#8b949e; overflow-x:auto; }
+  .flow-box { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px; margin:16px 0; }
+  .step { display:inline-block; padding:4px 10px; margin:3px; border-radius:6px; font-size:12px; }
+  .step-in { background:#1f6feb33; border:1px solid #1f6feb66; }
+  .step-llm { background:#d2992233; border:1px solid #d2992266; }
+  .step-out { background:#23863633; border:1px solid #23863666; }
+  .status-done { color:#3fb950; }
+  .status-progress { color:#d29922; }
+  .status-pending { color:#8b949e; }
+  .pk { color:#f0883e; font-weight:600; }
+  .fk { color:#7ee787; }
+  .card { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px; margin:12px 0; }
+  .card-title { color:#58a6ff; font-size:15px; font-weight:600; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+</style>
+</head>
+<body>
+
+<h1>📚 AI家庭教师 — 系统设计综合报告 v1.0</h1>
+<div class="meta">生成日期: 2026-05-16 | 作者: Agent Pipeline | 版本: 1.0</div>
+
+<!-- ===== Section 1: System Overview ===== -->
+<h2>1. 系统概览</h2>
+
+<div class="card">
+  <div class="card-title">🎯 项目定位</div>
+  <p><strong>AI家庭教师</strong> 是一款面向小学三年级（及通用）的 AI 辅助学习系统。核心目标是通过拍照 OCR 导入课本内容 → LLM 自动出题 → 每日练习 → Agent 评估报告的闭环，为学生提供个性化的语文（后续扩展数学/英语）练习体验。</p>
+  <p><strong>技术栈</strong>: Python Flask + SQLite + 阿里云百炼 Qwen-VL-OCR + DeepSeek V4 Flash (出题引擎)</p>
+  <p><strong>当前支持</strong>: 语文（会认字/会写字/看拼音写词语/组词/填空/词语表）</p>
+  <p><strong>部署路径</strong>: <code>~/edu-hub/ai-family-tutor/</code>，监听 <code>localhost:5003</code></p>
+</div>
+
+<table>
+  <tr><th>维度</th><th>当前状态</th></tr>
+  <tr><td>学生数量</td><td>1（叶宇凡，三年级）</td></tr>
+  <tr><td>字库总量</td><td>32 chars + 282 words（通过OCR导入）</td></tr>
+  <tr><td>题库</td><td>15 题（种子数据）</td></tr>
+  <tr><td>练习库</td><td>1 个（15题/每日）</td></tr>
+  <tr><td>答题记录</td><td>230 条（practice_answers）+ 2 条（practice_records）</td></tr>
+  <tr><td>金币系统</td><td>26 条交易记录</td></tr>
+</table>
+
+<!-- ===== Section 2: Architecture ===== -->
+<h2>2. 系统架构</h2>
+
+<h3>2.1 三层题库体系</h3>
+<div class="highlight">
+<strong>核心设计：</strong>预生成而非实时拼凑。Agent（LLM）负责生成和组装，App 只负责读取和展示。
+</div>
+
+<div class="flow-box">
+<strong>三层架构流程图</strong>
+<pre>
+┌─────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                     Agent 职责区（预生成）                                          │
+│                                                                                                     │
+│  L2 题库 (question_bank) ──→  L3 练习库 (practice_library) ──→  L4 计划 (practice_schedule)       │
+│  ┌──────────────────┐          ┌────────────────────────┐         ┌─────────────────────────┐      │
+│  │ 15-5000+ 题       │          │ 每日15题 / 单元测试     │         │ assigned → in_progress   │      │
+│  │ 7种题型           │          │ 预制完整内容包          │         │ → completed              │      │
+│  │ 双轨难度           │          │ 不临时凑题              │         │ 按整套判定补做           │      │
+│  └──────────────────┘          └────────────────────────┘         └─────────────────────────┘      │
+│           ▲                               ▲                               ▲                       │
+│           │                               │                               │                       │
+│  ┌────────┴────────┐         ┌──────────────┴──────────────┐         ┌─────┴─────────┐           │
+│  │ LLM 出题引擎      │         │ Agent 打包                 │         │ cron 排期      │           │
+│  │ DeepSeek/通义    │         │ 15题/库 + 避重 + 比例控制   │         │ 周日生成下周    │           │
+│  └─────────────────┘         └─────────────────────────────┘         └───────────────┘           │
+│                                     Agent 职责区                                                    │
+└─────────────────────────────────────────────────────────────────────────────────────────────────────┘
+                               │ 只读
+                               ▼
+┌─────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                     App 职责区（运行态）                                            │
+│  practice_schedule → 学生开始练习 → 逐题作答 → 全部完成 → Agent分析 → 4区域报告                    │
+└─────────────────────────────────────────────────────────────────────────────────────────────────────┘
+</pre>
+</div>
+
+<h3>2.2 系统边界</h3>
+<table>
+  <tr><th>组件</th><th>归属</th><th>职责</th><th>数据流向</th></tr>
+  <tr>
+    <td>OCR 拍照导入</td>
+    <td><span class="tag tag-blue">App</span></td>
+    <td>家长拍照 → Qwen-VL-OCR识别 → upsert入库</td>
+    <td>课本 → `chinese_chars` / `chinese_words`</td>
+  </tr>
+  <tr>
+    <td>出题管线</td>
+    <td><span class="tag tag-yellow">Agent</span></td>
+    <td>7模块上下文包 → LLM生成 → 校验 → 入库</td>
+    <td>单词库 → `question_bank` → `practice_library`</td>
+  </tr>
+  <tr>
+    <td>练习引擎</td>
+    <td><span class="tag tag-blue">App</span></td>
+    <td>展示题目、接收作答、记录结果</td>
+    <td>`practice_schedule` → 学生 → `practice_records`</td>
+  </tr>
+  <tr>
+    <td>报告系统</td>
+    <td><span class="tag tag-blue">App</span><span class="tag tag-yellow">Agent</span></td>
+    <td>App统计 + Agent生成评估描述 → 4区域</td>
+    <td>`practice_records` → `practice_schedule.agent_analysis`</td>
+  </tr>
+</table>
+
+<!-- ===== Section 3: Data Models ===== -->
+<h2>3. 数据模型</h2>
+
+<h3>3.1 数据库总览（31张表）</h3>
+<table>
+  <tr><th>组</th><th>表名</th><th>行数</th><th>说明</th></tr>
+  <tr><td rowspan="2">📖 课本字词</td><td>chinese_chars</td><td>32</td><td>会认字/会写字（含 pinyin/recognition_type）</td></tr>
+  <tr><td>chinese_words</td><td>282</td><td>词语（含 word/pinyin/lesson/semester）</td></tr>
+  <tr><td rowspan="3">📦 题库</td><td>question_bank</td><td>15</td><td>LLM出题缓存 + 双轨难度追踪</td></tr>
+  <tr><td>practice_library</td><td>1</td><td>预制练习包（15题/每日）</td></tr>
+  <tr><td>practice_library_questions</td><td>15</td><td>练习包 ↔ 题目映射关系</td></tr>
+  <tr><td rowspan="3">📅 计划</td><td>practice_schedule</td><td>1</td><td>哪天做什么（含 agent_analysis 字段）</td></tr>
+  <tr><td>practice_records</td><td>2</td><td>答题记录（v5新表）</td></tr>
+  <tr><td>student_settings</td><td>1</td><td>当前课号/难度/学期偏好</td></tr>
+  <tr><td rowspan="2">🏛️ 旧系统</td><td>practice_sessions</td><td>23</td><td>旧版练习会话（过渡期保留）</td></tr>
+  <tr><td>practice_answers</td><td>230</td><td>旧版答题记录（过渡期保留）</td></tr>
+  <tr><td>💰 金币</td><td>coin_transactions</td><td>26</td><td>积分流水</td></tr>
+  <tr><td>👤 用户</td><td>students / families</td><td>1+1</td><td>学生和家长</td></tr>
+  <tr><td colspan="4" style="color:#8b949e;">... 其余19张表为空（物料/成绩/知识点/荣誉/等）</td></tr>
+</table>
+
+<h3>3.2 核心表结构</h3>
+
+<h4>question_bank — 题库</h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>说明</th><th>约束</th></tr>
+  <tr><td class="pk">id</td><td>INTEGER</td><td>主键</td><td>PK AUTOINCREMENT</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>FK → students.id</td></tr>
+  <tr><td>subject</td><td>TEXT</td><td>学科（chinese/english/math）</td><td>NOT NULL</td></tr>
+  <tr><td>question_type</td><td>TEXT</td><td>题型（choice/fill/write/...）</td><td>NOT NULL</td></tr>
+  <tr><td>difficulty_assigned</td><td>INTEGER</td><td>LLM初始难度（1-5）</td><td>DEFAULT 3</td></tr>
+  <tr><td>difficulty_effective</td><td>REAL</td><td>基于答题记录校准的难度</td><td>DEFAULT NULL</td></tr>
+  <tr><td>coverage</td><td>TEXT</td><td>JSON：涉及的字/词清单</td><td>DEFAULT '{}'</td></tr>
+  <tr><td>status</td><td>TEXT</td><td>pending/active/dormant/archived</td><td>DEFAULT 'active'</td></tr>
+</table>
+
+<h4>practice_library — 练习库</h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>说明</th><th>约束</th></tr>
+  <tr><td class="pk">id</td><td>INTEGER</td><td>主键</td><td>PK AUTOINCREMENT</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>FK</td></tr>
+  <tr><td>practice_type</td><td>TEXT</td><td>daily/unit_test/review</td><td>NOT NULL</td></tr>
+  <tr><td>title</td><td>TEXT</td><td>标题（如"第5课 每日练习"）</td><td>NOT NULL</td></tr>
+  <tr><td>question_count</td><td>INTEGER</td><td>题目总数</td><td>DEFAULT 15</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>学期标识</td><td>DEFAULT ''</td></tr>
+</table>
+
+<h4>student_settings — 学生设置</h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>说明</th><th>约束</th></tr>
+  <tr><td class="pk">id</td><td>INTEGER</td><td>主键</td><td>PK AUTOINCREMENT</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>UNIQUE FK</td></tr>
+  <tr><td>current_lesson</td><td>INTEGER</td><td>当前课号（1-28）</td><td>DEFAULT 1</td></tr>
+  <tr><td>difficulty_pref</td><td>TEXT</td><td>难度偏好（easy/medium/hard）</td><td>DEFAULT 'medium'</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>学期（如"3下"）</td><td>DEFAULT ''</td></tr>
+</table>
+
+<!-- ===== Section 4: OCR Pipeline ===== -->
+<h2>4. OCR 拍照导入管线</h2>
+
+<div class="highlight">
+<strong>核心设计：</strong>阿里云百炼 Qwen-VL-OCR 作为主通道（1-2秒识别），本地 qwen3-vl:8b 作为回退（60+秒）。识别速度从旧版的 60-120秒 降至 ~1秒。
+</div>
+
+<h3>4.1 识别流程</h3>
+<div class="flow-box">
+<pre>
+家长拍照 ──→ Qwen-VL-OCR（~1秒）──→ JSON解析 ──→ Schema校验 ──→ upsert入库
+                    │ 失败
+                    ▼
+          本地 qwen3-vl:8b（~60秒）
+</pre>
+</div>
+
+<h3>4.2 支持的内容类型</h3>
+<table>
+  <tr><th>类型</th><th>说明</th><th>来源</th><th>示例</th></tr>
+  <tr><td>shengzibao</td><td>生字表/识字表</td><td>课本附录</td><td>课25-28生字</td></tr>
+  <tr><td>cn_recog</td><td>会认字练习</td><td>练习册</td><td>"存 增 企"选读音</td></tr>
+  <tr><td>cishu</td><td>看拼音写词语</td><td>练习册</td><td>"ⓘⓘⓘⓘ 图画"</td></tr>
+  <tr><td>cn_write</td><td>看拼音写汉字</td><td>练习册</td><td>"ⓘⓘⓘ 记"</td></tr>
+  <tr><td>cn_words</td><td>词语表</td><td>课本附录</td><td>"清晨 鲜艳 服装"</td></tr>
+  <tr><td>write_char</td><td>单字填空</td><td>练习册</td><td>"省( ) 略"</td></tr>
+  <tr><td>word_comp</td><td>组词表格</td><td>练习册</td><td>"洁—(洁白)"</td></tr>
+</table>
+
+<h3>4.3 提示词设计架构</h3>
+<p>每种内容类型有独立的提示词模板，通过 <span class="tag tag-yellow">photo-import-prompt-design</span> skill 管理。核心设计原则：</p>
+<ul>
+  <li><strong>观察先行</strong>：用户发图后先批量化看图识别排版，再设计提示词</li>
+  <li><strong>排版适配</strong>：同一内容类型可能有 2-3 种子排版（生字表两行式/单行式/内联式）</li>
+  <li><strong>Schema 校验</strong>：所有 OCR 输出经 JSON Schema 校验后才入库</li>
+  <li><strong>分级提示词体系</strong>：system_prompt + task + format_constraint + few_shot</li>
+</ul>
+
+<!-- ===== Section 5: Question Generation ===== -->
+<h2>5. 出题策略</h2>
+
+<h3>5.1 三源比例</h3>
+<table>
+  <tr><th>来源</th><th>比例</th><th>说明</th></tr>
+  <tr><td>当期</td><td>60%</td><td>当前课号 C 及邻近（C-1 ~ C+1）</td></tr>
+  <tr><td>往期</td><td>0-20%</td><td>按充实度动态调整，过往会认→会写</td></tr>
+  <tr><td>跨期</td><td>20%</td><td>其他学期自动兜底</td></tr>
+</table>
+
+<h3>5.2 每日题型结构（15题）</h3>
+<table>
+  <tr><th>题型</th><th>数量</th><th>说明</th></tr>
+  <tr><td>看拼音写词语</td><td>6-7</td><td>核心题型，考察会写字</td></tr>
+  <tr><td>会认字选读音</td><td>5-6</td><td>核心题型，考察会认字</td></tr>
+  <tr><td colspan="3"><strong>综合题型（每日1种，按周轮换）</strong></td></tr>
+  <tr><td>句子/课文/组词</td><td>3（每天1种）</td><td>周一综合1种，周二换1种</td></tr>
+  <tr><td>古诗/阅读</td><td></td><td>月末加入</td></tr>
+</table>
+
+<h3>5.3 Agent出题管线（7模块上下文包）</h3>
+<div class="flow-box">
+<pre>
+┌──────────────┐
+│ ① 出题指令     │ 固定模板：题型约束 + 年级 + 避重规则
+├──────────────┤
+│ ② 课本字词     │ DB查询：当前学期课C-1~C+1的生字/词
+├──────────────┤
+│ ③ 往期候选     │ DB查询：过往学期字（充实度判定）
+├──────────────┤
+│ ④ 跨期候选     │ DB查询：其他学期字（兜底）
+├──────────────┤
+│ ⑤ 避重清单     │ DB查询：7天内同字+同题型不重复
+├──────────────┤
+│ ⑥ 薄弱清单     │ DB查询：近期错题（从practice_records）
+├──────────────┤
+│ ⑦ 输出Schema   │ JSON Schema：结构化约束
+├──────────────┤
+│  → LLM (DeepSeek V4 Flash) → JSON校验 → DB写入
+└──────────────┘
+</pre>
+</div>
+
+<h3>5.4 难度自适应</h3>
+<table>
+  <tr><th>指标</th><th>权重</th><th>说明</th></tr>
+  <tr><td>完成率</td><td>25%</td><td>15题是否全部完成</td></tr>
+  <tr><td>时间</td><td>20%</td><td>练习时长评估</td></tr>
+  <tr><td>准确率</td><td>30%</td><td>总正确率</td></tr>
+  <tr><td>核心题型正确率</td><td>25%</td><td>看拼音写词语 + 选读音</td></tr>
+  <tr><td colspan="3"><strong>结论 → 5档调节（大幅下调/下调/保持/上调/大幅上调）</strong></td></tr>
+</table>
+
+<!-- ===== Section 6: Report System ===== -->
+<h2>6. 报告系统</h2>
+
+<h3>6.1 4区域报告结构</h3>
+<table>
+  <tr><th>区域</th><th>内容</th><th>数据来源</th></tr>
+  <tr><td>Region 1: 做题情况</td><td>正确率环图 + 错题明细 + 重要标记</td><td>practice_records</td></tr>
+  <tr><td>Region 2: Agent评估</td><td>表现评语 + 各题型正确率 + 薄弱点</td><td>agent_analysis JSON</td></tr>
+  <tr><td>Region 3: 难度影响</td><td>趋势图 + 难度调整建议</td><td>历史记录 + agent_analysis</td></tr>
+  <tr><td>Region 4: 家长调整</td><td>确认/调高/调低按钮</td><td>（跳转 settings 页面）</td></tr>
+</table>
+
+<h3>6.2 Agent分析触发时机</h3>
+<div class="highlight">
+学生完成全部题目提交后（practice_records 写完最后一条）→ 调用 LLM 生成 <code>agent_analysis</code> JSON（含 accuracy/evaluation/weaknesses/diff_suggestion）→ 写入 <code>practice_schedule.agent_analysis</code> → 跳转 v2 报告页。
+</div>
+
+<h3>6.3 补做判定</h3>
+<p>整份练习整体判定：<code>practice_schedule.status</code> 三态流转 <code>assigned → in_progress → completed</code>。状态非 <strong>completed</strong> 且日期 ≤ 今天即需补做。</p>
+
+<!-- ===== Section 7: Implementation ===== -->
+<h2>7. 实施状态</h2>
+
+<table>
+  <tr><th>阶段</th><th>内容</th><th>状态</th><th>文件</th></tr>
+  <tr>
+    <td>Phase 1</td>
+    <td>数据库扩展</td>
+    <td><span class="tag tag-green">✓</span></td>
+    <td>db.py（迁移代码）</td>
+  </tr>
+  <tr>
+    <td>Phase 2</td>
+    <td>家长设置页</td>
+    <td><span class="tag tag-green">✓</span></td>
+    <td>parent.py / settings.html / settings_service.py</td>
+  </tr>
+  <tr>
+    <td>Phase 3</td>
+    <td>完整报告体系</td>
+    <td><span class="tag tag-green">✓</span></td>
+    <td>report_v2_service.py / report_v2.html / history.html</td>
+  </tr>
+  <tr>
+    <td>Phase 4</td>
+    <td>Agent出题管线</td>
+    <td><span class="tag tag-green">✓</span></td>
+    <td>scripts/agent_pipeline.py + cron wrapper</td>
+  </tr>
+  <tr>
+    <td>Phase 5</td>
+    <td>端到端测试</td>
+    <td><span class="tag tag-yellow">部分完成</span></td>
+    <td>路由验证、登录测试进行中</td>
+  </tr>
+</table>
+
+<h3>7.1 项目文件清单</h3>
+<table>
+  <tr><th>路径</th><th>大小</th><th>说明</th></tr>
+  <tr><td>scripts/agent_pipeline.py</td><td>18KB</td><td>Agent出题管线（7模块上下文包）</td></tr>
+  <tr><td>scripts/run_pipeline.sh</td><td>0.4KB</td><td>cron 包装脚本（每周日20:00）</td></tr>
+  <tr><td>services/report_v2_service.py</td><td>5KB</td><td>4区域报告生成 + 历史列表</td></tr>
+  <tr><td>services/settings_service.py</td><td>3KB</td><td>学生设置CRUD</td></tr>
+  <tr><td>services/ocr_service.py</td><td>9KB</td><td>OCR拍照导入（Qwen-VL-OCR + 7类型提示词）</td></tr>
+  <tr><td>templates/student/report_v2.html</td><td>9KB</td><td>4区域报告页</td></tr>
+  <tr><td>templates/student/history.html</td><td>5KB</td><td>历史记录列表</td></tr>
+  <tr><td>templates/parent/settings.html</td><td>8KB</td><td>家长出题设置</td></tr>
+  <tr><td>docs/*.html</td><td>10份共180KB+</td><td>设计文档（待迁移飞书）</td></tr>
+</table>
+
+<!-- ===== Section 8: Cron & Automation ===== -->
+<h2>8. 自动化调度</h2>
+
+<table>
+  <tr><th>任务</th><th>调度</th><th>脚本</th><th>投递</th></tr>
+  <tr>
+    <td>每周出题</td>
+    <td>周日 20:00</td>
+    <td>ai-tutor-weekly-pipeline.sh</td>
+    <td><span class="tag tag-purple">🎓教育产品部群</span></td>
+  </tr>
+</table>
+
+<p class="highlight">出题管线被调用时自动执行：读取 student_settings → 组装7模块上下文包 → 调用 LLM → 校验 JSON → 写入 question_bank + practice_library + practice_schedule（7天）。输出结果投送至 教育产品部群。</p>
+
+<!-- ===== Section 9: Future ===== -->
+<h2>9. 后续规划</h2>
+
+<table>
+  <tr><th>方向</th><th>优先级</th><th>说明</th></tr>
+  <tr><td>英语扩展</td><td><span class="tag tag-yellow">P1</span></td><td>英语单词/词组/短句 → 拍照导入 → 出题</td></tr>
+  <tr><td>数学扩展</td><td><span class="tag tag-yellow">P2</span></td><td>数学知识点/变式题 → 拍照导入 → 出题</td></tr>
+  <tr><td>过往学期导入</td><td><span class="tag tag-blue">P2</span></td><td>OCR批量导入旧课本的生字表</td></tr>
+  <tr><td>金丝雀发布</td><td><span class="tag tag-blue">P3</span></td><td>新旧系统双轨并行 + 一键回滚开关</td></tr>
+  <tr><td>多学生支持</td><td><span class="tag tag-blue">P3</span></td><td>多子女家庭切换</td></tr>
+</table>
+
+<p class="warn"><strong>⚠️ 已知问题：</strong>1) chinese_chars 表缺少 lesson 字段（当前默认课号0）；2) student/login 测试需前端验证；3) 新老系统（practice_sessions vs practice_schedule）过渡期双轨并行。</p>
+
+<hr style="border:none;border-top:1px solid #30363d;margin:40px 0;">
+<div class="meta" style="text-align:center;">
+  AI家庭教师 v1.0 — 系统设计综合报告 | 2026-05-16 | <code>~/edu-hub/ai-family-tutor/</code>
+</div>
+
+</body>
+</html>

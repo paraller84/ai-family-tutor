@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIFamilyTutor 最终数据结构设计方案 v4.0</title>
+<style>
+  body { background:#0d1117; color:#c9d1d9; font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; margin:0; padding:30px; }
+  h1 { color:#58a6ff; font-size:28px; border-bottom:1px solid #21262d; padding-bottom:12px; }
+  h2 { color:#58a6ff; font-size:20px; margin-top:32px; }
+  h3 { color:#f0883e; font-size:16px; margin-top:24px; }
+  h4 { color:#d2a8ff; font-size:14px; margin-top:18px; }
+  .meta { color:#8b949e; font-size:13px; margin-bottom:24px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0 20px; font-size:13px; }
+  th { background:#161b22; color:#58a6ff; text-align:left; padding:8px 12px; border:1px solid #30363d; font-weight:600; }
+  td { padding:8px 12px; border:1px solid #30363d; vertical-align:top; }
+  tr:nth-child(even) { background:#0d1117; }
+  tr:nth-child(odd) { background:#161b22; }
+  .pk { color:#f0883e; font-weight:600; }
+  .fk { color:#7ee787; }
+  .uniq { color:#d2a8ff; }
+  .highlight { background:#1f6feb33; border:1px solid #1f6feb66; border-radius:8px; padding:16px; margin:16px 0; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:12px; font-size:13px; color:#8b949e; overflow-x:auto; }
+  .table-group { border-left:3px solid #58a6ff; padding-left:16px; margin:16px 0; }
+  .role-agent { background:#d2992233; border:1px solid #d2992266; border-radius:4px; padding:2px 8px; font-size:11px; color:#d29922; }
+  .role-app { background:#23863633; border:1px solid #23863666; border-radius:4px; padding:2px 8px; font-size:11px; color:#3fb950; }
+  .role-both { background:#1f6feb33; border:1px solid #1f6feb66; border-radius:4px; padding:2px 8px; font-size:11px; color:#58a6ff; }
+</style>
+</head>
+<body>
+
+<h1>AIFamilyTutor 数据结构设计方案 v5.0</h1>
+<div class="meta">三层体系：题库 → 练习库（预制内容） → 练习计划 · 每日15题 · 单元测试全覆盖 · 2026-05-16</div>
+
+<h2>一、数据分层总览</h2>
+
+<pre>
+┌────────────────────────────────────────────────────┐
+│                L1 - 内容源（原材料）                    │
+│  ┌─────────────┐ ┌──────────┐ ┌───────────────────┐  │
+│  │ textbook_*  │ │ exam_*   │ │ training_*        │  │
+│  │ 课本字词课文 │ │ 试卷     │ │ 培训资料字词       │  │
+│  └─────────────┘ └──────────┘ └───────────────────┘  │
+│                      ↓                               │
+│              AI分析 → exam_analysis                   │
+├────────────────────────────────────────────────────┤
+│               L2 - 题库（所有题的池子）                  │
+│  ┌────────────────────────────────────────────────┐  │
+│  │  question_bank（预先生成题目的缓存池）            │  │
+│  │  知识标签 + 双轨难度 + 学生画像场                │  │
+│  └────────────────────────────────────────────────┘  │
+│                      ↓ 打包成完整练习内容                │
+├────────────────────────────────────────────────────┤
+│              L3 - 练习库（预制好的内容）                  │
+│  ┌──────────────────┐  ┌──────────────────────────┐   │
+│  │ practice_        │  │ practice_library_        │   │
+│  │ library          │─→│ questions                │   │
+│  │ 练习库条目        │  │ 库题关联（纯映射+排序）    │   │
+│  └──────────────────┘  └──────────────────────────┘   │
+│  "5月18日每日练习 (15题)" "第一单元测试 (覆盖全单元)"    │
+│                      ↓ 分配日程                        │
+├────────────────────────────────────────────────────┤
+│             L4 - 练习计划 + 执行                       │
+│  ┌──────────────────┐  ┌──────────────────────────┐   │
+│  │ practice_        │  │ practice_records         │   │
+│  │ schedule         │  │ 答题记录                  │   │
+│  │ 哪天做哪个练习库  │  │ 按 schedule_id 关联       │   │
+│  └──────────────────┘  └──────────────────────────┘   │
+└────────────────────────────────────────────────────┘
+
+角色标注：
+  <span class="role-agent">Agent</span> = 我写
+  <span class="role-app">App</span> = 应用读/写
+  <span class="role-both">双方</span> = 配合
+</pre>
+
+<h2>二、完整表结构</h2>
+
+<h3>2.1 内容源层（L1）<span class="role-agent">Agent</span></h3>
+
+<h4>textbook_units — 课本单元</h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th><th>约束</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>PK</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>FK</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>学期，如'3下'</td><td>NOT NULL</td></tr>
+  <tr><td>unit_number</td><td>INTEGER</td><td>单元序号，如1</td><td>NOT NULL</td></tr>
+  <tr><td>unit_title</td><td>TEXT</td><td>单元名称</td><td></td></tr>
+  <tr><td colspan="4" class="uniq">UNIQUE(student_id, semester, unit_number)</td></tr>
+</table>
+
+<h4>textbook_lessons — 课本课</h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th><th>约束</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>PK</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>FK</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>学期</td><td>NOT NULL</td></tr>
+  <tr><td>unit_number</td><td>INTEGER</td><td>所属单元</td><td>FK→textbook_units</td></tr>
+  <tr><td>lesson_number</td><td>INTEGER</td><td>课号</td><td>NOT NULL</td></tr>
+  <tr><td>lesson_title</td><td>TEXT</td><td>课文标题</td><td></td></tr>
+  <tr><td>lesson_type</td><td>TEXT</td><td>课文/语文园地/口语交际</td><td></td></tr>
+  <tr><td colspan="4" class="uniq">UNIQUE(student_id, semester, lesson_number)</td></tr>
+</table>
+
+<h4>textbook_chars — 课本字库</h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th><th>约束</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>PK</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>FK</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>学期</td><td>NOT NULL</td></tr>
+  <tr><td>lesson_number</td><td>INTEGER</td><td>课号</td><td>NOT NULL</td></tr>
+  <tr><td>char</td><td>TEXT</td><td>汉字</td><td>NOT NULL</td></tr>
+  <tr><td>pinyin</td><td>TEXT</td><td>拼音</td><td></td></tr>
+  <tr><td>meaning</td><td>TEXT</td><td>释义/组词</td><td></td></tr>
+  <tr><td>recognition_type</td><td>TEXT</td><td>会认字/会写字</td><td></td></tr>
+  <tr><td colspan="4" class="uniq">UNIQUE(student_id, semester, lesson_number, char)</td></tr>
+</table>
+
+<h4>textbook_words — 课本词库</h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th><th>约束</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>PK</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>FK</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>学期</td><td>NOT NULL</td></tr>
+  <tr><td>lesson_number</td><td>INTEGER</td><td>课号</td><td>NOT NULL</td></tr>
+  <tr><td>word</td><td>TEXT</td><td>词语</td><td>NOT NULL</td></tr>
+  <tr><td>pinyin</td><td>TEXT</td><td>拼音</td><td></td></tr>
+  <tr><td colspan="4" class="uniq">UNIQUE(student_id, semester, lesson_number, word)</td></tr>
+</table>
+
+<h4>textbook_lesson_texts — 课文全文</h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th><th>约束</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>PK</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>FK</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>学期</td><td>NOT NULL</td></tr>
+  <tr><td>lesson_number</td><td>INTEGER</td><td>课号</td><td>FK→textbook_lessons</td></tr>
+  <tr><td>lesson_title</td><td>TEXT</td><td>课文标题</td><td></td></tr>
+  <tr><td>source_text</td><td>TEXT</td><td>课文全文</td><td></td></tr>
+  <tr><td>word_count</td><td>INTEGER</td><td>全文字数</td><td></td></tr>
+  <tr><td>is_memorization</td><td>INTEGER</td><td>要求背诵(1/0)</td><td>DEFAULT 0</td></tr>
+  <tr><td colspan="4" class="uniq">UNIQUE(student_id, semester, lesson_number)</td></tr>
+</table>
+
+<h4>exam_papers — 试卷卷头</h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td></tr>
+  <tr><td>paper_number</td><td>TEXT</td><td>试卷编号</td></tr>
+  <tr><td>paper_title</td><td>TEXT</td><td>试卷名称</td></tr>
+  <tr><td>status</td><td>TEXT</td><td>unprocessed/analyzed</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td></tr>
+</table>
+
+<h4>exam_questions — 试卷原始题目+AI标注</h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th><th>约束</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>PK</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>FK</td></tr>
+  <tr><td>paper_id</td><td>INTEGER</td><td>关联试卷</td><td>FK→exam_papers</td></tr>
+  <tr><td>section_number</td><td>INTEGER</td><td>大题号</td><td></td></tr>
+  <tr><td>question_number</td><td>INTEGER</td><td>小题号</td><td></td></tr>
+  <tr><td>question_text</td><td>TEXT</td><td>题目原文</td><td>NOT NULL</td></tr>
+  <tr><td>choices</td><td>TEXT</td><td>选项JSON</td><td></td></tr>
+  <tr><td>answer</td><td>TEXT</td><td>标准答案</td><td></td></tr>
+  <tr><td>score</td><td>INTEGER</td><td>分值</td><td></td></tr>
+  <tr><td colspan="4">──── AI标注字段 ────</td></tr>
+  <tr><td>knowledge_point_id</td><td>INTEGER</td><td>知识点</td><td>FK</td></tr>
+  <tr><td>question_type</td><td>TEXT</td><td>题型编码</td><td></td></tr>
+  <tr><td>difficulty</td><td>INTEGER</td><td>难度1-5</td><td></td></tr>
+  <tr><td>analyzed_at</td><td>TEXT</td><td>分析时间</td><td></td></tr>
+</table>
+
+<h4>exam_analysis — 试卷分析结果</h4>
+<p><strong>LLM出题上下文的原材料。</strong>每张试卷分析后产出一份。</p>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td></tr>
+  <tr><td>paper_id</td><td>INTEGER</td><td>关联试卷</td></tr>
+  <tr><td>exam_summary</td><td>TEXT(JSON)</td><td>试卷概要：总分、大题数、每大题名称/题型/题量/分值</td></tr>
+  <tr><td>question_type_breakdown</td><td>TEXT(JSON)</td><td>题型明细：每种题型有几道、总分占比</td></tr>
+  <tr><td>knowledge_point_coverage</td><td>TEXT(JSON)</td><td>知识点覆盖分析：知识点ID→题号→分值</td></tr>
+  <tr><td>difficulty_assessment</td><td>TEXT(JSON)</td><td>整体难度：基础/中等/挑战题占比，文字描述</td></tr>
+  <tr><td>question_patterns</td><td>TEXT(JSON)</td><td>出题规律描述：自然语言"这份卷子是怎么出题的"</td></tr>
+  <tr><td>representative_samples</td><td>TEXT(JSON)</td><td>代表性题目ID索引：每种题型选1-2道</td></tr>
+  <tr><td>raw_analysis</td><td>TEXT(JSON)</td><td>AI原始分析输出</td></tr>
+  <tr><td>analyzed_at</td><td>TEXT</td><td>分析时间</td></tr>
+</table>
+
+<h4>training_materials / training_units / training_chars / training_words</h4>
+<p>结构同 textbook_*，按培训资料名+单元组织，不再展开。</p>
+
+<hr>
+
+<h3>2.2 题库层（L2）<span class="role-agent">Agent</span></h3>
+
+<h4>knowledge_points — 知识点目录</h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td></tr>
+  <tr><td>parent_id</td><td>INTEGER</td><td>父知识点，根节点NULL</td></tr>
+  <tr><td>code</td><td>TEXT</td><td>编码，如'char_recognize'</td></tr>
+  <tr><td>name</td><td>TEXT</td><td>名称，如'会认字'</td></tr>
+  <tr><td>path</td><td>TEXT</td><td>完整路径</td></tr>
+  <tr><td>level</td><td>INTEGER</td><td>层级1/2/3</td></tr>
+</table>
+
+<h4>question_bank — 统一题库</h4>
+<p><strong>预生成题目的缓存池。</strong>所有已生成的题目在此，按练习类型标记。</p>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th><th>用途</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>PK</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>FK</td></tr>
+  <tr><td><strong>practice_type</strong></td><td>TEXT</td><td><strong>练习类型</strong>：daily/big_practice/challenge/unit_test</td><td><strong>筛选入口</strong></td></tr>
+  <tr><td>source_exam_id</td><td>INTEGER</td><td>来源试卷分析ID</td><td>FK→exam_analysis</td></tr>
+  <tr><td>question_type</td><td>TEXT</td><td>题型编码</td><td>筛选用</td></tr>
+  <tr><td>knowledge_point_id</td><td>INTEGER</td><td>知识点ID</td><td>FK→knowledge_points</td></tr>
+  <tr><td>difficulty_assigned</td><td>INTEGER</td><td>LLM标注难度(1-5)</td><td>初始</td></tr>
+  <tr><td>difficulty_effective</td><td>REAL</td><td>答题数据校准后的有效难度</td><td>动态</td></tr>
+  <tr><td>question_text</td><td>TEXT</td><td>题目文字</td><td>NOT NULL</td></tr>
+  <tr><td>choices</td><td>TEXT</td><td>选项JSON</td><td></td></tr>
+  <tr><td>answer</td><td>TEXT</td><td>标准答案</td><td>NOT NULL</td></tr>
+  <tr><td>content_ref</td><td>TEXT</td><td>关联课文字/词/课文</td><td></td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>适用学期</td><td></td></tr>
+  <tr><td>status</td><td>TEXT</td><td>active/archived</td><td>DEFAULT 'active'</td></tr>
+  <tr><td>generated_at</td><td>TEXT</td><td>生成时间</td><td></td></tr>
+  <tr><td colspan="4" class="uniq">UNIQUE(student_id, question_text, practice_type)</td></tr>
+</table>
+
+<hr>
+
+<h3>2.3 练习库层（L3）<span class="role-agent">Agent</span></h3>
+
+<h4>practice_library — 练习库条目</h4>
+<p><strong>预制好的完整练习内容，不是临时凑题。</strong>Agent 预生成时从 question_bank 中选取题目打包成固定内容。应用端只读不写。</p>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th><th>用途</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>PK</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>FK</td></tr>
+  <tr><td>practice_type</td><td>TEXT</td><td>练习类型：daily/big_practice/challenge/unit_test</td><td>筛选</td></tr>
+  <tr><td>title</td><td>TEXT</td><td>标题，如'每日练习·5月18日'</td><td></td></tr>
+  <tr><td>question_count</td><td>INTEGER</td><td>题量</td><td>DEFAULT 15（daily）/ 全单元生词（unit_test）</td></tr>
+  <tr><td>coverage_info</td><td>TEXT(JSON)</td><td>覆盖范围JSON</td><td>如 {"semester":"3下","units":"1-4","lessons":"1-16"}</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td></td></tr>
+  <tr><td>status</td><td>TEXT</td><td>active/archived</td><td>DEFAULT 'active'</td></tr>
+</table>
+
+<h4>practice_library_questions — 库题关联</h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th><th>约束</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>PK</td></tr>
+  <tr><td>library_id</td><td>INTEGER</td><td>练习库ID</td><td>FK→practice_library.id</td></tr>
+  <tr><td>question_id</td><td>INTEGER</td><td>题库题目ID</td><td>FK→question_bank.id</td></tr>
+  <tr><td>sort_order</td><td>INTEGER</td><td>排序序号</td><td>DEFAULT 0</td></tr>
+  <tr><td colspan="4" class="uniq">UNIQUE(library_id, question_id)</td></tr>
+</table>
+
+<hr>
+
+<h3>2.4 练习计划层（L4）<span class="role-both">Agent+App</span></h3>
+
+<h4>practice_schedule — 练习计划</h4>
+<p><strong>哪天做哪个练习库。</strong>Agent 分配日程，App 按计划展示和记录完成状态。<br>
+不再直接配题——所有题目信息通过 library_id 从 practice_library 推导。</p>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th><th>约束</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>PK</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>FK</td></tr>
+  <tr><td>library_id</td><td>INTEGER</td><td>练习库条目ID</td><td>FK→practice_library.id</td></tr>
+  <tr><td>schedule_date</td><td>TEXT</td><td>计划日期</td><td>NOT NULL</td></tr>
+  <tr><td>status</td><td>TEXT</td><td>assigned/in_progress/completed</td><td>DEFAULT 'assigned'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td></td></tr>
+  <tr><td colspan="4" class="uniq">UNIQUE(student_id, schedule_date, library_id)</td></tr>
+</table>
+
+<h4>practice_records — 答题记录 ← <strong>反馈和统计的数据源</strong></h4>
+<table>
+  <tr><th>字段</th><th>类型</th><th>中文释义</th><th>约束</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>PK</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生</td><td>FK</td></tr>
+  <tr><td>schedule_id</td><td>INTEGER</td><td>练习计划ID</td><td>FK→practice_schedule.id</td></tr>
+  <tr><td>question_id</td><td>INTEGER</td><td>题库题目ID</td><td>FK→question_bank.id</td></tr>
+  <tr><td>student_answer</td><td>TEXT</td><td>学生答案</td><td></td></tr>
+  <tr><td>is_correct</td><td>INTEGER</td><td>是否正确：1/0</td><td></td></tr>
+  <tr><td>time_spent</td><td>INTEGER</td><td>答题耗时(秒)</td><td></td></tr>
+  <tr><td>attempt_number</td><td>INTEGER</td><td>第几次作答（支持重复练习同一题）</td><td>DEFAULT 1</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>答题时间</td><td></td></tr>
+  <tr><td colspan="4" class="uniq">UNIQUE(schedule_id, question_id, attempt_number)</td></tr>
+</table>
+
+<h2>三、补做场景的数据库查询</h2>
+
+<p><strong>补做逻辑 = 查 practice_schedule 整体状态 + 左连 practice_library：</strong></p>
+
+<pre>
+-- 查出今天及之前所有未完成的练习（可补做的）
+SELECT ps.id, ps.schedule_date, ps.status,
+       pl.title, pl.practice_type, pl.question_count,
+       (SELECT COUNT(*) FROM practice_records pr 
+        WHERE pr.schedule_id = ps.id) AS done_count
+FROM practice_schedule ps
+JOIN practice_library pl ON pl.id = ps.library_id
+WHERE ps.student_id = ?
+  AND ps.schedule_date &lt;= ?
+  AND ps.status != 'completed'
+ORDER BY ps.schedule_date DESC
+
+-- 结果示例：
+-- | 5月18日 | 每日练习 | 15题 | 已完成4道 | 补做 ↩️
+-- | 5月17日 | 单元测试 | 28题 | 已完成0道 | 补做 ↩️
+-- | 5月16日 | 每日练习 | 15题 | 已完成15道 | ✅ 已完成
+</pre>
+
+<p><strong>点进一个未完成的练习 → 展示全部题目（从 library 取）：</strong></p>
+
+<pre>
+SELECT qb.*, plq.sort_order
+FROM practice_library_questions plq
+JOIN question_bank qb ON qb.id = plq.question_id
+WHERE plq.library_id = ?
+ORDER BY plq.sort_order
+</pre>
+
+<p><strong>状态流转：</strong></p>
+<pre>
+Agent预生成 → assigned
+       ↓ 学生打开页面开始答题
+    in_progress
+       ↓ 全部提交
+    completed
+
+应用端判断补做：
+  - status = 'assigned' 且 schedule_date &lt;= today → 从未开始的补做
+  - status = 'in_progress' 且 schedule_date &lt;= today → 做了一半的补做
+  - status = 'completed' → 已做完，不展示
+</pre>
+
+<h2>四、Agent vs 应用的全景分工</h2>
+
+<table>
+  <tr><th>操作</th><th>谁做</th><th>涉及表</th><th>触发时机</th></tr>
+  <tr><td>OCR识别试卷</td><td><span class="role-agent">Agent</span></td><td>exam_papers, exam_questions</td><td>用户发照片</td></tr>
+  <tr><td>AI分析试卷</td><td><span class="role-agent">Agent</span></td><td>exam_analysis</td><td>OCR完成后</td></tr>
+  <tr><td>预生成题目</td><td><span class="role-agent">Agent</span></td><td>question_bank</td><td>每周预生成</td></tr>
+  <tr><td>打包练习库</td><td><span class="role-agent">Agent</span></td><td>practice_library, practice_library_questions</td><td>每周预生成</td></tr>
+  <tr><td>分配练习日程</td><td><span class="role-agent">Agent</span></td><td>practice_schedule</td><td>每周预生成</td></tr>
+  <tr><td>难度校准+新陈代谢</td><td><span class="role-agent">Agent</span></td><td>question_bank, practice_records</td><td>每周/答题后</td></tr>
+  <tr><td>展示待选练习列表</td><td><span class="role-app">App</span></td><td>practice_schedule + practice_library</td><td>学生打开页面</td></tr>
+  <tr><td>展示某次练习的题目</td><td><span class="role-app">App</span></td><td>practice_library_questions + question_bank</td><td>学生点进练习</td></tr>
+  <tr><td>展示「补做」列表</td><td><span class="role-app">App</span></td><td>practice_schedule JOIN practice_library</td><td>首页补做提醒</td></tr>
+  <tr><td>记录答题结果</td><td><span class="role-app">App</span></td><td>practice_records, practice_schedule</td><td>学生提交答案</td></tr>
+  <tr><td>显示练习统计</td><td><span class="role-app">App</span></td><td>practice_records 聚合</td><td>统计页</td></tr>
+</table>
+
+<h2>五、v5.0 相比 v4.1 的关键变更</h2>
+
+<table>
+  <tr><th>v4.1</th><th>v5.0</th><th>原因</th></tr>
+  <tr><td>L2 题库 → L3 计划（两层）</td><td>L2 题库 → L3 练习库 → L4 计划（三层）</td><td>预制内容不临时凑题</td></tr>
+  <tr><td>practice_schedule 含 type/title/question_count/范围字段</td><td>practice_schedule 只含 library_id + date + status</td><td>元信息全部从中library推导，schedule只负责分配日程</td></tr>
+  <tr><td>practice_schedule_questions（按计划配题）</td><td>practice_library_questions（按练习库配题）</td><td>同一练习库可被多个schedule引用</td></tr>
+  <tr><td>无练习库独立生命周期</td><td>practice_library 含 status (active/archived)</td><td>支持新陈代谢、替换老旧练习内容</td></tr>
+  <tr><td>daily 题量未定</td><td>daily = 15题，question_count DEFAULT 15</td><td>用户明确指定</td></tr>
+  <tr><td>unit_test 范围未定</td><td>unit_test = 覆盖单元全部生词</td><td>用户明确指定</td></tr>
+</table>
+
+</body>
+</html>

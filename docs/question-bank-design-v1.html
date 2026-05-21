@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIFamilyTutor 题库设计方案 v1 — AI分析驱动的动态题库</title>
+<style>
+  body { background:#0d1117; color:#c9d1d9; font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; margin:0; padding:30px; }
+  h1 { color:#58a6ff; font-size:28px; border-bottom:1px solid #21262d; padding-bottom:12px; }
+  h2 { color:#58a6ff; font-size:20px; margin-top:32px; }
+  h3 { color:#f0883e; font-size:16px; margin-top:24px; }
+  h4 { color:#d2a8ff; font-size:14px; margin-top:18px; }
+  .meta { color:#8b949e; font-size:13px; margin-bottom:24px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0 20px; font-size:13px; }
+  th { background:#161b22; color:#58a6ff; text-align:left; padding:8px 12px; border:1px solid #30363d; font-weight:600; }
+  td { padding:8px 12px; border:1px solid #30363d; vertical-align:top; }
+  tr:nth-child(even) { background:#0d1117; }
+  tr:nth-child(odd) { background:#161b22; }
+  .pk { color:#f0883e; font-weight:600; }
+  .fk { color:#7ee787; }
+  .uniq { color:#d2a8ff; }
+  .note { color:#8b949e; font-size:12px; }
+  .highlight { background:#1f6feb33; border:1px solid #1f6feb66; border-radius:6px; padding:12px; margin:12px 0; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:12px; font-size:13px; color:#8b949e; overflow-x:auto; }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:16px 0; }
+  .flow-node { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:10px 16px; font-size:13px; color:#c9d1d9; }
+  .flow-arrow { color:#58a6ff; font-size:18px; }
+  .flow-node.ai { border-color:#58a6ff; background:#1f6feb22; }
+  .flow-node.db { border-color:#f0883e; background:#d2992222; }
+  .flow-node.out { border-color:#3fb950; background:#23863622; }
+</style>
+</head>
+<body>
+
+<h1>AIFamilyTutor 题库设计方案 v1</h1>
+<div class="meta">AI分析驱动 · 试卷模型化 · 动态出题 · 统一题库<br>设计日期：2026-05-16 | 关联：数据结构设计v3.0</div>
+
+<h2>一、整体流转链路</h2>
+
+<div class="flow">
+  <div class="flow-node">📄 试卷扫描</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node">📸 OCR识别</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node ai">🤖 AI分析<br>题型/知识点/难度</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node db">📋 试卷模型<br>(出题模板)</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node ai">🤖 自动出题<br>基于模板+课本内容</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node db">🗄️ 统一题库</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node out">🎯 每日练习<br>筛选+去重</div>
+</div>
+
+<table>
+  <tr><th>步骤</th><th>动作</th><th>产出</th><th>工具/角色</th></tr>
+  <tr><td>1</td><td>家长拍照上传试卷</td><td>图片文件</td><td>手机拍照</td></tr>
+  <tr><td>2</td><td>OCR识别题目文字</td><td>原始题目JSON</td><td>Qwen-VL-OCR</td></tr>
+  <tr><td>3</td><td>AI分析每一道题：考什么、什么题型、难度</td><td>标注后的题目</td><td>DeepSeek（结构化分析）</td></tr>
+  <tr><td>4</td><td>整合整张试卷的出题规律</td><td><strong>试卷模型</strong></td><td>DeepSeek（模式提取）</td></tr>
+  <tr><td>5</td><td>根据试卷模型 + 当前学期字词内容 → 自动生成相似题目</td><td><strong>题库条目</strong></td><td>DeepSeek（生成+校验）</td></tr>
+  <tr><td>6</td><td>学生选择练习类型（看拼音写词语/填空/选择...）</td><td>出题列表</td><td>出题引擎（筛选+去重）</td></tr>
+</table>
+
+<h2>二、核心设计概念</h2>
+
+<h3>2.1 试卷模型 — 出题的"基因"</h3>
+<p>每张试卷经过AI分析后，产出一个「试卷模型」。它描述的不是具体题目，而是<strong>出题规律</strong>：</p>
+
+<div class="highlight">
+<strong>试卷模型的构成：</strong><br>
+• <strong>题型分布</strong>：填空题几道、选择题几道、看拼音写词语几道...<br>
+• <strong>知识点映射</strong>：第1-3题考会认字（第1-2单元）、第4题考诗词、第5-8题考词语搭配...<br>
+• <strong>难度分布</strong>：基础题60%、中等题30%、挑战题10%<br>
+• <strong>出题模式</strong>：同知识点通常以什么方式出题（如会认字→看拼音写词；成语→填空）<br>
+• <strong>分值分配</strong>：每题分值
+</div>
+
+<p>多张试卷的模型可以<strong>合并/叠加</strong>，提炼出更通用的出题模板库。</p>
+
+<h3>2.2 统一题库</h3>
+<p>所有题目（不管是原始试卷题、AI生成题、还是手工录入题）统一存入一张 <code>question_bank</code> 表。每道题打上标签：</p>
+<ul>
+  <li><strong>来源</strong>：原始试卷题 / AI生成 / 手工录入</li>
+  <li><strong>所属知识点</strong>：映射到知识点目录树</li>
+  <li><strong>关联试卷模型</strong>：继承自哪个试卷模型的出题逻辑</li>
+  <li><strong>难度</strong>：1-5 级</li>
+  <li><strong>答题统计</strong>：被答过几次、正确率多少</li>
+</ul>
+
+<h3>2.3 去重策略</h3>
+<p>出题时的重叠问题分三层处理：</p>
+<table>
+  <tr><th>重叠类型</th><th>定义</th><th>处理方式</th></tr>
+  <tr><td><strong>完全相同</strong></td><td>question_text 完全一致</td><td>入库时 UNIQUE 去重，重复不入</td></tr>
+  <tr><td><strong>同知识点同题型</strong></td><td>考同一个字/词，同一题型</td><td>练习时同知识点同题型不重复出 >5次连续练习后可再次出现（复习记忆曲线）</td></tr>
+  <tr><td><strong>跨来源重叠</strong></td><td>课本字词同时出现在试卷和AI生成题中</td><td>优先用试卷原始题（真实考试题>AI生成题）</td></tr>
+</table>
+
+<h2>三、知识点目录树设计</h2>
+
+<p>语文知识点的结构化目录。支持多级嵌套，用于题库题目标注和出题筛选。</p>
+
+<h3>3.1 knowledge_points — 知识点表</h3>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>parent_id</td><td>INTEGER</td><td>父知识点ID，根节点为NULL</td><td><span class="fk">FK→self(id)</span></td><td>NULL</td></tr>
+  <tr><td>code</td><td>TEXT</td><td>知识点编码，用于快速查找</td><td>UNIQUE</td><td>'char_recognize'</td></tr>
+  <tr><td>name</td><td>TEXT</td><td>知识点名称</td><td>NOT NULL</td><td>'会认字'</td></tr>
+  <tr><td>path</td><td>TEXT</td><td>完整路径，如「识字写字/会认字」</td><td>NOT NULL</td><td>'识字写字/会认字'</td></tr>
+  <tr><td>level</td><td>INTEGER</td><td>层级深度：1=一级分类，2=二级...</td><td>DEFAULT 1</td><td>2</td></tr>
+  <tr><td>sort_order</td><td>INTEGER</td><td>同级排序</td><td>DEFAULT 0</td><td>1</td></tr>
+</table>
+
+<h4>知识点树推荐结构（三级）：</h4>
+<pre>
+语文知识点
+├── 识字写字（level 1）
+│   ├── 会认字 (char_recognize)
+│   ├── 会写字 (char_write)  
+│   └── 多音字 (polyphone)
+├── 词语（level 1）
+│   ├── 看拼音写词语 (pinyin_to_word)
+│   ├── 词语搭配 (word_collocation)
+│   ├── 近义词 (synonym)
+│   ├── 反义词 (antonym)
+│   ├── 成语 (idiom)
+│   └── 量词 (measure_word)
+├── 句子（level 1）
+│   ├── 造句 (sentence_making)
+│   ├── 仿写句子 (sentence_imitate)
+│   ├── 扩句缩句 (sentence_expand_contract)
+│   └── 修改病句 (sentence_correction)
+├── 诗词（level 1）
+│   ├── 古诗默写 (poem_recite)
+│   ├── 古诗理解 (poem_comprehension)
+│   └── 古诗填空 (poem_fill)
+├── 阅读理解（level 1）
+│   ├── 课内阅读 (reading_lesson)
+│   └── 课外阅读 (reading_extra)
+└── 作文（level 1）
+    └── (各类作文)
+</pre>
+
+<h2>四、试卷分析模型表</h2>
+
+<h3>4.1 exam_papers — 试卷卷头（基本不变）</h3>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td>1</td></tr>
+  <tr><td>paper_number</td><td>TEXT</td><td>试卷编号</td><td>'2026-3下-期中'</td></tr>
+  <tr><td>paper_title</td><td>TEXT</td><td>试卷名称</td><td>'三年级下册期中测试卷'</td></tr>
+  <tr><td>total_score</td><td>INTEGER</td><td>试卷总分</td><td>100</td></tr>
+  <tr><td>status</td><td>TEXT</td><td>处理状态：unprocessed / analyzed / model_generated</td><td>'model_generated'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td></td></tr>
+</table>
+
+<h3>4.2 exam_questions — 原始试卷题目（OCR原始数据）</h3>
+<p>OCR 识别出的原始题目，每条记录对应试卷上的一道题。AI 分析后标注知识点、题型、难度。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td>1</td></tr>
+  <tr><td>paper_id</td><td>INTEGER</td><td>关联试卷ID（FK→exam_papers.id）</td><td>1</td></tr>
+  <tr><td>section_number</td><td>INTEGER</td><td>大题号</td><td>2</td></tr>
+  <tr><td>question_number</td><td>INTEGER</td><td>小题号</td><td>3</td></tr>
+  <tr><td>question_text</td><td>TEXT</td><td>题目原文</td><td>'看拼音写词语：chūn tiān'</td></tr>
+  <tr><td>choices</td><td>TEXT</td><td>选项（JSON数组）</td><td>''</td></tr>
+  <tr><td>answer</td><td>TEXT</td><td>标准答案</td><td>'春天'</td></tr>
+  <tr><td>score</td><td>INTEGER</td><td>分值</td><td>5</td></tr>
+  <tr><td colspan="4"><hr></td></tr>
+  <tr><td style="background:#1f6feb22;"><strong>↓ 以下字段由AI分析填充 ↓</strong></td><td colspan="3"></td></tr>
+  <tr><td>knowledge_point_id</td><td>INTEGER</td><td>知识点ID（FK→knowledge_points.id）</td><td>2 (会认字)</td></tr>
+  <tr><td>question_type</td><td>TEXT</td><td>AI识别的题型编码</td><td>'pinyin_to_word'</td></tr>
+  <tr><td>difficulty</td><td>INTEGER</td><td>难度等级 1-5</td><td>2</td></tr>
+  <tr><td>ai_analysis_result</td><td>TEXT</td><td>AI完整分析原始输出（JSON，保留推理过程）</td><td>{...}</td></tr>
+  <tr><td>analyzed_at</td><td>TEXT</td><td>AI分析完成时间</td><td></td></tr>
+</table>
+
+<h3>4.3 exam_models — 试卷模型（出题模板）</h3>
+<p><strong>这是整个题库系统的核心。</strong>AI 分析完整张试卷后，产出的"出题基因"。描述的是出题规律而非具体题目。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td>1</td></tr>
+  <tr><td>paper_id</td><td>INTEGER</td><td>来源试卷ID（可NULL，手工创建的模型无来源）</td><td>1</td></tr>
+  <tr><td>model_name</td><td>TEXT</td><td>模型名称/标识</td><td>'三年级下册期中考试模型'</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>适用的学期范围</td><td>'3下'</td></tr>
+  <tr><td>total_score</td><td>INTEGER</td><td>试卷总分</td><td>100</td></tr>
+  <tr><td colspan="4"><hr></td></tr>
+  <tr><td colspan="4" style="background:#1f6feb22;"><strong>↓ 以下为AI分析产出的 JSON 结构化数据 ↓</strong></td></tr>
+  <tr><td><strong>template_structure</strong></td><td>TEXT(JSON)</td><td><strong>题型分布模板</strong>：定义大题结构和每道题的类型</td><td>见下方示例</td></tr>
+  <tr><td><strong>knowledge_point_mapping</strong></td><td>TEXT(JSON)</td><td><strong>知识点映射</strong>：哪些知识点覆盖哪些题号</td><td>见下方示例</td></tr>
+  <tr><td><strong>difficulty_distribution</strong></td><td>TEXT(JSON)</td><td><strong>难度分布</strong>：基础/中等/挑战题比例</td><td>{"easy":0.6,"medium":0.3,"hard":0.1}</td></tr>
+  <tr><td><strong>pattern_rules</strong></td><td>TEXT(JSON)</td><td><strong>出题规则</strong>：每种题型的具体出题逻辑</td><td>见下方示例</td></tr>
+  <tr><td colspan="4"><hr></td></tr>
+  <tr><td>usage_count</td><td>INTEGER</td><td>该模型被引用生成的次数</td><td>3</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>创建时间</td><td></td></tr>
+  <tr><td>updated_at</td><td>TEXT</td><td>最后更新（如合并其他模型后更新）</td><td></td></tr>
+</table>
+
+<h4>template_structure 示例：</h4>
+<pre>{
+  "sections": [
+    {
+      "section_number": 1,
+      "section_title": "看拼音写词语",
+      "question_type": "pinyin_to_word",
+      "count": 8,
+      "score_per_question": 2
+    },
+    {
+      "section_number": 2,
+      "section_title": "给加点字选择正确读音",
+      "question_type": "pronunciation_choice",
+      "count": 6,
+      "score_per_question": 2
+    },
+    {
+      "section_number": 3,
+      "section_title": "补充词语并选词填空",
+      "question_type": "word_completion",
+      "count": 4,
+      "score_per_question": 3
+    }
+  ]
+}</pre>
+
+<h4>knowledge_point_mapping 示例：</h4>
+<pre>{
+  "pinyin_to_word": ["char_write"],      // 看拼音写词语 → 考会写字
+  "pronunciation_choice": ["char_recognize"], // 选读音 → 考会认字
+  "word_completion": ["word_collocation"],    // 词语填空 → 考词语搭配
+  "poem_fill": ["poem_recite"],              // 古诗填空 → 考古诗默写
+  "sentence_imitate": ["sentence_making"]    // 仿写句子 → 考造句
+}</pre>
+
+<h4>pattern_rules 示例：</h4>
+<pre>{
+  "pinyin_to_word": {
+    "source": "textbook_words",     // 从课本词库取内容
+    "filter": "lesson IN [当前练习范围]",
+    "selection": "随机选取8个未在近期练习中出现过的词"
+  },
+  "pronunciation_choice": {
+    "source": "textbook_chars",
+    "filter": "recognition_type=recognize AND lesson IN [范围]",
+    "selection": "取6个字，为其多音字/易混读音生成4个选项"
+  },
+  "poem_fill": {
+    "source": "textbook_lesson_texts",
+    "filter": "is_memorization=1 AND lesson IN [范围]",
+    "selection": "从要求背诵的课文中取出1-2句，挖空关键词"
+  }
+}</pre>
+
+<h2>五、统一题库表</h2>
+
+<h3>5.1 question_bank — 统一题库</h3>
+<p>所有题目（原始试卷题 + AI生成题）统一存入此表。题库是出题引擎的唯一数据源。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>约束</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td><span class="pk">PK</span></td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td><span class="fk">FK→students(id)</span></td><td>1</td></tr>
+  <tr><td>source_type</td><td>TEXT</td><td>来源类型：'exam' / 'ai_generated' / 'manual'</td><td>NOT NULL</td><td>'ai_generated'</td></tr>
+  <tr><td>source_id</td><td>INTEGER</td><td>来源ID（当source_type=exam时指向exam_questions.id）</td><td>DEFAULT NULL</td><td>12</td></tr>
+  <tr><td>model_id</td><td>INTEGER</td><td>依据的试卷模型ID（FK→exam_models.id）</td><td>DEFAULT NULL</td><td>1</td></tr>
+  <tr><td>question_type</td><td>TEXT</td><td>题型编码</td><td>NOT NULL</td><td>'pinyin_to_word'</td></tr>
+  <tr><td>knowledge_point_id</td><td>INTEGER</td><td>知识点ID（FK→knowledge_points.id）</td><td>NOT NULL</td><td>2</td></tr>
+  <tr><td>difficulty</td><td>INTEGER</td><td>难度 1-5</td><td>DEFAULT 3</td><td>2</td></tr>
+  <tr><td>question_text</td><td>TEXT</td><td>题目文字/题干</td><td>NOT NULL</td><td>'看拼音写词语：shì jiè'</td></tr>
+  <tr><td>choices</td><td>TEXT</td><td>选择题选项（JSON数组）</td><td>DEFAULT '[]'</td><td>'["世界","时间","世纪","时候"]'</td></tr>
+  <tr><td>answer</td><td>TEXT</td><td>标准答案</td><td>NOT NULL</td><td>'世界'</td></tr>
+  <tr><td>content_ref</td><td>TEXT</td><td>关联课本内容标识，如"第18课/世界"</td><td>DEFAULT ''</td><td>'3下/18/世界'</td></tr>
+  <tr><td>semester</td><td>TEXT</td><td>所属学期/年级</td><td>NOT NULL</td><td>'3下'</td></tr>
+  <tr><td>lesson_number</td><td>TEXT</td><td>相关课号（可多个，逗号分隔）</td><td>DEFAULT ''</td><td>'17,18'</td></tr>
+  <tr><td>generation_params</td><td>TEXT</td><td>生成参数（AI生成时的上下文，JSON）</td><td>DEFAULT ''</td><td>'{"model_id":1,"source_word":"世界"}'</td></tr>
+  <tr><td>times_used</td><td>INTEGER</td><td>被选中出题的次数</td><td>DEFAULT 0</td><td>3</td></tr>
+  <tr><td>correct_count</td><td>INTEGER</td><td>被答对的次数</td><td>DEFAULT 0</td><td>2</td></tr>
+  <tr><td>last_used_date</td><td>TEXT</td><td>最近一次被选中的日期</td><td>NULL</td><td>'2026-05-15'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>入库时间</td><td>DEFAULT now()</td><td></td></tr>
+  <tr><td colspan="5"><span class="uniq">UNIQUE(student_id, question_text)</span> — 同一学生下题目原文唯一，防止重复入库</td></tr>
+</table>
+
+<h3>5.2 索引设计</h3>
+<pre>
+CREATE INDEX idx_qb_student_type ON question_bank(student_id, question_type);
+CREATE INDEX idx_qb_student_kp ON question_bank(student_id, knowledge_point_id);
+CREATE INDEX idx_qb_student_semester ON question_bank(student_id, semester);
+CREATE INDEX idx_qb_difficulty ON question_bank(difficulty);
+CREATE INDEX idx_qb_last_used ON question_bank(student_id, last_used_date);
+</pre>
+
+<h2>六、针对 v3.0 数据结构的再评估</h2>
+
+<h3>6.1 需要调整的变更</h3>
+
+<table>
+  <tr><th>v3.0 原设计</th><th>变更类型</th><th>题库设计下的变化</th></tr>
+  <tr><td>exam_questions 仅存题目</td><td>🟡 增强</td><td>新增AI分析字段：knowledge_point_id, question_type, difficulty, ai_analysis_result</td></tr>
+  <tr><td>无试卷模型表</td><td>🟢 新增</td><td>新增 exam_models 表，存储AI产出的出题模板</td></tr>
+  <tr><td>无知识点目录</td><td>🟢 新增</td><td>新增 knowledge_points 表，管理知识点树</td></tr>
+  <tr><td>无统一题库</td><td>🟢 新增</td><td>新增 question_bank 表，统一存储所有题目</td></tr>
+  <tr><td>textbook_chars/words 仅存内容</td><td>🟢 可出题数据源</td><td>成为 question_bank 的"内容来源"（通过 content_ref 引用）</td></tr>
+  <tr><td>textbook_lesson_texts</td><td>🟢 可出题数据源</td><td>阅读理解/古诗填空的出题原材料</td></tr>
+  <tr><td>practice_sessions</td><td>🟡 增强</td><td>关联 question_bank，记录每题答题情况</td></tr>
+  <tr><td>training_chars/words</td><td>🟢 保持不变</td><td>也是出题数据源</td></tr>
+</table>
+
+<h3>6.2 完整 ER 关系（更新版）</h3>
+
+<pre>
+students
+  │
+  ├── textbook_*（课本字词库 — 出题内容源）
+  │     └── knowledge_points（知识点目录 — 题目标签体系）
+  │
+  ├── exam_papers（试卷 — 出题基因源）
+  │     ├── exam_questions（原始题目 + AI标注）
+  │     └── exam_models（试卷模型 = 出题模板）
+  │
+  ├── training_*（培训字词 — 补充出题源）
+  │
+  └── question_bank（统一题库 ← 出题引擎的唯一数据源）
+        └── practice_sessions（练习记录 ← 引用题库题目）
+</pre>
+
+<p><strong>核心原则：</strong>课本库/试卷库/培训资料库是<strong>原材料</strong>，question_bank 是<strong>加工后的成品</strong>。出题引擎只读 question_bank，不直接读原材料。</p>
+
+<h2>七、出题引擎流程（概览）</h2>
+
+<pre>
+学生选择练习类型（如"看拼音写词语"）
+  │
+  ▼
+出题引擎查询 question_bank：
+  ├── question_type = 'pinyin_to_word'
+  ├── semester IN [当前学期]
+  ├── difficulty IN [练习模式对应难度]
+  └── 去重：排除 [最近7天已出过的同知识点题目]
+  │
+  ▼
+若题库题量不足：
+  ▶ 读取对应试卷模型（exam_models）的 pattern_rules
+  ▶ 从 textbook_words 选取符合条件的词语
+  ▶ DeepSeek 按规则生成新题目
+  ▶ 新题入库（source_type='ai_generated'）
+  │
+  ▼
+返回最终题目列表 → 学生答题 → 记录答题结果 → 更新题库统计
+</pre>
+
+<h2>八、待评估问题</h2>
+
+<ol>
+  <li><strong>题库膨胀控制</strong>：AI每次生成都产生新题目，题库会持续增长。是否需要设置清空/归档机制？还是让学生手动管理？</li>
+  <li><strong>AI生成成本</strong>：每次出题不够时实时调用DeepSeek生成，是否改为预生成（每周批量跑一次）？</li>
+  <li><strong>试卷模型合并</strong>：多张试卷产出多个模型，是否支持合并为一个通用模型？合并逻辑如何设计？</li>
+  <li><strong>跨学期出题</strong>：当前学期练习考的是当期的字词，但复习旧知识时是否需要从旧学期题库取题？</li>
+</ol>
+
+</body>
+</html>

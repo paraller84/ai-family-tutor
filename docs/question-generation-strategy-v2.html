@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI家庭教师 — 出题策略完整方案 v2</title>
+<style>
+  body { background:#0a0e1a; color:#e2e8f0; font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; margin:0; padding:30px; }
+  h1 { color:#60a5fa; font-size:26px; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:24px; }
+  h2 { color:#60a5fa; font-size:20px; margin-top:40px; }
+  h3 { color:#f59e0b; font-size:16px; margin-top:30px; border-left:3px solid #f59e0b; padding-left:12px; }
+  h4 { color:#a78bfa; font-size:14px; margin-top:22px; }
+  .meta { color:#64748b; font-size:13px; margin-bottom:20px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0 20px; font-size:13px; }
+  th { background:#111827; color:#60a5fa; text-align:left; padding:8px 12px; border:1px solid #1e293b; font-weight:600; }
+  td { padding:8px 12px; border:1px solid #1e293b; vertical-align:top; }
+  tr:nth-child(even) { background:#0a0e1a; }
+  tr:nth-child(odd) { background:#111827; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; margin:1px; }
+  .tag-core { background:#1e3a5f; color:#93c5fd; border:1px solid #3b82f6; }
+  .tag-rotate { background:#3b2f1a; color:#fbbf24; border:1px solid #f59e0b; }
+  .rec { background:#14532d; border:1px solid #22c55e44; border-radius:8px; padding:12px 16px; margin:16px 0; font-size:13px; }
+  .rec strong { color:#4ade80; }
+  .highlight { background:#312e81; border-left:3px solid #818cf8; padding:10px 14px; margin:12px 0; font-size:13px; border-radius:0 6px 6px 0; }
+  .warn { background:#d2992233; border-left:3px solid #f59e0b; padding:10px 14px; margin:12px 0; font-size:13px; border-radius:0 6px 6px 0; }
+  pre { background:#0f172a; border:1px solid #1e293b; border-radius:6px; padding:12px; font-size:12px; color:#94a3b8; overflow-x:auto; }
+  .step { display:inline-block; padding:4px 10px; margin:2px; border-radius:6px; font-size:12px; }
+  .step-in { background:#1f6feb22; border:1px solid #1f6feb66; }
+  .step-llm { background:#d2992233; border:1px solid #d2992266; }
+  .step-out { background:#23863633; border:1px solid #23863666; }
+  .step-fb { background:#da363333; border:1px solid #da363366; }
+  .decision { background:#1a1a2e; border:1px solid #4a4a8a; border-radius:8px; padding:10px 14px; margin:8px 0; font-size:13px; }
+  .decision strong { color:#818cf8; }
+  .metric { background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px 14px; margin:8px 0; font-size:13px; }
+</style>
+</head>
+<body>
+
+<h1>AI家庭教师 出题策略完整方案 v2</h1>
+<div class="meta">每日15题 · 语文专项 · 难度自适应 + 考点避重 · 2026-05-16</div>
+
+<!-- ==================== 1. 内容来源 ==================== -->
+<h2>一、内容来源与三源比例</h2>
+
+<table>
+<tr><th>来源</th><th>占比</th><th>内容定义</th><th>出题方式</th></tr>
+<tr>
+  <td><span class="tag tag-core">当期</span></td>
+  <td><strong>60%</strong> (9题)</td>
+  <td>本学期新学的字词<br>(会写字+会认字)</td>
+  <td>从"当前学习窗口"[C-1, C, C+1]三课选材</td>
+</tr>
+<tr>
+  <td><span class="tag tag-rotate">往期</span></td>
+  <td><strong>20%</strong> (0-3题)</td>
+  <td>过往学期已出现的字词<br>—识别跨度天然完成"会认→会写"<br>—以会写标准出题</td>
+  <td>从过往所有学期字库选材<br>优先选近期练习中正确率低的</td>
+</tr>
+<tr>
+  <td><span class="tag tag-rotate">跨期</span></td>
+  <td><strong>20%</strong> (3-6题)</td>
+  <td>当前学期识字表中标记为"会认"的字<br>→ 升格按"会写"标准出题</td>
+  <td>从 textbook_chars(recognition_type='会认') 中选材<br>LLM提示：按会写标准出题</td>
+</tr>
+</table>
+
+<div class="decision">
+<strong>📌 决策记录</strong>：跨期20%与往期20%之间动态分配。往期池充实度不足时，跨期自动兜底。<br>
+<strong>规则</strong>：每日非当期6题中，<br>
+&nbsp;&nbsp;往期 = min(3, 往期池字词数 // 10) &nbsp;← 每10个过往字词支撑1题<br>
+&nbsp;&nbsp;跨期 = 6 - 往期 &nbsp;← 自动兜底<br>
+<strong>目的</strong>：启动阶段往期池刚导入时跨期占主力，随着更多历史课本入库自动过渡到各3题。
+</div>
+
+<div class="decision">
+<strong>📌 决策记录</strong>：一年级会认的字，到三年级默认具备可写能力。所以往期池充实度=过往学期出现过的总字词数（不区分会认/会写标记）。<br>
+<strong>出题方式</strong>：往期和跨期两者都按"看拼音写词语"（会写标准）出题，唯一区别是选材范围不同。
+</div>
+
+<!-- ==================== 2. 题型结构 ==================== -->
+<h2>二、每日题型结构</h2>
+
+<table>
+<tr><th>层级</th><th>题量</th><th>题型</th><th>说明</th></tr>
+<tr>
+  <td><span class="tag tag-core">🧱 核心固定</span></td>
+  <td><strong>12题</strong></td>
+  <td>
+    ① 看拼音写词语 · 6-7题<br>
+    ② 会认字选读音 · 5-6题
+  </td>
+  <td>每天必有。选材兼顾当期+往期+跨期。<br>核心题型正确率作为难度调整的首要指标</td>
+</tr>
+<tr>
+  <td><span class="tag tag-rotate">🔄 综合轮换</span></td>
+  <td><strong>3题</strong></td>
+  <td>每天1种，按周轮换：<br>
+    周一：句子练习<br>
+    周二：课文填空<br>
+    周三：组词/成语运用<br>
+    周四：古诗情境运用<br>
+    周五：阅读理解简答
+  </td>
+  <td>每天只出1种题型×3题<br>一周覆盖5种综合题型<br>周末：(预留单元小测)</td>
+</tr>
+</table>
+
+<div class="decision">
+<strong>📌 决策记录</strong>：不固定每天6种题型。以识字和写字为核心（每天12题），其余2-3道综合题型每天一种轮换。用户确认此结构。
+</div>
+
+<!-- ==================== 3. 时间窗口 ==================== -->
+<h2>三、每日出题的时间范围</h2>
+
+<h3>方案：固定窗口法（已确认）</h3>
+
+<table>
+<tr><th>项目</th><th>规则</th></tr>
+<tr><td>窗口大小</td><td>当前课 C 的 ±1 → [C-1, C, C+1] 共3课</td></tr>
+<tr><td>选材来源</td><td>60%当期题 = 从这3课的字词中选材</td></tr>
+<tr><td>窗口推进</td><td>家长在系统设置中修改"当前课号"</td></tr>
+<tr><td>已过窗口</td><td>自动归入学期复习池（成为往期20%的来源）</td></tr>
+<tr><td>边界处理</td><td>C=1时窗口=[1,2]；C=末课时窗口=[C-2, C-1, C]</td></tr>
+</table>
+
+<div class="decision">
+<strong>📌 决策记录</strong>：每日练习应与当前课堂进度匹配。设置"当前课号"每周改1次即可（三年级每周2-3课进度）。用户确认方案A。
+</div>
+
+<!-- ==================== 4. 难度自适应 ==================== -->
+<h2>四、难度自适应机制</h2>
+
+<h3>4.1 四项评估指标</h3>
+
+<table>
+<tr><th>指标</th><th>好区间</th><th>偏难信号</th><th>偏易信号</th></tr>
+<tr><td>完成率</td><td>15/15</td><td>&lt;15/15</td><td>—</td></tr>
+<tr><td>完成时间</td><td>8-15分钟</td><td>&gt;15分钟</td><td>&lt;8分钟</td></tr>
+<tr><td>准确率</td><td>70-85%</td><td>&lt;60%</td><td>&gt;90%</td></tr>
+<tr><td>核心题型正确率</td><td>75-88%</td><td>&lt;65%</td><td>&gt;92%</td></tr>
+</table>
+
+<h3>4.2 判定逻辑</h3>
+
+<pre>
+if 核心题型正确率 &lt; 65%:      → 下调一级
+elif 核心题型正确率 &gt; 92% AND 完成时间 &lt; 8min:  → 上调一级
+elif 准确率 70-85%:          → 保持
+elif 准确率 &lt; 60% OR 未完成:  → 下调两级
+else:                        → 保持
+</pre>
+
+<h3>4.3 难度调整的实际影响</h3>
+
+<table>
+<tr><th>判定</th><th>LLM指令变化</th></tr>
+<tr><td>保持</td><td>不变，正常出题</td></tr>
+<tr><td>上调一级</td><td>"多选易混淆字形/读音，增加干扰项（4选项），选材偏难"</td></tr>
+<tr><td>大幅上调</td><td>同上 + "少量扩展至下单元范围"</td></tr>
+<tr><td>下调一级</td><td>"只选最基础的字词，避免形近字/多音字，选项缩至2个"</td></tr>
+<tr><td>大幅下调</td><td>"几乎全部来自当期窗口最基础生字，保正确率"</td></tr>
+</table>
+
+<!-- ==================== 5. 考点避重 ==================== -->
+<h2>五、考点避重机制</h2>
+
+<h3>5.1 核心规则</h3>
+
+<p><strong>同一个字/词，7天内不重复以同题型出现。</strong></p>
+
+<h3>5.2 实现方式</h3>
+
+<p>每份 practice_library 入库时，coverage 字段记录分题型覆盖清单：</p>
+<pre>
+{
+  "lessons": "9-11",
+  "by_question_type": {
+    "pinyin_to_word": { "chars": ["世","界","承","担",...], "words": ["世界","承担",...] },
+    "pronunciation_choice": { "chars": ["存","增","企",...] }
+  }
+}
+</pre>
+
+<h3>5.3 Agent 每周出题时的避重步骤</h3>
+
+<pre>
+STEP 1: 查询最近7天的 practice_library.coverage
+STEP 2: 汇总近期已测字典（分题型）
+STEP 3: 区分已掌握（正确率≥80%→轮空）和未掌握（&lt;80%→允许重测但换题型）
+STEP 4: 写入上下文包，生成以下指令给LLM：
+</pre>
+
+<div class="highlight">
+<strong>⚠️ 考点避重指令（写入LLM上下文包）</strong><br><br>
+以下字词已在最近7天以同类题型出现过，<strong>请避免重复</strong>：<br>
+- 「看拼音写词语」中已测：世界, 承担, 存在, 增长…<br>
+- 「会认字选读音」中已测：承, 担, 存, 增, 企…<br><br>
+<strong>例外</strong>：正确率&lt;60%的字可以再出现，但必须换题型。
+</div>
+
+<!-- ==================== 6. 批次规格 ==================== -->
+<h2>六、批次规格</h2>
+
+<table>
+<tr><th>阶段</th><th>节奏</th><th>一次生成量</th></tr>
+<tr><td><strong>启动（第1周）</strong></td><td>先跑通流程</td><td>3份 × 15题 = 45题</td></tr>
+<tr><td><strong>日常</strong></td><td>每周生成1次</td><td>7份 × 15题 = 105题</td></tr>
+<tr><td><strong>单元测试</strong></td><td>每单元结束时生成</td><td>当前单元全部生词</td></tr>
+</table>
+
+<!-- ==================== 7= Agent出题管线 ==================== -->
+<h2>七、Agent 出题管线流程</h2>
+
+<pre>
+<span class="step step-fb">📊 上周答题分析</span> → <span class="step step-fb">⚖️ 难度判定</span> → <span class="step step-in">📚 读取内容源(窗口/往期/跨期)</span> 
+→ <span class="step step-in">🚫 汇总避重清单</span> → <span class="step step-llm">🧩 组装上下文包→调DeepSeek</span> 
+→ <span class="step step-out">✅ Schema校验+覆盖检查+去重检查</span> 
+→ <span class="step step-out">📦 入库(question_bank + library + schedule)</span>
+→ <span class="step step-fb">📨 推送到家长端审核</span>
+</pre>
+
+<h3>上下文包（7块内容）</h3>
+
+<p>DeepSeek 调用时收到的完整上下文：</p>
+<table>
+<tr><th>模块</th><th>内容</th><th>作用</th></tr>
+<tr><td>①出题指令</td><td>每日15题×7天，12+3结构，难度档位</td><td>框架</td></tr>
+<tr><td>②课本字词</td><td>当期窗口3课的 textbook_chars + words</td><td>选材源</td></tr>
+<tr><td>③往期候选</td><td>从过往学期选出的待复习字词</td><td>选材源</td></tr>
+<tr><td>④跨期候选</td><td>当前学期会认字中选出的待升格字词</td><td>选材源</td></tr>
+<tr><td>⑤避重清单</td><td>近7天已测字词（分题型）</td><td>去重</td></tr>
+<tr><td>⑥薄弱清单</td><td>近期答错&正确率低的字词</td><td>聚焦</td></tr>
+<tr><td>⑦输出Schema</td><td>JSON结构（每题的字段完整定义）</td><td>结构化</td></tr>
+</table>
+
+<!-- ==================== 8. 决策汇总 ==================== -->
+<h2>八、决策汇总</h2>
+
+<table>
+<tr><th>决策项</th><th>结论</th></tr>
+<tr><td>① 比例</td><td>当期60% / 往期动态(0-20%根据池子充实度) / 跨期动态(20%-20%)</td></tr>
+<tr><td>② 题型</td><td>核心12题（写+认）+ 综合3题（轮换）× 每天1种</td></tr>
+<tr><td>③ 时间范围</td><td>固定窗口法，家长设当前课号， [C-1, C, C+1] 三课</td></tr>
+<tr><td>④ 跨期动态</td><td>往期池缺多少，跨期补多少</td></tr>
+<tr><td>⑤ 可读→可写</td><td>年级跨度自动完成，往期池默认以会写标准出题</td></tr>
+<tr><td>⑥ 难度自适应</td><td>4项指标→5档调节，Agent每周自动判定</td></tr>
+<tr><td>⑦ 考点避重</td><td>7天内同字/词不同题型重复，由coverage字段追踪</td></tr>
+<tr><td>⑧ 批次</td><td>启动3天45题→之后每周7天105题</td></tr>
+</table>
+
+</body>
+</html>

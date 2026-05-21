@@ -1,0 +1,609 @@
+{% extends 'pad_base.html' %}
+{% block title %}{{ schedule.title }} — 答题{% endblock %}
+{% block page_id %}practice{% endblock %}
+
+{% block head_extra %}
+<style>
+:root{
+  --bg:#f0f6ff;--card:#fff;--primary:#4f7cff;
+  --primary-light:#e8eeff;--secondary:#ff8a65;
+  --accent:#66bb6a;--text:#2d3436;--text-light:#636e72;
+  --border:#e0e7ff;--radius:16px;--shadow:0 2px 12px rgba(79,124,255,0.10)
+}
+.practice-container{
+  display:flex;flex-direction:column;min-height:70vh;
+  padding:8px 8px 16px;
+}
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;
+}
+.progress-info{font-size:14px;color:var(--text-light);font-weight:500}
+.progress-bar{
+  height:6px;background:#e0e7ff;border-radius:3px;
+  margin-bottom:20px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--primary),#6c5ce7);
+  border-radius:3px;transition:width 0.3s;
+}
+
+.question-card{
+  background:var(--card);border-radius:var(--radius);
+  padding:24px 20px;box-shadow:var(--shadow);flex:1;
+  margin-bottom:16px;
+}
+.q-badge{
+  display:inline-block;background:var(--primary-light);
+  color:var(--primary);padding:3px 10px;border-radius:8px;
+  font-size:12px;font-weight:600;margin-bottom:12px;
+}
+.q-text{
+  font-size:18px;line-height:1.7;margin-bottom:20px;
+  font-weight:500;
+}
+.q-input{
+  width:100%;padding:14px 16px;border:2px solid var(--border);
+  border-radius:12px;font-size:16px;outline:none;
+  transition:border-color 0.2s;
+}
+.q-input:focus{border-color:var(--primary)}
+.choice-list{display:flex;flex-direction:column;gap:10px}
+.choice-item{
+  background:var(--bg);border-radius:12px;padding:14px 16px;
+  border:2px solid transparent;cursor:pointer;
+  transition:all 0.15s;font-size:16px;
+}
+.choice-item:active{background:var(--primary-light)}
+.choice-item.selected{
+  border-color:var(--primary);background:var(--primary-light);
+}
+
+.bottom-bar{
+  display:flex;gap:12px;
+}
+.btn-primary{
+  flex:1;padding:14px;border:none;border-radius:14px;
+  background:var(--primary);color:#fff;font-size:16px;
+  font-weight:600;cursor:pointer;transition:opacity 0.15s;
+}
+.btn-primary:disabled{opacity:0.5}
+.btn-primary:active{opacity:0.8}
+.btn-secondary{
+  padding:14px 18px;border:none;border-radius:14px;
+  background:#e0e7ff;color:var(--text);font-size:15px;
+  font-weight:600;cursor:pointer;transition:opacity 0.15s;
+}
+
+/* ── 手写格子 ── */
+.hw-grid-wrap { margin-top: 16px; }
+.hw-cells { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.hw-cell {
+  width: 260px; height: 260px;
+  border: 3px solid #b0b8d0;
+  border-radius: 6px;
+  background: #fff;
+  cursor: crosshair;
+  touch-action: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.hw-cell.active { border-color: var(--primary); box-shadow: 0 0 10px rgba(79,124,255,0.3); }
+.hw-cell.done { border-color: var(--accent); background: #f0faf0; }
+.hw-cell canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.hw-cell-label { font-size: 0.85rem; font-weight: 600; min-height: 1.2rem; color: #888; margin-top: 2px; text-align: center; }
+.hw-cell-label.done { color: var(--accent); }
+
+/* 拼音标签 — 显示在每个手写格子正上方 */
+.hw-pinyin-label {
+  font-size: 1rem; font-weight: 700; color: var(--primary);
+  text-align: center; min-height: 1.5rem; margin-bottom: 4px;
+  letter-spacing: 0.5px;
+}
+
+.hw-status { font-size: 0.85rem; color: var(--text-light); text-align: center; margin-top: 6px; }
+
+.hw-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+.hw-btn {
+  padding: 8px 16px; border: none; border-radius: 8px;
+  font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  transition: all 0.1s; touch-action: manipulation;
+}
+.hw-btn:active { transform: scale(0.96); }
+.hw-btn-clear { background: #e0e7ff; color: var(--text); }
+.hw-btn-clear-sm { background: #f0f0f5; color: #999; font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; cursor: pointer; border: 1px solid #ddd; margin-left: 4px; vertical-align: middle; }
+.hw-btn-clear-sm:active { background: #ffe0e0; color: #e53935; border-color: #e53935; }
+.hw-btn-recognize { background: linear-gradient(135deg, #7b4ad9, #5a2db0); color: #fff; }
+
+/* 来源课程标签 */
+.q-source { font-size: 11px; color: #8c9eff; background: #e8eeff; padding: 2px 8px; border-radius: 6px; margin-left: 6px; font-weight: 500; display: inline-block; vertical-align: middle; }
+
+/* ── 反馈弹窗 ── */
+.feedback-overlay{
+  display:none;position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.4);z-index:100;
+  align-items:center;justify-content:center;
+  padding:32px;
+}
+.feedback-card{
+  background:#fff;border-radius:24px;padding:32px 24px;
+  text-align:center;max-width:340px;width:100%;
+}
+.feedback-icon{font-size:64px;margin-bottom:12px}
+.feedback-title{font-size:20px;font-weight:700;margin-bottom:4px}
+.feedback-correct{font-size:16px;color:var(--text-light);margin-bottom:20px}
+.feedback-next{
+  padding:12px 32px;border:none;border-radius:14px;
+  font-size:16px;font-weight:600;cursor:pointer;width:100%;
+}
+.feedback-next.correct{background:#e8f5e9;color:#43a047}
+.feedback-next.wrong{background:#ffebee;color:#e53935}
+
+@media (max-width: 480px) {
+  .hw-cell { width: 90px; height: 90px; }
+  .hw-cells { gap: 6px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="practice-container">
+
+<div class="header">
+  <div class="progress-info">{{ schedule.title }} · {{ index+1 }}/{{ total }}</div>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" style="width:{{ ((index)/total*100) if total>0 else 0 }}%"></div>
+</div>
+
+<div class="question-card">
+  <div class="q-badge">
+    {% if question.question_type == 'pinyin_to_word' %}看拼音写词语
+    {% elif question.question_type == 'choose_pinyin' %}选正确读音
+    {% elif question.question_type == 'fill_blank' %}课文填空
+    {% elif question.question_type == 'write_char' %}写汉字
+    {% elif question.question_type == 'sentence_form' %}组词造句
+    {% else %}综合题{% endif %}
+    {% if question.lesson_number %}<span class="q-source">第{{ question.lesson_number }}课{% if question.lesson_name %}·{{ question.lesson_name }}{% endif %}</span>{% endif %}
+  </div>
+  
+  <div class="q-text">
+    {% if question.question_type == 'pinyin_to_word' %}看拼音写词语{% else %}{{ question.question_text }}{% endif %}
+  </div>
+  
+  <form id="qForm" method="POST" action="{{ url_for('student.schedule_answer', schedule_id=schedule.id) }}">
+    <input type="hidden" name="index" value="{{ index }}">
+    <input type="hidden" name="question_id" value="{{ question.id }}">
+    <input type="hidden" name="answer" id="answerInput" value="">
+    
+    {% if question.question_type == 'choose_pinyin' and question.choices %}
+    <div class="choice-list" id="choiceList">
+      {% for opt in question.choices %}
+      <div class="choice-item" onclick="selectChoice(this, '{{ opt|e }}')">
+        {{ opt }}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="bottom-bar" style="margin-top:16px">
+      <button type="submit" class="btn-primary" id="submitBtn" disabled>提交答案</button>
+    </div>
+    
+    {% elif question.question_type in ('pinyin_to_word', 'fill_blank', 'write_char') %}
+    <div class="hw-grid-wrap">
+      <div class="hw-cells" id="hwCells" data-count="{{ question.answer_char_count or (2 if question.question_type == 'pinyin_to_word' else 3) }}" data-pinyin='{{ question.pinyin_syllables|tojson if question.pinyin_syllables else "[]" }}'></div>
+      <div style="font-size:12px;color:var(--text-light);text-align:center;margin-top:6px;margin-bottom:4px">✏️ 点击格子弹出全屏手写板</div>
+      <div class="hw-status" id="hwStatus"></div>
+      <div class="hw-actions">
+        <button type="button" class="hw-btn hw-btn-clear" onclick="clearAllCells()">🗑️ 清除</button>
+        <button type="button" class="hw-btn hw-btn-recognize" onclick="recognizeAllCells()">🔍 识别全部</button>
+      </div>
+      <div class="bottom-bar" style="margin-top:12px">
+        <button type="button" class="btn-secondary" onclick="dontKnowHw()">🤷 不知道</button>
+        <button type="submit" class="btn-primary" id="submitBtnHw" disabled>提交答案</button>
+      </div>
+    </div>
+    {% elif question.question_type == 'sentence_form' %}
+    <div style="margin-top:16px">
+      <div style="font-size:15px;color:var(--text-light);margin-bottom:8px;text-align:center">
+        用「<strong style="color:var(--primary)">{{ question.keyword }}</strong>」写一个句子
+      </div>
+      <textarea name="answer_text" id="sentenceInput" style="width:100%;min-height:100px;padding:14px 16px;border:2px solid var(--border);border-radius:12px;font-size:16px;outline:none;resize:vertical;font-family:inherit;box-sizing:border-box" placeholder="在这里写句子……" oninput="updateSentenceSubmit()"></textarea>
+      <div style="font-size:12px;color:var(--text-light);margin-top:6px;text-align:center" id="sentenceHint"></div>
+      <div class="bottom-bar" style="margin-top:16px">
+        <button type="button" class="btn-secondary" onclick="document.getElementById('answerInput').value='_unknown_';document.getElementById('qForm').submit();">🤷 跳过</button>
+        <button type="submit" class="btn-primary" id="sentenceSubmit" disabled>提交答案</button>
+      </div>
+    </div>
+    {% endif %}
+  </form>
+</div>
+
+</div>
+
+<div class="feedback-overlay" id="feedbackOverlay">
+  <div class="feedback-card">
+    <div class="feedback-icon" id="fbIcon">✅</div>
+    <div class="feedback-title" id="fbTitle">回答正确！</div>
+    <div class="feedback-correct" id="fbCorrect">正确答案：</div>
+    <button class="feedback-next" id="fbNextBtn" onclick="nextQuestion()">下一题 →</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let selectedChoice = '';
+
+function selectChoice(el, val) {
+  document.querySelectorAll('.choice-item').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedChoice = val;
+  document.getElementById('answerInput').value = val;
+  document.getElementById('submitBtn').disabled = false;
+}
+
+// ═══════════════════════════════════════════════════
+// 手写格子引擎
+// ═══════════════════════════════════════════════════
+var hwCells = [];
+var hwMode = 'single';
+var hwAllRecognized = false;
+
+function initHw() {
+  var container = document.getElementById('hwCells');
+  if (!container) return;
+  var count = parseInt(container.dataset.count) || 2;
+  container.innerHTML = '';
+
+  hwMode = count <= 4 ? 'single' : 'dual';
+  var colsPerRow = hwMode === 'single' ? count : 4;
+  var cellW = 120, cellH = 120;
+
+  // 读取拼音音节数据
+  var pinyinList = [];
+  try {
+    var py = container.dataset.pinyin;
+    if (py && py !== '[]') pinyinList = JSON.parse(py);
+  } catch(e) {}
+  if (!Array.isArray(pinyinList)) pinyinList = [];
+
+  var gridWrap = document.createElement('div');
+  gridWrap.className = 'hw-cells';
+  container.appendChild(gridWrap);
+
+  hwCells = [];
+
+  for (var i = 0; i < count; i++) {
+    (function(idx) {
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'text-align:center;position:relative;display:inline-block;';
+
+      // 拼音标签（显示在格子上方）
+      if (pinyinList && pinyinList.length > idx) {
+        var pyLabel = document.createElement('div');
+        pyLabel.className = 'hw-pinyin-label';
+        pyLabel.textContent = pinyinList[idx];
+        wrap.appendChild(pyLabel);
+      }
+
+      var cell = document.createElement('div');
+      cell.className = 'hw-cell';
+      cell.dataset.idx = idx;
+
+      var canvas = document.createElement('canvas');
+      canvas.width = cellW * 2;
+      canvas.height = cellH * 2;
+      canvas.style.width = cellW + 'px';
+      canvas.style.height = cellH + 'px';
+      cell.appendChild(canvas);
+
+      var label = document.createElement('div');
+      label.className = 'hw-cell-label';
+      label.id = 'hwLabel_' + idx;
+      label.textContent = (idx + 1);
+
+      // 逐格清除按钮
+      var clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'hw-btn-clear-sm';
+      clearBtn.id = 'hwClear_' + idx;
+      clearBtn.textContent = '✕';
+      clearBtn.style.display = 'none';
+      clearBtn.onclick = function(e) { e.stopPropagation(); clearCell(idx); };
+
+      wrap.appendChild(cell);
+      wrap.appendChild(label);
+      wrap.appendChild(clearBtn);
+      gridWrap.appendChild(wrap);
+
+      var ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#2d3436';
+      ctx.lineWidth = 3;
+
+      hwCells[idx] = { canvas: canvas, ctx: ctx, drawn: false, recognized: '', position_ok: true, w: cellW, h: cellH, lastX: 0, lastY: 0, isDrawing: false };
+      drawTianZiGe(ctx, cellW, cellH);
+
+      function getPos(e) {
+        var rect = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX || (e.touches && e.touches[0].clientX) || 0) - rect.left,
+          y: (e.clientY || (e.touches && e.touches[0].clientY) || 0) - rect.top
+        };
+      }
+      function start(e) { e.preventDefault(); hwCells[idx].isDrawing = true; var p = getPos(e); hwCells[idx].ctx.beginPath(); hwCells[idx].ctx.moveTo(p.x, p.y); hwCells[idx].lastX = p.x; hwCells[idx].lastY = p.y; }
+      function move(e) { e.preventDefault(); var c = hwCells[idx]; if (!c.isDrawing) return; var p = getPos(e); c.ctx.beginPath(); c.ctx.moveTo(c.lastX, c.lastY); c.ctx.lineTo(p.x, p.y); c.ctx.stroke(); c.lastX = p.x; c.lastY = p.y; c.drawn = true; }
+      function end(e) { hwCells[idx].isDrawing = false; if (hwCells[idx].drawn) { cell.classList.add('done'); showClearBtn(idx); updateHwStatus(); } }
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      canvas.addEventListener('mouseup', end);
+      canvas.addEventListener('mouseleave', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end, { passive: false });
+
+      cell.addEventListener('click', function() {
+        gridWrap.querySelectorAll('.hw-cell').forEach(function(el, j) {
+          el.classList.toggle('active', j === idx);
+        });
+      });
+    })(i);
+  }
+
+  var first = gridWrap.querySelector('.hw-cell');
+  if (first) first.classList.add('active');
+  updateHwStatus();
+  updateHwSubmitBtn();
+}
+
+// ── 田字格绘制 ──
+function drawTianZiGe(ctx, w, h) {
+  ctx.save();
+  // 左半框竖中线（浅灰虚线）
+  ctx.strokeStyle = 'rgba(180, 180, 200, 0.5)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  // 竖中线
+  ctx.beginPath();
+  ctx.moveTo(w / 2, 0);
+  ctx.lineTo(w / 2, h);
+  ctx.stroke();
+  // 横中线
+  ctx.beginPath();
+  ctx.moveTo(0, h / 2);
+  ctx.lineTo(w, h / 2);
+  ctx.stroke();
+  // 对角线（左斜）
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(w, h);
+  ctx.stroke();
+  // 对角线（右斜）
+  ctx.beginPath();
+  ctx.moveTo(w, 0);
+  ctx.lineTo(0, h);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+function showClearBtn(idx) {
+  var btn = document.getElementById('hwClear_' + idx);
+  if (btn) btn.style.display = 'inline-block';
+}
+function hideClearBtn(idx) {
+  var btn = document.getElementById('hwClear_' + idx);
+  if (btn) btn.style.display = 'none';
+}
+function clearCell(idx) {
+  var c = hwCells[idx];
+  if (!c) return;
+  c.ctx.clearRect(0, 0, c.w * 2, c.h * 2);
+  drawTianZiGe(c.ctx, c.w, c.h);
+  c.drawn = false;
+  c.recognized = '';
+  c.position_ok = true;
+  var container = document.getElementById('hwCells');
+  var cells = container.querySelectorAll('.hw-cell');
+  if (cells[idx]) cells[idx].classList.remove('done');
+  var label = document.getElementById('hwLabel_' + idx);
+  if (label) { label.textContent = (idx + 1); label.className = 'hw-cell-label'; label.style.color = ''; }
+  hideClearBtn(idx);
+  hwAllRecognized = false;
+  updateHwStatus();
+  updateHwSubmitBtn();
+}
+function clearAllCells() {
+  hwCells.forEach(function(c, i) {
+    if (!c) return;
+    c.ctx.clearRect(0, 0, c.w * 2, c.h * 2);
+    drawTianZiGe(c.ctx, c.w, c.h);
+    c.drawn = false; c.recognized = ''; c.position_ok = true;
+    var container = document.getElementById('hwCells');
+    var cells = container.querySelectorAll('.hw-cell');
+    if (cells[i]) cells[i].classList.remove('done');
+    var label = document.getElementById('hwLabel_' + i);
+    if (label) { label.textContent = (i + 1); label.className = 'hw-cell-label'; label.style.color = ''; }
+    hideClearBtn(i);
+  });
+  hwAllRecognized = false;
+  updateHwStatus();
+  updateHwSubmitBtn();
+}
+
+async function recognizeAllCells() {
+  for (var i = 0; i < hwCells.length; i++) {
+    if (hwCells[i] && hwCells[i].drawn && !hwCells[i].recognized) {
+      await recognizeCell(i);
+    }
+  }
+}
+
+async function recognizeCell(idx) {
+  var c = hwCells[idx];
+  if (!c || !c.drawn) return;
+  var dataUrl = c.canvas.toDataURL('image/png');
+  try {
+    var resp = await fetch('{{ url_for("api.handwriting_recognize") }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl }),
+    });
+    var result = await resp.json();
+    var label = document.getElementById('hwLabel_' + idx);
+    if (result.text) {
+      c.recognized = result.text;
+      c.position_ok = result.position_ok !== false;
+      if (c.position_ok) {
+        label.textContent = result.text;
+        label.className = 'hw-cell-label done';
+      } else {
+        label.textContent = result.text + ' ⚠️位置偏';
+        label.className = 'hw-cell-label done';
+        label.style.color = '#e67e22';
+      }
+    } else {
+      label.textContent = '❌';
+    }
+  } catch(e) {
+    var label = document.getElementById('hwLabel_' + idx);
+    if (label) { label.textContent = '⚠️'; }
+  }
+  updateHwStatus();
+  updateHwSubmitBtn();
+}
+
+function updateHwStatus() {
+  var drawn = hwCells.filter(function(c) { return c && c.drawn; }).length;
+  var recognized = hwCells.filter(function(c) { return c && c.recognized; }).length;
+  var total = hwCells.length;
+  var el = document.getElementById('hwStatus');
+  if (el) el.textContent = '已写 ' + drawn + '/' + total + ' 字 · 已识别 ' + recognized + '/' + total;
+}
+
+function updateHwSubmitBtn() {
+  var allDone = hwCells.length > 0 && hwCells.every(function(c) { return c && c.recognized; });
+  hwAllRecognized = allDone;
+  var btn = document.getElementById('submitBtnHw');
+  if (btn) btn.disabled = !allDone;
+}
+
+function dontKnowHw() {
+  submitAnswer('_unknown_').then(showFeedback).catch(function(e) {
+    document.getElementById('answerInput').value = '_unknown_';
+    document.getElementById('qForm').submit();
+  });
+}
+
+// ═══════════════════════════════════════
+// 组词造句引擎
+// ═══════════════════════════════════════
+function updateSentenceSubmit() {
+  var inp = document.getElementById('sentenceInput');
+  var btn = document.getElementById('sentenceSubmit');
+  var hint = document.getElementById('sentenceHint');
+  var text = inp.value.trim();
+  if (text.length >= 2) {
+    btn.disabled = false;
+    document.getElementById('answerInput').value = text;
+    hint.textContent = '已写 ' + text.length + ' 字';
+  } else {
+    btn.disabled = true;
+    hint.textContent = '至少写2个字';
+  }
+}
+
+// ═══════════════════════════════════════
+// 统一提交引擎
+// ═══════════════════════════════════════
+async function submitAnswer(answer) {
+  var form = document.getElementById('qForm');
+  var btn = document.querySelector('#submitBtn, #submitBtnHw');
+  if (btn) btn.disabled = true;
+  const resp = await fetch(form.action, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      index: {{ index }},
+      question_id: {{ question.id }},
+      answer: answer
+    })
+  });
+  return await resp.json();
+}
+
+function showFeedback(data) {
+  const overlay = document.getElementById('feedbackOverlay');
+  const icon = document.getElementById('fbIcon');
+  const title = document.getElementById('fbTitle');
+  const correct = document.getElementById('fbCorrect');
+  const btn2 = document.getElementById('fbNextBtn');
+  
+  if (data.is_correct) {
+    icon.textContent = '🎉';
+    title.textContent = '回答正确！';
+    title.style.color = '#43a047';
+    correct.textContent = '';
+    btn2.className = 'feedback-next correct';
+  } else {
+    icon.textContent = '💪';
+    title.textContent = '继续加油！';
+    title.style.color = '#e53935';
+    correct.textContent = '正确答案：' + data.correct_answer;
+    btn2.className = 'feedback-next wrong';
+  }
+  
+  btn2.dataset.next = data.next_index;
+  btn2.textContent = data.done ? '查看成绩 🏆' : '下一题 →';
+  overlay.style.display = 'flex';
+}
+
+document.getElementById('qForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  
+  var answer;
+  if (document.querySelector('.choice-list')) {
+    if (!selectedChoice) return;
+    answer = selectedChoice;
+  } else if (document.getElementById('sentenceInput')) {
+    answer = document.getElementById('answerInput').value;
+    if (!answer || answer === '_unknown_') return;
+  } else {
+    // 检查位置质量
+    var posIssues = hwCells.filter(function(c) { return c && c.drawn && !c.position_ok; });
+    if (posIssues.length > 0) {
+      alert('⚠️ 以下字书写位置偏了，请用✕按钮清除重写：\n' +
+        posIssues.map(function(c) { return c.recognized || '?'; }).join('、'));
+      return;
+    }
+    answer = hwCells.map(function(c) { return c && c.recognized; }).join('');
+    if (!answer) return;
+  }
+  
+  try {
+    var data = await submitAnswer(answer);
+    showFeedback(data);
+  } catch(e) {
+    document.getElementById('answerInput').value = answer;
+    e.target.submit();
+  }
+});
+
+function nextQuestion() {
+  const btn = document.getElementById('fbNextBtn');
+  const next = btn.dataset.next;
+  if (!next) {
+    window.location.href = "{{ url_for('student.schedule_result', schedule_id=schedule.id) }}";
+  } else {
+    window.location.href = "{{ url_for('student.schedule_question', schedule_id=schedule.id, index=0) }}".replace('/0', '/' + next);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initHw);
+</script>
+{% endblock %}

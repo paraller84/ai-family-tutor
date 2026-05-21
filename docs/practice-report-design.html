@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI家庭教师 — 每日练习报告设计</title>
+<style>
+  body { background:#0a0e1a; color:#e2e8f0; font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; margin:0; padding:30px; }
+  h1 { color:#60a5fa; font-size:26px; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:24px; }
+  h2 { color:#60a5fa; font-size:20px; margin-top:36px; }
+  h3 { color:#f59e0b; font-size:16px; margin-top:28px; border-left:3px solid #f59e0b; padding-left:10px; }
+  h4 { color:#a78bfa; font-size:14px; margin-top:20px; }
+  .meta { color:#64748b; font-size:13px; margin-bottom:20px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0 20px; font-size:13px; }
+  th { background:#111827; color:#60a5fa; text-align:left; padding:8px 12px; border:1px solid #1e293b; font-weight:600; }
+  td { padding:8px 12px; border:1px solid #1e293b; vertical-align:top; }
+  tr:nth-child(even) { background:#0a0e1a; }
+  tr:nth-child(odd) { background:#111827; }
+  .rec { background:#14532d; border:1px solid #22c55e44; border-radius:8px; padding:12px 16px; margin:16px 0; font-size:13px; }
+  .rec strong { color:#4ade80; }
+  .highlight { background:#312e81; border-left:3px solid #818cf8; padding:10px 14px; margin:12px 0; font-size:13px; border-radius:0 6px 6px 0; }
+  pre { background:#0f172a; border:1px solid #1e293b; border-radius:6px; padding:12px; font-size:12px; color:#94a3b8; overflow-x:auto; }
+  .warn { background:#d2992233; border-left:3px solid #f59e0b; padding:10px 14px; margin:12px 0; font-size:13px; border-radius:0 6px 6px 0; }
+  .card-demo { background:#1a1a2e; border:1px solid #4a4a8a; border-radius:10px; padding:16px; margin:16px 0; width:100%; max-width:400px; }
+  .card-demo h4 { color:#818cf8; margin:0 0 10px; font-size:14px; }
+  .demo-row { display:flex; justify-content:space-between; padding:4px 0; font-size:13px; border-bottom:1px solid #2a2a4a; }
+  .demo-row:last-child { border-bottom:none; }
+  .label { color:#94a3b8; }
+  .value { font-weight:600; }
+</style>
+</head>
+<body>
+
+<h1>每日练习报告设计</h1>
+<div class="meta">四个功能区域 · 生成在提交后 · 家长端阅读+操作</div>
+
+<h2>一、报告访问入口</h2>
+
+<p>首页增加「历史练习记录」列表，每份练习可点击进入详细报告：</p>
+
+<pre>
+┌──────────────────────────────────────────┐
+│  📅 练习记录                               │
+├──────────────────────────────────────────┤
+│  ✅ 5月18日(一) 每日练习 · 正确率82%  →   │
+│  ✅ 5月17日(日) 每日练习 · 正确率93%  →   │
+│  ✅ 5月16日(六) 单元小测 · 正确率75%  →   │
+│  ✅ 5月15日(五) 每日练习 · 正确率88%  →   │
+│  ✅ 5月14日(四) 每日练习 · 正确率70%  →   │
+│  ...                                      │
+└──────────────────────────────────────────┘
+</pre>
+
+<p>点击 → 进入该次练习的完整报告。</p>
+
+<h2>二、报告页结构</h2>
+
+<p>整个报告分四个区域，从上到下排列：</p>
+
+<!-- ======= 区域1 ======= -->
+<h3>区域①：小朋友做的情况</h3>
+
+<p>数据概览，一眼知道今天做得怎么样。</p>
+
+<div class="card-demo">
+<h4>📊 练习概览</h4>
+<div class="demo-row"><span class="label">练习</span><span class="value">每日练习 · 5月18日</span></div>
+<div class="demo-row"><span class="label">完成时间</span><span class="value">12分30秒</span></div>
+<div class="demo-row"><span class="label">题目</span><span class="value">15/15 ✅ 全部完成</span></div>
+<div class="demo-row"><span class="label">得分</span><span class="value">12/15 正确率 <strong style="color:#fbbf24;">80%</strong></span></div>
+</div>
+
+<p><strong>分题型统计</strong>：</p>
+
+<table>
+<tr><th>题型</th><th>正确</th><th>共题</th><th>正确率</th><th>错字词</th></tr>
+<tr><td>🔤 看拼音写词语</td><td>5</td><td>7</td><td style="color:#f59e0b;">71%</td><td>承→⨯写错, 担→⨯写错</td></tr>
+<tr><td>🔊 会认字选读音</td><td>5</td><td>5</td><td style="color:#4ade80;">100%</td><td>—</td></tr>
+<tr><td>📝 句子练习</td><td>2</td><td>3</td><td style="color:#f87171;">66%</td><td>扩句不完整</td></tr>
+</table>
+
+<div class="warn">
+<strong>薄弱字词</strong>（正确率&lt;60%）：承(0%), 担(50%)<br>
+→ 这两个字将在下次练习中优先出现（考点避重允许重测，但会换题型）
+</div>
+
+<p><strong>所需数据变动</strong>：</p>
+<table>
+<tr><th>字段</th><th>从哪里来</th></tr>
+<tr><td>完成时间</td><td>practice_schedule 新增 started_at / completed_at</td></tr>
+<tr><td>分题型统计</td><td>practice_records JOIN question_bank.question_type</td></tr>
+<tr><td>错字词明细</td><td>practice_records 的 user_answer vs answer 对比，关联 content_ref</td></tr>
+</table>
+
+<!-- ======= 区域2 ======= -->
+<h3>区域②：Agent 全面评估</h3>
+
+<p>练习提交后，Agent 调用 DeepSeek 做一次<strong>轻量分析</strong>（单次，约50-100 tokens），产出分析报告。</p>
+
+<div class="card-demo">
+<h4>🤖 Agent 评估分析</h4>
+<div class="demo-row" style="flex-direction:column; gap:6px; padding:8px 0;">
+  <span class="label">📈 整体评价</span>
+  <span style="font-size:13px; color:#e2e8f0;">今晚的表现中规中矩。看拼音写词语7题中错了2题，其中「承」写成了「乘」，属于形近字混淆——这是三年级常见的错误模式。「担」的正确写法已掌握50%但不够稳定，需要持续巩固。会认字全对，说明认读能力扎实。</span>
+</div>
+<div class="demo-row" style="flex-direction:column; gap:4px; padding:8px 0;">
+  <span class="label">🔍 主要发现</span>
+  <span style="font-size:13px; color:#e2e8f0;">• 「承」字连续3天在错题中出现，已成为固定薄弱点<br>• 「担」字词组混淆（担心/承担/担保），建议区分式教学<br>• 句子练习的扩句能力偏弱（正确率66%），句式转换相对扎实</span>
+</div>
+<div class="demo-row" style="flex-direction:column; gap:4px; padding:8px 0;">
+  <span class="label">📊 趋势</span>
+  <span style="font-size:13px; color:#e2e8f0;">相比上周同期的72%有8个百分点的提升。核心题型（写+认）从76%升至83%，进步明显。综合题型正确率下降2%属正常波动。</span>
+</div>
+</div>
+
+<p><strong>所需数据变动</strong>：</p>
+<table>
+<tr><th>变动</th><th>说明</th></tr>
+<tr><td>practice_schedule 新增 agent_analysis TEXT</td><td>存储AI分析结果的JSON</td></tr>
+<tr><td>提交后触发 Agent 分析</td><td>submit 接口在落库后调一次DeepSeek<br>输入：本次所有答题数据+上周对比<br>输出：结构化分析JSON</td></tr>
+</table>
+
+<pre>
+<span style="color:#94a3b8;">// agent_analysis JSON 结构</span>
+{
+  "overall_assessment": "整体评价的自然语言描述",
+  "findings": [
+    {"type": "weak_char", "char": "承", "detail": "形近字混淆，写成乘",
+     "frequency": 3, "severity": "high"},
+    {"type": "weak_skill", "skill": "扩句", "detail": "扩句不完整",
+     "severity": "medium"}
+  ],
+  "trend": "相比上周提升8%",
+  "recommended_focus": ["形近字辨析", "担字词组"],
+  "confidence": "high"
+}
+</pre>
+
+<!-- ======= 区域3 ======= -->
+<h3>区域③：对下周难度的影响</h3>
+
+<p>基于本次数据 + 最近7天数据，系统判定下一批的难度调整。</p>
+
+<div class="card-demo">
+<h4>⚖️ 难度影响</h4>
+<div class="demo-row"><span class="label">当前难度档位</span><span class="value">中等</span></div>
+<div class="demo-row"><span class="label">上周核心正确率</span><span class="value">83%</span></div>
+<div class="demo-row"><span class="label">上周平均用时</span><span class="value">10.8分</span></div>
+<div class="demo-row"><span class="label">系统判定</span><span class="value" style="color:#4ade80;">✅ 保持</span></div>
+<div class="demo-row" style="flex-direction:column; gap:4px; padding:8px 0;">
+  <span class="label">判定依据</span>
+  <span style="font-size:12px; color:#94a3b8;">核心题型正确率83%在75-88%目标区间内，完成率15/15，平均用时10.8分钟在8-15分钟合理区间。无需调整。</span>
+</div>
+</div>
+
+<p>如果判定为上调/下调，报告中会展示具体的触发指标。</p>
+
+<!-- ======= 区域4 ======= -->
+<h3>区域④：家长参数调整</h3>
+
+<p>该区域需 PIN 验证才能操作（验证家长身份）。</p>
+
+<div class="card-demo">
+<h4>⚙️ 家长参数调整 <span style="font-size:11px; color:#818cf8;">🔒 PIN验证后操作</span></h4>
+<div class="demo-row" style="flex-direction:column; gap:8px; padding:8px 0;">
+  <span class="label">📚 当前学习位置</span>
+  <span style="font-size:13px; color:#e2e8f0;">语文 3下 → 第 <strong>10</strong> 课 [修改]<br>
+  <span style="font-size:11px; color:#64748b;">当前窗口：第9、10、11课（共32个字词）</span></span>
+</div>
+<div class="demo-row" style="flex-direction:column; gap:8px; padding:8px 0;">
+  <span class="label">🎯 下周难度</span>
+  <span style="font-size:13px; color:#e2e8f0;">
+  ○ 采纳系统推荐：<strong>保持</strong><br>
+  ○ 手动上调一级<br>
+  ○ 手动下调一级<br>
+  <span style="font-size:11px; color:#64748b;">选择后下次出题按此执行</span>
+  </span>
+</div>
+<div class="demo-row" style="flex-direction:column; gap:8px; padding:8px 0;">
+  <span class="label">🎯 本周重点加强</span>
+  <span style="font-size:13px; color:#e2e8f0;">
+  ☑ 形近字辨析 (Agent建议)<br>
+  ☐ 多音字<br>
+  ☑ 句子扩句 (Agent建议)<br>
+  ☐ 阅读理解<br>
+  <span style="font-size:11px; color:#64748b;">勾选后会在本次生成时加入LLM指令</span>
+  </span>
+</div>
+<div class="demo-row" style="flex-direction:column; gap:8px; padding:8px 0;">
+  <span class="label">🔄 Agent建议自动执行</span>
+  <span style="font-size:13px; color:#e2e8f0;">
+  ○ 自动采纳Agent的难度调整建议<br>
+  ● 每次调整前通知我确认<br>
+  <span style="font-size:11px; color:#64748b;">推荐"通知确认"模式</span>
+  </span>
+</div>
+<div class="demo-row"><span class="label"></span><span class="value" style="color:#818cf8;">[保存设置]</span></div>
+</div>
+
+<h2>三、报告生成时机</h2>
+
+<p>报告的Agent分析部分（区域②），在学生提交全部15题后自动触发：</p>
+
+<pre>
+学生答完最后1题 → 点击提交
+       ↓
+    <span class="step step-out">记录全部答案 → practice_records</span>
+       ↓
+    <span class="step step-out">更新 schedule status = 'completed'</span>
+       ↓
+    <span class="step step-llm">调一次 DeepSeek（轻量）
+      输入：本次答题数据 + 最近7天数据
+      输出：agent_analysis JSON</span>
+       ↓
+    <span class="step step-out">存入 practice_schedule.agent_analysis</span>
+       ↓
+    <span class="step step-out">跳转报告页（含全部4个区域）</span>
+</pre>
+
+<p><strong>性能</strong>：DeepSeek分析调用约0.5-1秒完成一次，对用户体验无感知延迟。</p>
+
+<h2>四、所需数据库变动汇总</h2>
+
+<table>
+<tr><th>表</th><th>新增字段</th><th>用途</th></tr>
+<tr><td>practice_schedule</td><td>started_at TEXT<br>completed_at TEXT<br>agent_analysis TEXT(JSON)<br>difficulty_generated TEXT</td><td>跟踪用时<br>记录完成时间<br>Agent评估报告<br>出题时的难度档位</td></tr>
+<tr><td>—</td><td>新表：<strong>student_settings</strong></td><td>current_lesson,<br>difficulty_override,<br>auto_apply_agent<br>等家长参数</td></tr>
+</table>
+
+<h2>五、UI/UE 改动点汇总</h2>
+
+<table>
+<tr><th>改动</th><th>类型</th><th>说明</th></tr>
+<tr><td>① 首页增加历史练习列表</td><td>扩展 home.html</td><td>按日期倒序展示已完成练习</td></tr>
+<tr><td>② 新的报告页</td><td>全新模板</td><td>4个功能区域+分题型统计</td></tr>
+<tr><td>③ 做题页记录开始时间</td><td>修改 schedule_practice.html</td><td>页面加载时记录 started_at</td></tr>
+<tr><td>④ 提交后触发Agent分析</td><td>修改 submit 路由</td><td>调DeepSeek生成分析</td></tr>
+<tr><td>⑤ 家长控制面板</td><td>嵌入报告页</td><td>PIN验证后显示参数调整</td></tr>
+<tr><td>⑥ 新增 student_settings 表</td><td>db.py + service</td><td>持久的家长设置</td></tr>
+</table>
+
+<h2>六、与其他策略的联动</h2>
+
+<div class="rec">
+<strong>完整数据流</strong>：<br><br>
+每日练习 <strong>→</strong> 学生做题（记录时间+答案）<br>
+<strong>→</strong> 提交 + Agent分析 <strong>→</strong> 显示完整报告 <strong>→</strong><br>
+家长看报告 + 调整参数（课后/睡前）<br>
+<strong>→</strong> 参数存入 student_settings <strong>→</strong><br>
+周末Agent出题时读取 settings + 上周答题数据 <strong>→</strong> 生成下周题目<br>
+<strong>→</strong> 难度判定参考上周数据 + 家长覆盖设置
+</div>
+
+</body>
+</html>

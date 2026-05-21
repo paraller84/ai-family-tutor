@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI家庭教师 — 学生端测试方案 v1.0</title>
+<style>
+:root{--bg0:#0a0e1a;--bg1:#111827;--bg2:#1a1f2e;--t0:#e2e8f0;--t1:#94a3b8;--accent:#3b82f6;--border:#2a3148;--ok:#22c55e;--err:#ef4444;--warn:#f59e0b;--card:#1a1f2e}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg0);color:var(--t0);font-family:-apple-system,'PingFang SC','Noto Sans SC',sans-serif;padding:20px;max-width:1100px;margin:0 auto}
+h1{font-size:1.6rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+h1 small{font-size:0.8rem;color:var(--t1);font-weight:400;background:#2a2a2a;padding:2px 10px;border-radius:10px}
+.sub{color:var(--t1);font-size:0.85rem;margin-bottom:20px}
+.section{margin:28px 0;border-top:1px solid var(--border);padding-top:20px}
+.section h2{font-size:1.15rem;color:#f0883e;margin-bottom:12px}
+.card{margin-bottom:16px;background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--border)}
+.card h3{font-size:1rem;color:#7ee787;margin-bottom:8px}
+.card h4{font-size:0.9rem;color:#7ee787;margin:14px 0 6px}
+.table{width:100%;border-collapse:collapse;font-size:0.82rem;margin:8px 0}
+.table th{background:var(--bg1);color:#8b949e;padding:6px 10px;text-align:left;border:1px solid var(--border);font-weight:600}
+.table td{padding:6px 10px;border:1px solid var(--border);color:var(--t1);vertical-align:top}
+.tag{display:inline-block;padding:1px 8px;border-radius:8px;font-size:10px;font-weight:600}
+.green{background:#1f3a1f;color:#4ade80}
+.blue{background:#1f2a3f;color:#60a5fa}
+.orange{background:#3a2a1f;color:#fb923c}
+.gray{background:#2a2a2a;color:#9ca3af}
+.code{font-family:'Courier New',monospace;font-size:0.75rem;background:var(--bg1);padding:2px 6px;border-radius:4px;color:#ffa657}
+pre{background:var(--bg1);padding:10px 14px;border-radius:8px;font-size:0.73rem;color:#c9d1d9;line-height:1.6;overflow-x:auto;margin:6px 0}
+.note{border-left:3px solid var(--accent);padding:8px 12px;background:#1f2a3f;border-radius:6px;font-size:0.82rem;margin:8px 0}
+.ok{color:var(--ok)}.fail{color:var(--err)}.warn{color:var(--warn)}
+</style>
+</head>
+<body>
+
+<h1>🧪 AI家庭教师 · 学生端测试方案 <small>v1.0</small></h1>
+<div class="sub">基于设计说明书 v1.3 的测试方案：8 页面 × 6 阶段 × ~80 测试用例，curl + cookie 全链路</div>
+
+<!-- ====== 0 ====== -->
+<div class="section"><h2>📋 0. 测试总览</h2>
+<div class="card">
+  <table class="table">
+    <tr><th>阶段</th><th>测试范围</th><th>用例数</th><th>通过标准</th></tr>
+    <tr><td>Phase 1 页面渲染</td><td>8 个页面的 HTTP 200 + 内容关键词</td><td>10</td><td>100% 通过</td></tr>
+    <tr><td>Phase 2 核心流程</td><td>登录→学科→每日练习→答题→完成→庆祝</td><td>20</td><td>100% 通过</td></tr>
+    <tr><td>Phase 3 课程+单元流程</td><td>课程列表→选择课程→答题→单元练习</td><td>15</td><td>100% 通过</td></tr>
+    <tr><td>Phase 4 日历+拍照批改</td><td>学习日历渲染+点击日期+拍照批改页面+最近记录</td><td>10</td><td>100% 通过</td></tr>
+    <tr><td>Phase 5 数据库一致性</td><td>行数校验+孤立记录+引用完整+数据流审计</td><td>15</td><td>0 孤立记录</td></tr>
+    <tr><td>Phase 6 边界条件</td><td>未登录/无效ID/空数据/错误PIN/并发提交</td><td>10</td><td>优雅降级</td></tr>
+    <tr style="border-top:2px solid var(--border)"><td><strong>合计</strong></td><td></td><td><strong>~80</strong></td><td></td></tr>
+  </table>
+</div></div>
+
+<!-- ====== 1 ====== -->
+<div class="section"><h2>1. Phase 1 — 页面渲染测试</h2>
+<div class="card">
+<h3>前置条件：学生已登录（student_id=1）</h3>
+<table class="table">
+  <tr><th>#</th><th>页面</th><th>路由</th><th>预期状态</th><th>内容关键词</th></tr>
+  <tr><td>1.1</td><td>🏠 首页</td><td><code class="code">GET /student/home</code></td><td>200</td><td>「小书房」「积分」「拍照批改」「累计题数」</td></tr>
+  <tr><td>1.2</td><td>🏠 首页打卡日历</td><td><code class="code">(同上)</code></td><td>200</td><td>「6月」「🔥」「已做」「未做」「今日」</td></tr>
+  <tr><td>1.3</td><td>📚 语文学科页</td><td><code class="code">GET /student/subject/chinese</code></td><td>200</td><td>「每日练习」「课程练习」「单元练习」「错题本」</td></tr>
+  <tr><td>1.4</td><td>📝 每日练习页</td><td><code class="code">GET /student/practice/daily</code></td><td>200</td><td>「每日练习」「往期」「已做」</td></tr>
+  <tr><td>1.5</td><td>📖 课程练习页</td><td><code class="code">GET /student/practice/lessons</code></td><td>200</td><td>「课程练习」「第」「课」「题」「进度」</td></tr>
+  <tr><td>1.6</td><td>📊 单元练习页</td><td><code class="code">GET /student/practice/units</code></td><td>200</td><td>「单元练习」「单元」「题」</td></tr>
+  <tr><td>1.7</td><td>📝 答题页</td><td><code class="code">GET /student/practice/schedule/1/q/0</code></td><td>200</td><td>「提交答案」「跳过」</td></tr>
+  <tr><td>1.8</td><td>📅 学习日历页</td><td><code class="code">GET /student/calendar</code></td><td>200</td><td>「学习日历」「做了」「还剩」</td></tr>
+  <tr><td>1.9</td><td>📸 拍照批改页</td><td><code class="code">GET /student/photo/correct</code></td><td>200</td><td>「拍照批改」「拍照」「相册」「最近批改」</td></tr>
+  <tr><td>1.10</td><td>📕 错题本</td><td><code class="code">GET /student/wrong-book?subject=chinese</code></td><td>200</td><td>「错题本」「语文」</td></tr>
+</table>
+<div class="note">
+  <strong>⚠️ 内容关键词原则：</strong>使用不依赖数据状态的固定词组（如「提交答案」「小书房」），避免「今日 0 题」等数据敏感词。<br>
+  <strong>运行命令：</strong>
+  <pre>python3 test/test_student_render.py</pre>
+</div>
+</div></div>
+
+<!-- ====== 2 ====== -->
+<div class="section"><h2>2. Phase 2 — 核心流程测试</h2>
+
+<div class="card">
+<h3>2.1 登录→学科选择→每日练习</h3>
+<table class="table">
+  <tr><th>#</th><th>操作</th><th>请求</th><th>验证点</th></tr>
+  <tr><td>2.1</td><td>学生登录</td><td><code class="code">POST / data=action=student&student_id=1&pin=0000</code></td><td>302 → <code class="code">/student/home</code></td></tr>
+  <tr><td>2.2</td><td>首页渲染（已登录）</td><td><code class="code">GET /student/home</code></td><td>200, 含「小明」「小书房」「拍照批改」</td></tr>
+  <tr><td>2.3</td><td>点击语文学科</td><td><code class="code">GET /student/subject/chinese</code></td><td>200, 含「语文」「每日练习」「课程练习」「错题本」</td></tr>
+  <tr><td>2.4</td><td>进入每日练习</td><td><code class="code">GET /student/practice/daily</code></td><td>200, 含「每日练习」「今日」</td></tr>
+  <tr><td>2.5</td><td>今日有未完成练习→开始</td><td><code class="code">GET /student/practice/schedule/{id}/q/0</code></td><td>200, 含「看拼音写词语」「提交答案」「跳过」</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>2.2 答题→完成→庆祝全链路</h3>
+<table class="table">
+  <tr><th>#</th><th>操作</th><th>请求</th><th>验证点</th><th>DB 校验</th></tr>
+  <tr><td>2.6</td><td>获取第1题</td><td><code class="code">GET /student/practice/schedule/{id}/q/0</code></td><td>200, 含 `q-badge` 题型标签</td><td>—</td></tr>
+  <tr><td>2.7</td><td>提交第1题答案(正确)</td><td><code class="code">POST /student/practice/schedule/{id}/answer</code><br><code class="code">data=question_id=N&answer=正确&index=0</code></td><td>302</td><td><code class="code">practice_records</code> 新增1行, <code class="code">is_correct=1</code></td></tr>
+  <tr><td>2.8</td><td>提交第2题答案(错误)</td><td><code class="code">POST /student/practice/schedule/{id}/answer</code><br><code class="code">data=question_id=M&answer=错误&index=1</code></td><td>302</td><td><code class="code">practice_records</code> 又增1行, <code class="code">is_correct=0</code></td></tr>
+  <tr><td>2.9</td><td>提交至全部答完</td><td>循环提交至最后1题</td><td>302 → 庆祝页</td><td><code class="code">practice_schedule.status='completed'</code></td></tr>
+  <tr><td>2.10</td><td>庆祝页渲染</td><td><code class="code">GET /student/schedule/{id}/report</code></td><td>200, 含「%」「正确」「题」</td><td><code class="code">practice_schedule.completed_at</code> 非空</td></tr>
+  <tr><td>2.11</td><td>确认打卡记录</td><td><code class="code">GET /student/home</code></td><td>200</td><td><code class="code">daily_checkins</code> 当日有记录</td></tr>
+</table>
+<div class="note">
+  <strong>关键验证：</strong>每答完一题，用独立 <code class="code">sqlite3</code> 查询验证 <code class="code">practice_records</code> 行数 +1，<code class="code">is_correct</code> 符合预期。答完最后一题后 <code class="code">schedule.status</code> 自动变更为 <code class="code">'completed'</code>。
+</div>
+</div>
+
+<div class="card">
+<h3>2.3 每日已完成弹窗</h3>
+<table class="table">
+  <tr><th>#</th><th>操作</th><th>请求</th><th>验证点</th></tr>
+  <tr><td>2.12</td><td>回到每日练习页（已完成状态）</td><td><code class="code">GET /student/practice/daily</code></td><td>200, 含「⭐」「已做N次」「第五单元·往期」「第四单元·往期」</td></tr>
+  <tr><td>2.13</td><td>已完成弹窗模态</td><td><code class="code">(检查HTML)</code></td><td>含「重新做今天的题」「选择往期题目」</td></tr>
+  <tr><td>2.14</td><td>点击「重新做」</td><td><code class="code">GET /student/practice/schedule/{id}/q/0</code></td><td>200, 题目渲染正常（全新答题周期）</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ====== 3 ====== -->
+<div class="section"><h2>3. Phase 3 — 课程+单元流程测试</h2>
+
+<div class="card">
+<h3>3.1 课程练习</h3>
+<table class="table">
+  <tr><th>#</th><th>操作</th><th>请求</th><th>验证点</th></tr>
+  <tr><td>3.1</td><td>进入课程练习</td><td><code class="code">GET /student/practice/lessons</code></td><td>200, 含「单元Tab」「第X课」「题」「进度条」<br>题量显示 > 词数显示</td></tr>
+  <tr><td>3.2</td><td>点击有练习的课程</td><td><code class="code">GET /student/practice/lesson/18</code></td><td>200, 进入课程练习答题, 含「第18课」「童年的水墨画」</td></tr>
+  <tr><td>3.3</td><td>课程答题完成</td><td>循环提交所有题目</td><td>全部提交后 schedule.status='completed'</td></tr>
+  <tr><td>3.4</td><td>课程已完成的进度条更新</td><td><code class="code">GET /student/practice/lessons</code></td><td>单元进度条数值更新（如 2/4课完成→3/4）</td></tr>
+  <tr><td>3.5</td><td>点击「暂无练习」课程</td><td><code class="code">GET /student/practice/lesson/19</code></td><td>合理提示（如「该课程练习尚未开放」或404提示）</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>3.2 单元练习</h3>
+<table class="table">
+  <tr><th>#</th><th>操作</th><th>请求</th><th>验证点</th></tr>
+  <tr><td>3.6</td><td>进入单元练习</td><td><code class="code">GET /student/practice/units</code></td><td>200, 含「第五单元」「第六单元」「已做N次」</td></tr>
+  <tr><td>3.7</td><td>点击已完成单元</td><td><code class="code">GET /student/practice/unit/{id}</code></td><td>200, 含「大胆想象」「第X单元测验」</td></tr>
+  <tr><td>3.8</td><td>点击未完成单元</td><td><code class="code">GET /student/practice/unit/{id2}</code></td><td>200, 正常渲染题目列表</td></tr>
+  <tr><td>3.9</td><td>单元练习答题</td><td>提交若干题目</td><td>practice_records 正常记录, is_correct 正确</td></tr>
+  <tr><td>3.10</td><td>单元练习全部完成</td><td>循环提交</td><td>schedule.status='completed'</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ====== 4 ====== -->
+<div class="section"><h2>4. Phase 4 — 日历+拍照批改测试</h2>
+
+<div class="card">
+<h3>4.1 学习日历</h3>
+<table class="table">
+  <tr><th>#</th><th>操作</th><th>请求</th><th>验证点</th></tr>
+  <tr><td>4.1</td><td>进入学习日历</td><td><code class="code">GET /student/calendar</code></td><td>200, 含「学习日历」「2026年6月」「做了」「还剩」「✅」「❌」</td></tr>
+  <tr><td>4.2</td><td>切换月份</td><td><code class="code">GET /student/calendar?year=2026&month=5</code></td><td>200, 显示5月数据「2026年5月」</td></tr>
+  <tr><td>4.3</td><td>点击有练习的日期</td><td><code class="code">GET /student/calendar?date=2026-06-03</code></td><td>200, 显示当天详情「做了N题, 还剩N题」</td></tr>
+  <tr><td>4.4</td><td>点击无练习的日期</td><td><code class="code">GET /student/calendar?date=2026-06-19</code></td><td>显示「这天的练习还没做哦」</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>4.2 拍照批改</h3>
+<table class="table">
+  <tr><th>#</th><th>操作</th><th>请求</th><th>验证点</th></tr>
+  <tr><td>4.5</td><td>进入拍照批改页</td><td><code class="code">GET /student/photo/correct</code></td><td>200, 含「拍照批改」「拍照」「相册」「最近批改」「语文」「数学」「英语」</td></tr>
+  <tr><td>4.6</td><td>选择语文 + 拍照</td><td><code class="code">POST /student/photo/correct</code><br><code class="code">data=subject=chinese&action=capture</code></td><td>调用相机 → OCR 识别流程</td></tr>
+  <tr><td>4.7</td><td>OCR 批改结果</td><td><code class="code">(mock测试)</code></td><td>返回 {ocr_text, correct_count, wrong_count, wrong_list}<br>错题自动写入 wrong_questions(subject=chinese)</td></tr>
+  <tr><td>4.8</td><td>最近批改历史</td><td><code class="code">GET /student/photo/correct</code></td><td>200, 含「已批改N题」「错题已入错题本」「X分」</td></tr>
+  <tr><td>4.9</td><td>确认错题入本</td><td><code class="code">GET /student/wrong-book?subject=chinese</code></td><td>OCR 识别的错题出现在错题本中</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ====== 5 ====== -->
+<div class="section"><h2>5. Phase 5 — 数据库一致性测试</h2>
+
+<div class="card">
+<h3>5.1 行数基准校验</h3>
+<table class="table">
+  <tr><th>#</th><th>校验</th><th>SQL</th><th>预期</th></tr>
+  <tr><td>5.1</td><td>students 表</td><td><code class="code">SELECT COUNT(*) FROM students</code></td><td>≥ 1</td></tr>
+  <tr><td>5.2</td><td>question_bank 表</td><td><code class="code">SELECT COUNT(*) FROM question_bank WHERE status='active'</code></td><td>≥ 100</td></tr>
+  <tr><td>5.3</td><td>textbook_lessons 表</td><td><code class="code">SELECT COUNT(*) FROM textbook_lessons</code></td><td>≥ 9（至少9课）</td></tr>
+  <tr><td>5.4</td><td>practice_library 表</td><td><code class="code">SELECT COUNT(*) FROM practice_library WHERE status='active'</code></td><td>≥ 3（每日+课程+单元）</td></tr>
+  <tr><td>5.5</td><td>practice_schedule 表</td><td><code class="code">SELECT COUNT(*) FROM practice_schedule</code></td><td>≥ 1</td></tr>
+  <tr><td>5.6</td><td>lesson_number NULL 比例</td><td><code class="code">SELECT COUNT(*) FROM question_bank WHERE lesson_number IS NULL AND status='active'</code></td><td>≤ 10%（可接受少量外部来源题）</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>5.2 引用完整性校验</h3>
+<table class="table">
+  <tr><th>#</th><th>校验</th><th>SQL</th><th>预期</th></tr>
+  <tr><td>5.7</td><td>practice_records 孤立 schedule</td><td><code class="code">SELECT COUNT(*) FROM practice_records WHERE schedule_id NOT IN (SELECT id FROM practice_schedule)</code></td><td>0</td></tr>
+  <tr><td>5.8</td><td>practice_library_questions 孤立 library</td><td><code class="code">SELECT COUNT(*) FROM practice_library_questions WHERE library_id NOT IN (SELECT id FROM practice_library)</code></td><td>0</td></tr>
+  <tr><td>5.9</td><td>practice_schedule 孤立 library</td><td><code class="code">SELECT COUNT(*) FROM practice_schedule WHERE library_id NOT IN (SELECT id FROM practice_library)</code></td><td>0</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>5.3 数据流完整性审计</h3>
+<table class="table">
+  <tr><th>#</th><th>审计点</th><th>方法</th><th>预期</th></tr>
+  <tr><td>5.10</td><td>答题→practice_records 连通</td><td>作答后 SELECT COUNT(*) FROM practice_records</td><td>行数 +1</td></tr>
+  <tr><td>5.11</td><td>答题→question_bank 统计更新</td><td>作答道题后查 total_attempts, correct_attempts</td><td>对应字段 +1</td></tr>
+  <tr><td>5.12</td><td>完成→schedule.status 变更</td><td>全部答完后查 practice_schedule.status</td><td>'completed'</td></tr>
+  <tr><td>5.13</td><td>打卡→daily_checkins 新增</td><td>打卡后查 daily_checkins</td><td>当日记录 +1</td></tr>
+  <tr><td>5.14</td><td>答错→wrong_questions 记录</td><td>故意答错一题后查 wrong_questions</td><td>新增 1 行, wrong_count=1</td></tr>
+  <tr><td>5.15</td><td>拍照批改→wrong_questions</td><td>模拟拍照批改结果写入</td><td>wrong_questions 新增对应错题行</td></tr>
+</table>
+<div class="note">
+  <strong>关键原则：</strong>每张用户交互表必须有至少一个写入路径被生产端动作触发。5.10-5.15 验证的是「下游消费者连通性」——表存在且有数据，不代表功能完整。
+</div>
+</div>
+</div>
+
+<!-- ====== 6 ====== -->
+<div class="section"><h2>6. Phase 6 — 边界条件测试</h2>
+
+<div class="card">
+<table class="table">
+  <tr><th>#</th><th>场景</th><th>操作</th><th>预期</th></tr>
+  <tr><td>6.1</td><td>未登录访问</td><td><code class="code">GET /student/home</code>（无cookie）</td><td>302 到登录页</td></tr>
+  <tr><td>6.2</td><td>错误的 student_id</td><td><code class="code">POST / data=action=student&student_id=999&pin=0000</code></td><td>提示「学生不存在」</td></tr>
+  <tr><td>6.3</td><td>错误的 PIN</td><td><code class="code">POST / data=action=student&student_id=1&pin=wrong</code></td><td>提示「PIN 错误」, 302 回登录页</td></tr>
+  <tr><td>6.4</td><td>无效 schedule_id</td><td><code class="code">GET /student/practice/schedule/999/q/0</code></td><td>404 或合理提示</td></tr>
+  <tr><td>6.5</td><td>越界题号 index</td><td><code class="code">GET /student/practice/schedule/{id}/q/999</code></td><td>跳转到结果页（已全部答完）</td></tr>
+  <tr><td>6.6</td><td>重复提交同一题</td><td>连续两次 POST 同一题的答案</td><td>第二次不重复记录或提示「本题已作答」</td></tr>
+  <tr><td>6.7</td><td>往期列表空数据</td><td>新学生无往期记录时访问每日练习页</td><td>显示引导文案「还没有往期练习记录…」</td></tr>
+  <tr><td>6.8</td><td>单元练习无数据</td><td>无单元练习时访问</td><td>显示「暂无单元练习」</td></tr>
+  <tr><td>6.9</td><td>日历无数据</td><td>新月份无任何练习记录</td><td>当月日历全灰, 显示「本月还没有练习记录哦」</td></tr>
+  <tr><td>6.10</td><td>快速连续点击提交</td><td>脚本模拟 3 次/秒的连续 POST</td><td>不重复记录, 不产生孤立数据</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ====== 7 ====== -->
+<div class="section"><h2>7. 测试运行指南</h2>
+
+<div class="card">
+<h3>环境准备</h3>
+<pre># 启动服务
+cd ~/edu-hub/ai-family-tutor
+source venv/bin/activate
+python app.py &</pre>
+</div>
+
+<div class="card">
+<h3>测试脚本结构</h3>
+<pre>test/
+├── conftest.py              # 共享 fixtures: login(), BASE_URL, db_cleanup
+├── test_student_render.py   # Phase 1: 10 页面渲染
+├── test_core_flow.py        # Phase 2: 答题全链路
+├── test_lesson_unit.py      # Phase 3: 课程+单元
+├── test_calendar_photo.py   # Phase 4: 日历+拍照
+├── test_db_consistency.py   # Phase 5: 数据库一致性
+└── test_boundary.py         # Phase 6: 边界条件</pre>
+</div>
+
+<div class="card">
+<h3>单次运行</h3>
+<pre># 全量运行
+cd ~/edu-hub/ai-family-tutor
+python -m pytest tests/ -v 2>&1 | tee test_report.log
+
+# 按 Phase 运行
+python -m pytest tests/test_core_flow.py -v
+
+# 输出报告
+# 每个测试用例输出: ✅ PASS / ❌ FAIL + 预期值 vs 实际值</pre>
+</div>
+
+<div class="card">
+<h3>测试脚本通用模板</h3>
+<pre>"""Phase X — 学生端测试套件"""
+import requests, json, subprocess, sqlite3
+
+BASE = "http://localhost:5003"
+COOKIE = "/tmp/test_cookies.txt"
+DB_PATH = "instance/tutor.db"
+
+def login(student_id=1, pin="0000"):
+    subprocess.run(["curl", "-s", "-c", COOKIE, "-X", "POST",
+                    f"{BASE}/", "-d",
+                    f"action=student&student_id={student_id}&pin={pin}"])
+
+def test(name, method="GET", path="/", data=None,
+         expect_status=200, expect_keywords=None, db_check=None):
+    \"\"\"单用例测试函数\"\"\"
+    resp = subprocess.run(
+        ["curl", "-s", "-b", COOKIE, "-c", COOKIE, "-w", "%{http_code}",
+         "-o", "/tmp/test_resp.txt", f"{BASE}{path}"]
+        + (["-X", "POST", "-d", data or ""] if method == "POST" else []),
+        capture_output=True, text=True
+    )
+    status_code = open("/tmp/test_resp.txt").read().strip()
+    body = open("/tmp/test_resp.txt").read() if status_code.isdigit() else ""
+
+    ok = True
+    # HTTP 状态码校验
+    if int(status_code) != expect_status:
+        print(f"❌ {name}: 状态码 {status_code} ≠ 预期 {expect_status}")
+        ok = False
+
+    # 内容关键词校验
+    if expect_keywords:
+        for kw in expect_keywords:
+            if kw not in body:
+                print(f"❌ {name}: 缺少关键词 '{kw}'")
+                ok = False
+
+    # DB 校验
+    if db_check:
+        conn = sqlite3.connect(DB_PATH)
+        cur = conn.cursor()
+        cur.execute(db_check["sql"])
+        result = cur.fetchone()[0]
+        if result != db_check["expected"]:
+            print(f"❌ {name}: DB {result} ≠ 预期 {db_check['expected']}")
+            ok = False
+        conn.close()
+
+    if ok:
+        print(f"✅ {name}")
+    return ok</pre>
+</div>
+</div>
+
+<!-- ====== 8 ====== -->
+<div class="section"><h2>8. 质量门禁标准</h2>
+<div class="card">
+  <table class="table">
+    <tr><th>门禁级别</th><th>条件</th><th>动作</th></tr>
+    <tr><td>🔴 D1 通行</td><td>Phase 1 全通过 + Phase 2 全通过</td><td>核心路径可用, 可合并到主分支</td></tr>
+    <tr><td>🟡 D2 标准</td><td>D1 + Phase 3+4 全通过</td><td>全部功能可用</td></tr>
+    <tr><td>🟢 D3 完整</td><td>D2 + Phase 5 所有引用完整性校验通过</td><td>无数据污染, 可部署</td></tr>
+    <tr><td>⚪ D4 严苛</td><td>D3 + Phase 6 所有边界条件通过</td><td>生产就绪</td></tr>
+  </table>
+</div></div>
+
+</body>
+</html>

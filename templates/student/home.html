@@ -1,0 +1,377 @@
+{% extends 'pad_base.html' %}
+{% block title %}小书房 — {{ student.name }}{% endblock %}
+{% block page_id %}home{% endblock %}
+{% block head_extra %}
+<style>
+:root {
+  --bg: #f0f6ff;
+  --card: #ffffff;
+  --primary: #4f7cff;
+  --primary-light: #e8eeff;
+  --secondary: #ff8a65;
+  --accent: #66bb6a;
+  --text: #2d3436;
+  --text-light: #636e72;
+  --border: #e0e7ff;
+  --radius: 20px;
+  --shadow: 0 2px 16px rgba(79,124,255,0.10);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  color: var(--text);
+  padding-bottom: 32px;
+}
+.container{max-width:480px;margin:0 auto;padding:16px}
+
+/* ── Header ── */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 0 16px;
+}
+.user-info{display:flex;align-items:center;gap:12px}
+.avatar{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),#6c5ce7);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:24px;box-shadow:0 4px 12px rgba(79,124,255,0.3);
+}
+.coins{
+  background:var(--card);color:var(--text);
+  padding:4px 14px;border-radius:20px;
+  font-size:14px;font-weight:600;
+  box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:4px;
+}
+
+/* ── Month Calendar ── */
+.cal-section{margin-bottom:18px}
+.cal-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:4px;
+  background:var(--card);border-radius:var(--radius);padding:10px 8px;
+  box-shadow:var(--shadow);
+}
+.cal-day{
+  aspect-ratio:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;border-radius:8px;font-size:12px;font-weight:500;
+  min-height:32px;
+}
+.cal-day.empty{background:transparent}
+.cal-day.checked{background:#dcfce7;color:#166534}
+.cal-day.missed{background:#fee2e2;color:#991b1b}
+.cal-day.future{background:#f3f4f6;color:#bdbdbd}
+.cal-day.today{border:2px solid #3b82f6;font-weight:700}
+.cal-stats{
+  text-align:center;font-size:13px;color:var(--text-light);
+  padding:8px 0 0;font-weight:500;
+}
+
+/* ── Quick Entry Cards ── */
+.quick-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;
+}
+.quick-card{
+  border-radius:14px;padding:14px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;text-decoration:none;transition:transform 0.1s;
+  box-shadow:var(--shadow);
+}
+.quick-card:active{transform:scale(0.96)}
+.quick-card .qc-icon{font-size:28px}
+.quick-card .qc-title{font-size:13px;font-weight:600;color:var(--text)}
+.quick-card .qc-sub{font-size:11px;color:var(--text-light)}
+.quick-card.green-card{background:#e8f5e9;border:1.5px solid #a5d6a7}
+.quick-card.blue-card{background:var(--card);border:1.5px solid var(--border)}
+
+/* ── Subject Cards ── */
+.subject-row{
+  display:flex;gap:10px;margin-bottom:18px;
+}
+.subject-card{
+  flex:1;border-radius:14px;padding:16px 10px;text-align:center;
+  cursor:pointer;text-decoration:none;transition:transform 0.1s;
+  box-shadow:var(--shadow);
+}
+.subject-card:active{transform:scale(0.96)}
+.subject-card .sc-icon{font-size:28px;margin-bottom:4px}
+.subject-card .sc-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px}
+.subject-card .sc-meta{font-size:11px;color:var(--text-light)}
+
+.subject-card.chinese{
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:#fff;
+}
+.subject-card.chinese .sc-name{color:#fff}
+.subject-card.chinese .sc-meta{color:rgba(255,255,255,0.8)}
+.subject-card.chinese .sc-coins{
+  display:inline-block;margin-top:4px;padding:2px 8px;
+  background:rgba(255,255,255,0.2);border-radius:8px;
+  font-size:11px;color:#fff;
+}
+
+.subject-card.disabled{
+  background:var(--card);color:var(--text-light);
+}
+.subject-card.disabled .sc-name{color:var(--text-light)}
+.subject-card.disabled .sc-meta{color:#bdbdbd}
+
+/* ── Stats Bar ── */
+.stats-bar{
+  display:flex;gap:8px;margin-bottom:18px;
+}
+.stat-item{
+  flex:1;background:var(--card);border-radius:14px;
+  padding:12px;text-align:center;box-shadow:var(--shadow);
+}
+.stat-item .num{font-size:22px;font-weight:700;color:var(--primary);display:block}
+.stat-item .label{font-size:12px;color:var(--text-light);margin-top:2px}
+
+/* ── Section Title ── */
+.section-title{
+  font-size:16px;font-weight:600;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* ── Today Plan ── */
+.schedule-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.schedule-item{
+  background:var(--card);border-radius:14px;
+  padding:14px 16px;box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.schedule-item .info{flex:1}
+.schedule-item .s-title{font-size:15px;font-weight:500}
+.schedule-item .s-meta{font-size:12px;color:var(--text-light);margin-top:2px}
+.schedule-item .s-tag{
+  font-size:11px;padding:2px 8px;border-radius:10px;
+  background:var(--primary-light);color:var(--primary);font-weight:500;
+}
+.schedule-item .s-count{
+  font-size:13px;color:var(--text-light);
+  background:#f5f5f5;padding:4px 10px;border-radius:10px;
+}
+.btn-start{
+  background:var(--primary);color:#fff;border:none;
+  padding:8px 16px;border-radius:12px;font-size:13px;
+  font-weight:600;cursor:pointer;text-decoration:none;
+  min-width:60px;text-align:center;
+}
+.btn-start:active{opacity:0.8}
+.btn-done{
+  background:#e8f5e9;color:#43a047;border:none;
+  padding:8px 16px;border-radius:12px;font-size:13px;
+  font-weight:600;text-decoration:none;text-align:center;
+}
+
+/* ── Recent Practice ── */
+.recent-section{margin-bottom:20px}
+.recent-item{
+  background:var(--card);border-radius:12px;
+  padding:12px 14px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:12px;margin-bottom:8px;
+}
+.recent-item .r-icon{font-size:24px}
+.recent-item .r-info{flex:1}
+.recent-item .r-title{font-size:14px;font-weight:500}
+.recent-item .r-meta{font-size:12px;color:var(--text-light)}
+
+/* ── Checkin Button ── */
+.checkin-btn{
+  width:100%;padding:14px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,#ffa726,#ff7043);color:#fff;
+  font-size:16px;font-weight:600;cursor:pointer;
+  box-shadow:0 4px 14px rgba(255,167,38,0.3);margin-bottom:16px;
+  transition:opacity 0.15s;
+}
+.checkin-btn:active{opacity:0.8}
+
+/* ── Empty State ── */
+.empty-state{text-align:center;padding:32px 0;color:var(--text-light)}
+.empty-state .empty-icon{font-size:48px;margin-bottom:8px}
+.empty-state p{font-size:14px}
+
+/* ── Management ── */
+.management{
+  margin-top:24px;padding:12px 16px;background:var(--card);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.management .label{font-size:13px;color:var(--text-light)}
+.management .clear-btn{
+  font-size:13px;color:#e53935;text-decoration:none;
+  padding:4px 12px;border:1px solid #ffcdd2;border-radius:8px;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="container">
+
+<!-- Header -->
+<div class="header">
+  <div class="user-info">
+    <div class="avatar">{{ student.avatar or '😊' }}</div>
+    <div>
+      <div style="font-size:18px;font-weight:700">{{ student.name }} 的小书房</div>
+      <div style="font-size:12px;color:var(--text-light)">
+        {{ student.grade or '三年级' }} · {% if stats %}{{ stats.get('streak_days', 0) }}天连续{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="coins">🪙 {{ student.coins or 0 }}</div>
+</div>
+
+<!-- Month Calendar -->
+<div class="cal-section">
+  <div class="cal-grid">
+    {% if calendar_data and calendar_data.days %}
+      {% set _today = calendar_data.today or 0 %}
+      {% for d in calendar_data.days %}
+        {% set _cls = 'cal-day' %}
+        {% if d.checked or d.has_practice %}{% set _cls = _cls + ' checked' %}
+        {% elif d.day <= _today and not d.checked %}{% set _cls = _cls + ' missed' %}
+        {% elif d.day > _today %}{% set _cls = _cls + ' future' %}{% endif %}
+        {% if d.day == _today %}{% set _cls = _cls + ' today' %}{% endif %}
+        <div class="{{ _cls }}">{{ d.day }}</div>
+      {% endfor %}
+    {% endif %}
+  </div>
+  <div class="cal-stats">📅 {{ calendar_data.done }}/{{ calendar_data.total }} 天</div>
+</div>
+
+<!-- Quick Entry Cards -->
+<div class="quick-row">
+  <a href="{{ url_for('student.photo_correction') }}" class="quick-card green-card">
+    <div class="qc-icon">📸</div>
+    <div class="qc-title">拍试卷·改错题</div>
+    <div class="qc-sub">拍照批改</div>
+  </a>
+  <a href="{{ url_for('student.calendar') }}" class="quick-card blue-card">
+    <div class="qc-icon">📅</div>
+    <div class="qc-title">学习日历</div>
+    <div class="qc-sub">查看学习记录</div>
+  </a>
+</div>
+
+<!-- Subject Cards (3 in a row) -->
+<div class="subject-row">
+  <a href="{{ url_for('student.chinese') }}" class="subject-card chinese">
+    <div class="sc-icon">📝</div>
+    <div class="sc-name">语文</div>
+    {% if subject_stats and subject_stats.chinese %}
+    <div class="sc-meta">{{ subject_stats.chinese.title_count }}个练习</div>
+    <div class="sc-coins">🪙 +{{ subject_stats.chinese.coins_today or 0 }}</div>
+    {% else %}
+    <div class="sc-meta">开始学习</div>
+    {% endif %}
+  </a>
+  <div class="subject-card disabled" onclick="alert('数学即将开放，敬请期待！')">
+    <div class="sc-icon">🔢</div>
+    <div class="sc-name">数学</div>
+    <div class="sc-meta">即将开放</div>
+  </div>
+  <div class="subject-card disabled" onclick="alert('英语即将开放，敬请期待！')">
+    <div class="sc-icon">🔤</div>
+    <div class="sc-name">英语</div>
+    <div class="sc-meta">即将开放</div>
+  </div>
+</div>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+  {% set answered_count = stats.get('answered_today', 0) if stats else 0 %}
+  <div class="stat-item"><span class="num">{{ answered_count }}</span><span class="label">今日完成</span></div>
+  <div class="stat-item"><span class="num">{{ schedules|length }}</span><span class="label">待做练习</span></div>
+  <div class="stat-item">
+    <span class="num">{{ stats.get('streak_days', 0) if stats else 0 }}</span>
+    <span class="label">连续天数</span>
+  </div>
+</div>
+
+<!-- Checkin Button -->
+{% if not checked_in %}
+<button class="checkin-btn" onclick="doCheckin()">☀️ 今日打卡</button>
+{% endif %}
+
+<!-- Today Plan -->
+{% if schedules %}
+<div class="section-title">📋 今日计划</div>
+<div class="schedule-list">
+{% for s in schedules %}
+  <div class="schedule-item">
+    <div class="info">
+      <div class="s-title">{{ s.title }}</div>
+      <div class="s-meta">
+        <span class="s-tag">
+          {% if s.practice_type == 'unit_test' %}单元测验
+          {% elif s.practice_type == 'daily' %}每日练习
+          {% else %}课程练习{% endif %}
+        </span>
+        {% if s.is_makeup %} <span style="color:#f57c00;font-size:12px">(补做)</span>{% endif %}
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="s-count">{{ s.question_count }}题</span>
+      {% if s.status == 'completed' %}
+      <span class="btn-done">✅ 已完成</span>
+      {% else %}
+      <a href="{{ url_for('student.start_schedule_practice', schedule_id=s.id) }}" class="btn-start">开始</a>
+      {% endif %}
+    </div>
+  </div>
+{% endfor %}
+</div>
+{% endif %}
+
+<!-- Recent Practice -->
+{% if recent_sessions %}
+<div class="section-title">🕐 最近练习</div>
+{% for session in recent_sessions[:3] %}
+  <div class="recent-item">
+    <div class="r-icon">📝</div>
+    <div class="r-info">
+      <div class="r-title">{{ session.subject|capitalize }} {{ session.mode }}</div>
+      <div class="r-meta">{{ session.started_at[:10] if session.started_at else '' }}
+        · {% if session.total_questions >0 %}
+          {{ session.correct_count }}/{{ session.total_questions }} 正确
+        {% else %}还未完成{% endif %}
+      </div>
+    </div>
+    <div style="font-size:20px">
+      {% if session.total_questions >0 and session.correct_count/session.total_questions >= 0.8 %}🌟
+      {% elif session.total_questions >0 %}💪{% else %}⏳{% endif %}
+    </div>
+  </div>
+{% endfor %}
+{% endif %}
+
+<!-- Empty State -->
+{% if not schedules and not recent_sessions %}
+<div class="empty-state">
+  <div class="empty-icon">🌱</div>
+  <p>今天还没有练习计划哦</p>
+  <p style="font-size:12px;margin-top:4px">去「课程练习」选择一课开始吧</p>
+</div>
+{% endif %}
+
+<!-- Management -->
+<div class="management">
+  <span class="label">⚙️ 管理</span>
+  <a href="{{ url_for('student.clear_today_records') }}"
+     onclick="return confirm('确定清除今天的全部做题记录？\n\n练习计划将重置为未开始状态，可重新答题。')"
+     class="clear-btn">🗑️ 清除今日记录</a>
+</div>
+
+</div> <!-- /container -->
+{% endblock %}
+{% block scripts %}
+<script>
+function doCheckin() {
+  fetch('/student/checkin', {method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}})
+    .then(function(r){return r.json()})
+    .then(function(d){alert(d.msg); if(d.ok && !d.already) location.reload();})
+    .catch(function(e){alert('打卡失败，请重试');});
+}
+</script>
+{% endblock %}

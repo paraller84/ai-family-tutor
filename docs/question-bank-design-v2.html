@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIFamilyTutor 题库设计方案 v2 — 进化模型 + 新陈代谢 + 预生成</title>
+<style>
+  body { background:#0d1117; color:#c9d1d9; font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; margin:0; padding:30px; }
+  h1 { color:#58a6ff; font-size:28px; border-bottom:1px solid #21262d; padding-bottom:12px; }
+  h2 { color:#58a6ff; font-size:20px; margin-top:32px; }
+  h3 { color:#f0883e; font-size:16px; margin-top:24px; }
+  h4 { color:#d2a8ff; font-size:14px; margin-top:18px; }
+  .meta { color:#8b949e; font-size:13px; margin-bottom:24px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0 20px; font-size:13px; }
+  th { background:#161b22; color:#58a6ff; text-align:left; padding:8px 12px; border:1px solid #30363d; font-weight:600; }
+  td { padding:8px 12px; border:1px solid #30363d; vertical-align:top; }
+  tr:nth-child(even) { background:#0d1117; }
+  tr:nth-child(odd) { background:#161b22; }
+  .pk { color:#f0883e; font-weight:600; }
+  .fk { color:#7ee787; }
+  .uniq { color:#d2a8ff; }
+  .highlight { background:#1f6feb33; border:1px solid #1f6feb66; border-radius:8px; padding:16px; margin:16px 0; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:12px; font-size:13px; color:#8b949e; overflow-x:auto; }
+  .flow-inline { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:12px 0; font-size:13px; }
+  .step { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:6px 12px; }
+  .arrow { color:#58a6ff; font-size:16px; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px; font-weight:600; margin-right:4px; background:#21262d; color:#c9d1d9; }
+  .tag-blue { background:#1f6feb33; color:#58a6ff; border:1px solid #1f6feb66; }
+  .tag-green { background:#23863633; color:#3fb950; border:1px solid #23863666; }
+  .tag-orange { background:#d2992233; color:#d29922; border:1px solid #d2992266; }
+  .warn { background:#d2992233; border:1px solid #d2992266; border-radius:6px; padding:10px 14px; margin:10px 0; font-size:13px; }
+  .info { background:#1f6feb22; border:1px solid #1f6feb66; border-radius:6px; padding:10px 14px; margin:10px 0; font-size:13px; }
+</style>
+</head>
+<body>
+
+<h1>AIFamilyTutor 题库设计方案 v2</h1>
+<div class="meta">进化模型 · 题库新陈代谢 · 预生成管线<br>基于 v1 + 用户反馈 更新 | 2026-05-16</div>
+
+<h2>一、v1 → v2 关键变更</h2>
+
+<table>
+  <tr><th>用户反馈</th><th>分析</th><th>v2 设计响应</th></tr>
+  <tr>
+    <td><strong>1. 语文模型是不断丰富的过程<br>不是一张试卷一个模型</strong></td>
+    <td>模型是持续进化的，"一卷一模"会碎片化——需要统一的语文出题模型，每分析一张新试卷就<strong>合并/增强</strong>这个模型</td>
+    <td>exam_models 改为<strong>版本化的单一模型</strong>，每次试卷分析后产出一个新的<strong>模型版本快照</strong>，保留演进历史</td>
+  </tr>
+  <tr>
+    <td><strong>2. 题库需要新陈代谢</strong></td>
+    <td>静态题库会僵化——简单题永不消失（占用出题名额）、太难或无效果的题也不消失</td>
+    <td>question_bank 增加<strong>生命周期状态机</strong>，根据答题数据自动调整题目的活跃度</td>
+  </tr>
+  <tr>
+    <td><strong>3. 预生成</strong></td>
+    <td>确认预生成方案，不实时出题</td>
+    <td>每周 cron 批量生成一批题目，预生成管线</td>
+  </tr>
+</table>
+
+<h2>二、整体流转链路（v2）</h2>
+
+<div class="flow-inline">
+  <span class="step">📄 新试卷扫描</span><span class="arrow">→</span>
+  <span class="step">📸 OCR识别</span><span class="arrow">→</span>
+  <span class="step">🤖 AI分析<br>题型/知识点/难度</span><span class="arrow">→</span>
+  <span class="step" style="border-color:#58a6ff;">🔄 <strong>合并到语文模型</strong></span><span class="arrow">→</span>
+  <span class="step" style="border-color:#f0883e;">📋 语文出题模型<br>v1.2.0</span>
+</div>
+
+<div class="flow-inline" style="margin-top:8px;">
+  <span class="step" style="border-color:#f0883e;">📋 语文出题模型</span><span class="arrow">→</span>
+  <span class="step" style="border-color:#3fb950;">⚙️ 每周预生成</span><span class="arrow">→</span>
+  <span class="step" style="border-color:#3fb950;">🔍 质量校验</span><span class="arrow">→</span>
+  <span class="step" style="border-color:#3fb950;">🗄️ 统一题库</span><span class="arrow">→</span>
+  <span class="step" style="border-color:#d2a8ff;">🔄 新陈代谢</span><span class="arrow">→</span>
+  <span class="step" style="border-color:#d2a8ff;">🗑️ 淘汰</span>
+</div>
+
+<div class="flow-inline" style="margin-top:8px;">
+  <span class="step" style="border-color:#3fb950;">🗄️ 统一题库</span><span class="arrow">→</span>
+  <span class="step">🎯 每日练习</span><span class="arrow">→</span>
+  <span class="step">📊 答题统计</span><span class="arrow">→</span>
+  <span class="step" style="border-color:#d2a8ff;">🔄 新陈代谢</span><span class="arrow">→</span>
+  <span class="step" style="border-color:#d2a8ff;">⬆️/⬇️ 调整题目状态</span>
+</div>
+
+<h2>三、核心设计：语文出题模型</h2>
+
+<h3>3.1 概念</h3>
+<p><strong>每个学生有且只有一个「语文出题模型」</strong>。它不是一张试卷的分析结果，而是所有已分析试卷的<strong>知识融合体</strong>。每次分析新试卷，都"喂"给这个模型，让它变得更丰富、更准确。</p>
+
+<div class="highlight">
+<strong>类比</strong>：就像一个人的"阅卷经验"——刚开始只见过几张卷子，模模糊糊知道考试考什么；批了50张卷子后，对每种题型的考法、分值、难度有了深层理解。语文出题模型就是这个<strong>持续积累的经验库</strong>。
+</div>
+
+<h3>3.2 模型版本化</h3>
+<p>模型是不断进化的，需要版本管理来支持回溯和对比。</p>
+
+<table>
+  <tr><th>版本号</th><th>触发事件</th><th>模型变化</th></tr>
+  <tr><td>v1.0.0</td><td>分析第一张试卷</td><td>初始出题模型（仅含第一张试卷的出题规律）</td></tr>
+  <tr><td>v1.1.0</td><td>分析第二张试卷</td><td>合并第二张试卷的题型/知识点分布，模型更丰富</td></tr>
+  <tr><td>v2.0.0</td><td>扫描到一个新的题型大类</td><td>模型结构升级，新增题型类别</td></tr>
+  <tr><td>v2.0.1</td><td>用户手动调整模型参数</td><td>小版本，调整了某些题型的权重</td></tr>
+</table>
+
+<h3>3.3 模型表结构</h3>
+
+<h4>exam_models — 语文出题模型版本表</h4>
+<p>记录每个模型版本的全量快照。</p>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td>1</td></tr>
+  <tr><td>version</td><td>TEXT</td><td>语义版本号，如 '1.2.0'</td><td>'1.5.0'</td></tr>
+  <tr><td>is_active</td><td>INTEGER</td><td>是否当前活跃版本（1=是，0=历史版本）</td><td>1</td></tr>
+  <tr><td colspan="4"><hr></td></tr>
+  <tr><td colspan="4" style="background:#1f6feb22;"><strong>↓ 以下为JSON结构化数据 ↓</strong></td></tr>
+  <tr><td><strong>template_structure</strong></td><td>TEXT(JSON)</td><td><strong>题型分布模板</strong>：当前模型下的所有大题结构</td><td>见下方</td></tr>
+  <tr><td><strong>knowledge_point_mapping</strong></td><td>TEXT(JSON)</td><td><strong>知识点→题型映射表</strong></td><td>见下方</td></tr>
+  <tr><td><strong>difficulty_distribution</strong></td><td>TEXT(JSON)</td><td><strong>难度分布</strong></td><td>{"easy":0.6,"medium":0.3,"hard":0.1}</td></tr>
+  <tr><td><strong>statistics</strong></td><td>TEXT(JSON)</td><td><strong>统计信息</strong>：覆盖了多少份试卷、哪些题型来自哪些试卷等</td><td>见下方</td></tr>
+  <tr><td><strong>pattern_rules</strong></td><td>TEXT(JSON)</td><td><strong>出题规则</strong>：每种题型的出题逻辑，持续优化</td><td>见下方</td></tr>
+  <tr><td colspan="4"><hr></td></tr>
+  <tr><td>update_log</td><td>TEXT</td><td>更新说明，记录本次版本新增/修改了什么</td><td>'合并试卷 2026-期中，新增题型：阅读理解'</td></tr>
+  <tr><td>created_at</td><td>TEXT</td><td>版本创建时间</td><td></td></tr>
+</table>
+
+<h4>模型演进示例（知识点映射的丰富过程）：</h4>
+<pre>
+v1.0.0 — 分析第一张试卷（期中考试）后：
+  "pinyin_to_word": ["char_write"],
+  "pronunciation_choice": ["char_recognize"],
+  "word_completion": ["word_collocation"],
+  "poem_fill": ["poem_recite"]
+
+v1.1.0 — 分析第二张试卷（月考）后，新增：
+  "sentence_imitate": ["sentence_making"],
+  "reading_comprehension": ["reading_lesson"],
+  "idiom_fill": ["idiom"]
+
+v2.0.0 — 分析第三张试卷（期末考试）后，新增"作文"大类：
+  "composition": ["composition_narrative"],
+  模板结构新增第六大题：作文（30分）
+  难度分布调整为：easy 0.5 / medium 0.35 / hard 0.15
+
+v1.5.0 — 分析第四张试卷后，发现"近义词"题型出现频率高，从"词语搭配"拆分为独立题型：
+  "synonym_fill": ["synonym"],
+  pattern_rules 新增近义词出题规则
+</pre>
+
+<h2>四、题库新陈代谢设计</h2>
+
+<h3>4.1 question_bank 新增字段</h3>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>示例</th></tr>
+  <tr><td style="background:#1f6feb22;"><strong>status</strong></td><td>TEXT</td><td><strong>题目生命周期状态</strong></td><td>'active'</td></tr>
+  <tr><td style="background:#1f6feb22;"><strong>status_changed_at</strong></td><td>TEXT</td><td>最近一次状态变更时间</td><td>'2026-05-16'</td></tr>
+  <tr><td style="background:#1f6feb22;"><strong>entry_cohort</strong></td><td>TEXT</td><td><strong>入库批次</strong>，格式 'YYYY-WW'（年-周）</td><td>'2026-20'</td></tr>
+  <tr><td style="background:#1f6feb22;"><strong>entry_generation_id</strong></td><td>INTEGER</td><td>关联的预生成批次ID</td><td>3</td></tr>
+  <tr><td>（原有字段不变）</td><td></td><td>question_text, answer, difficulty, times_used, correct_count...</td><td></td></tr>
+</table>
+
+<h3>4.2 题目生命周期状态机</h3>
+
+<pre>
+                    ┌──────────────┐
+         ════▶     │   pending    │ 新生成，待人工/自动审核
+                    └──────┬───────┘
+                           │ 审核通过
+                           ▼
+                    ┌──────────────┐
+                    │   active     │ 正常可用，参与出题
+                    └──────┬───────┘
+                          ╱ ╲
+                    太低  ╱   ╲ 正确率太低
+                   (>90%正确率)  (&lt;30%正确率且次数>3)
+                       ↓         ↓
+              ┌────────────┐  ┌────────────┐
+              │ 休眠(休眠期)│  │ 休眠(复习) │
+              │ 30天后→归档 │  │ 保留，标记 │
+              └────────────┘  │ 需复习      │
+                    ↓         └────────────┘
+              ┌────────────┐
+              │  archived  │ 历史归档，不参与常规出题
+              │ 但可手动调出 │
+              └────────────┘
+</pre>
+
+<table>
+  <tr><th>状态</th><th>含义</th><th>转换条件</th></tr>
+  <tr><td><code>pending</code></td><td>刚生成，等待审核</td><td>新生成时默认；审核通过后→active</td></tr>
+  <tr><td><code>active</code></td><td>正常参与出题</td><td>默认状态</td></tr>
+  <tr><td><code>dormant_too_easy</code></td><td>学生一直答对，无需再练</td><td>连续使用≥3次且正确率>90%</td></tr>
+  <tr><td><code>dormant_too_hard</code></td><td>学生始终不会，标记待复习</td><td>使用≥3次且正确率<30%</td></tr>
+  <tr><td><code>archived</code></td><td>归档历史，不出题</td><td>dormant状态持续30天未触达，或用户手动归档</td></tr>
+</table>
+
+<h3>4.3 新陈代谢引擎（cron作业）</h3>
+<p>定期运行，扫描 question_bank 中<strong>有足够答题数据</strong>的题目，综合评估后自动调整状态。</p>
+
+<pre>
+每周日 02:00 运行:
+  1. 对每道 active 题目计算"健康分"
+     - 如果 times_used >= 3:
+         - 正确率 > 90% → 健康分 -2 (太简单)
+         - 正确率 < 30% → 健康分 -1 (太难)
+         - 其他 → 健康分 +1 (正好)
+     - 如果 last_used_date > 30天前:
+         - 健康分 -1 (太久未接触)
+  2. 健康分 < 阈值 → 状态改为对应 dormant
+  3. dormant 超过30天且未被触达 → 自动 archived
+  4. 生成「新陈代谢报告」，投递到飞书
+</pre>
+
+<h2>五、预生成管线设计</h2>
+
+<h3>5.1 运行节奏</h3>
+<table>
+  <tr><th>频率</th><th>时机</th><th>生成内容</th><th>校验方式</th></tr>
+  <tr><td>🆕 首次模型建立</td><td>分析第一张试卷后</td><td>全量生成：按模型模板覆盖所有知识点</td><td>手动抽检+自动校验</td></tr>
+  <tr><td>📆 每周</td><td>每周日 03:00</td><td>增量生成：补充题库中 <strong>pending</strong> 知识点的缺口<br>补充被 <strong>删除/归档</strong> 的题目</td><td>自动校验（格式+去重）</td></tr>
+  <tr><td>🔄 模型版本升级</td><td>模型版本更新后</td><td>按新模板补充新题型对应的题目</td><td>自动校验</td></tr>
+</table>
+
+<h3>5.2 预生成作业表</h3>
+<table>
+  <tr><th>字段名</th><th>类型</th><th>中文释义</th><th>示例</th></tr>
+  <tr><td>id</td><td>INTEGER</td><td>主键</td><td>1</td></tr>
+  <tr><td>student_id</td><td>INTEGER</td><td>学生外键</td><td>1</td></tr>
+  <tr><td>trigger_type</td><td>TEXT</td><td>触发方式：'initial' / 'weekly' / 'model_upgrade'</td><td>'weekly'</td></tr>
+  <tr><td>model_version</td><td>TEXT</td><td>生成时使用的模型版本</td><td>'1.5.0'</td></tr>
+  <tr><td>questions_requested</td><td>INTEGER</td><td>计划生成的题目数量</td><td>50</td></tr>
+  <tr><td>questions_generated</td><td>INTEGER</td><td>实际生成的题目数量</td><td>48</td></tr>
+  <tr><td>questions_passed</td><td>INTEGER</td><td>通过校验的题目数量</td><td>46</td></tr>
+  <tr><td>status</td><td>TEXT</td><td>作业状态：pending / running / completed / failed</td><td>'completed'</td></tr>
+  <tr><td>error_log</td><td>TEXT</td><td>失败日志</td><td>''</td></tr>
+  <tr><td>started_at</td><td>TEXT</td><td>开始时间</td><td></td></tr>
+  <tr><td>completed_at</td><td>TEXT</td><td>完成时间</td><td></td></tr>
+</table>
+
+<h3>5.3 生成过程</h3>
+
+<pre>
+每周日 03:00  cron 触发
+  │
+  ▼
+1. 读取当前活跃的语文出题模型（exam_models WHERE is_active=1）
+2. 读取当前学期的课本内容（textbook_chars/words/lesson_texts）
+3. 比较模型模板 vs 当前题库存量，找出缺口：
+   - 某个题型下的题目不够覆盖知识点
+   - 某些 dormant/archived 题目需要同等替换
+4. 构造 DeepSeek 的批量生成提示词
+5. 调用 DeepSeek 生成一批题目（建议50-100道/次以控制token成本）
+6. 自动校验：
+   - 格式校验（JSON可解析、必要字段不缺）
+   - 去重校验（与已有题库比对，question_text UNIQUE）
+   - 合理性校验（答案是否在知识点范围内）
+7. 入库：question_bank（status='active'）
+8. 记录：generation_jobs 表
+9. 生成报告 → 飞书投递：「本周生成46道新题，归档12道旧题」
+</pre>
+
+<h2>六、关键设计决策总结</h2>
+
+<table>
+  <tr><th>决策</th><th>方案</th></tr>
+  <tr><td>试卷模型 vs 语文模型</td><td><strong>统一语文出题模型</strong>，版本化演进，每次试卷分析后合并/丰富</td></tr>
+  <tr><td>题库增长控制</td><td><strong>生命周期状态机</strong>：active → dormant（太易/太难）→ archived，自动代谢</td></tr>
+  <tr><td>AI生成时机</td><td><strong>每周预生成</strong>，不实时调用，减少token成本和延迟</td></tr>
+  <tr><td>题库唯一数据源</td><td>出题引擎只读 <strong>active</strong> 状态的 question_bank 条目</td></tr>
+  <tr><td>去重策略</td><td>同Question text UNIQUE + 同知识点同题型7天不重复 + 优先用原始试卷题</td></tr>
+  <tr><td>模型版本控制</td><td>语义化版本号 + 全量快照 + 回退能力</td></tr>
+</table>
+
+<h2>七、对数据结构设计 v3.0 的最终调整清单</h2>
+
+<div class="highlight">
+<strong>需新增的表的汇总：</strong>
+<table style="margin:8px 0; font-size:13px;">
+  <tr><th>表名</th><th>用途</th><th>优先级</th></tr>
+  <tr><td>knowledge_points</td><td>知识点目录树</td><td style="color:#3fb950;">⏺ 必须先建（题目标签基础）</td></tr>
+  <tr><td>exam_models</td><td>语文出题模型（版本化）</td><td style="color:#3fb950;">⏺ 必须先建（出题模板基础）</td></tr>
+  <tr><td>question_bank</td><td>统一题库（含生命周期）</td><td style="color:#3fb950;">⏺ 必须先建</td></tr>
+  <tr><td>generation_jobs</td><td>预生成作业记录</td><td style="color:#d29922;">🔸 可后续建（不影响出题）</td></tr>
+</table>
+
+<strong>需增强的表的汇总：</strong>
+<table style="margin:8px 0; font-size:13px;">
+  <tr><th>表名</th><th>增强内容</th><th>优先级</th></tr>
+  <tr><td>exam_questions</td><td>新增AI标注字段（knowledge_point_id, difficulty, ai_analysis_result等）</td><td style="color:#3fb950;">⏺ 必须先改</td></tr>
+  <tr><td>practice_sessions</td><td>关联question_bank题目ID</td><td style="color:#d29922;">🔸 出题引擎改时一并改</td></tr>
+  <tr><td>practice_answers（若已有）</td><td>记录每题答题情况</td><td style="color:#d29922;">🔸 同上</td></tr>
+</table>
+
+<strong>v3.0 中不变的表：</strong>
+textbook_units, textbook_lessons, textbook_chars, textbook_words, textbook_lesson_texts,
+exam_papers（少量增强）, training_materials, training_units, training_chars, training_words
+</div>
+
+</body>
+</html>
