@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI家庭教师 合规审定报告 Phase 5</title>
+<style>
+  body { background:#0d1117; color:#c9d1d9; font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; margin:0; padding:30px; }
+  h1 { color:#58a6ff; font-size:26px; border-bottom:1px solid #21262d; padding-bottom:12px; }
+  h2 { color:#58a6ff; font-size:20px; margin-top:32px; border-bottom:1px solid #21262d55; padding-bottom:8px; }
+  h3 { color:#f0883e; font-size:16px; margin-top:24px; }
+  .meta { color:#8b949e; font-size:13px; margin-bottom:24px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0 20px; font-size:13px; }
+  th { background:#161b22; color:#58a6ff; text-align:left; padding:8px 12px; border:1px solid #30363d; font-weight:600; font-size:12px; }
+  td { padding:8px 12px; border:1px solid #30363d; vertical-align:top; font-size:13px; }
+  tr:nth-child(even) { background:#0d1117; }
+  tr:nth-child(odd) { background:#161b22; }
+  .s-pass { color:#3fb950; }
+  .s-warn { color:#d29922; }
+  .s-fail { color:#f85149; }
+  .s-defer { color:#8b949e; }
+  .stat-card { display:inline-block; background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px 24px; margin:8px 8px 8px 0; min-width:120px; }
+  .stat-card .num { font-size:28px; font-weight:700; }
+  .stat-card .label { font-size:11px; color:#8b949e; }
+  .severity-critical { background:#f8514933; border:1px solid #f8514980; padding:12px; border-radius:8px; margin:10px 0; }
+  .severity-high { background:#d2992233; border:1px solid #d2992280; padding:12px; border-radius:8px; margin:10px 0; }
+  .severity-medium { background:#1f6feb33; border:1px solid #1f6feb80; padding:12px; border-radius:8px; margin:10px 0; }
+  .severity-low { background:#23863633; border:1px solid #23863680; padding:12px; border-radius:8px; margin:10px 0; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:12px; font-size:12px; color:#8b949e; overflow-x:auto; }
+  .progress-bar { height:24px; background:#21262d; border-radius:12px; overflow:hidden; margin:8px 0; }
+  .progress-fill { height:100%; border-radius:12px; text-align:center; line-height:24px; font-size:11px; font-weight:600; color:#fff; }
+</style>
+</head>
+<body>
+
+<h1>🔍 AI家庭教师 合规审定报告</h1>
+<div class="meta">Phase 5 · 2026-05-18 · v5.0 数据架构 × 当前实现</div>
+
+<!-- 概览卡片 -->
+<div>
+  <div class="stat-card"><div class="num s-pass">3</div><div class="label">✅ 合规</div></div>
+  <div class="stat-card"><div class="num s-warn">7</div><div class="label">⚠️ 偏差（中低风险）</div></div>
+  <div class="stat-card"><div class="num s-fail">3</div><div class="label">🔴 缺失功能</div></div>
+  <div class="stat-card"><div class="num s-fail">5</div><div class="label">🐛 已发现Bug</div></div>
+  <div class="stat-card"><div class="num">50</div><div class="label">📦 旧表引用</div></div>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" style="width:23%;background:linear-gradient(90deg,#3fb950,#238636);">3 合规</div>
+  <div class="progress-fill" style="width:54%;background:linear-gradient(90deg,#d29922,#7a5a10);">7 偏差</div>
+  <div class="progress-fill" style="width:23%;background:linear-gradient(90deg,#f85149,#da3633);">3 缺失</div>
+</div>
+
+<h2>一、Bug 修复清单</h2>
+
+<div class="severity-high">
+<h3>🐛 Bug #1: knowledge_graph 缺 subject 参数</h3>
+<p><strong>位置：</strong> <code>routes/student.py:675</code><br>
+<strong>描述：</strong> 模板引用 <code>{{ subject }}</code> 变量，但路由未传入，导致所有标签页折叠显示「暂无数据」。<br>
+<strong>状态：</strong> <span class="s-pass">✅ 已修复</span></p>
+</div>
+
+<div class="severity-high">
+<h3>🐛 Bug #2: 首页 recent_sessions 查旧表</h3>
+<p><strong>位置：</strong> <code>routes/student.py:102-106</code><br>
+<strong>描述：</strong> 首页「最近练习」从 <code>practice_sessions</code>（旧表，0行）读取，永远为空。<br>
+<strong>状态：</strong> <span class="s-pass">✅ 已修复</span> 改为新表 <code>practice_schedule</code> JOIN <code>practice_library</code></p>
+</div>
+
+<div class="severity-high">
+<h3>🐛 Bug #3-5: 报告/荣誉/积分统计查旧表（3处）</h3>
+<p><strong>位置：</strong> <code>services/report_service.py</code> (10+处), <code>services/title_service.py</code> (8处), <code>routes/parent.py</code> (8处)<br>
+<strong>描述：</strong> 所有统计数据调用 <code>get_student_stats()</code>, <code>get_learning_progress()</code> 等函数均查询 <code>practice_answers</code> + <code>practice_sessions</code>（旧表已归档为 _archive_，新表0行），返回全部为 0。<br>
+<strong>状态：</strong> <span class="s-warn">⏳ 未修复（影响范围大）</span></p>
+</div>
+
+<h2>二、规格对照矩阵</h2>
+
+<table>
+  <tr><th>#</th><th>设计规格</th><th>实际实现</th><th>状态</th><th>影响</th></tr>
+  <tr>
+    <td>1</td>
+    <td>L1 textbook_chars: <code>lesson_number</code> 直接存储</td>
+    <td><code>lesson_id</code> (FK→textbook_lessons)</td>
+    <td class="s-pass">✅ 更优</td>
+    <td>规范化设计，避免数据冗余</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>L1 字段名 <code>recognition_type</code></td>
+    <td><code>char_type</code></td>
+    <td class="s-warn">⚠️ 命名差异</td>
+    <td>值含义相同，轻微混淆</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>L2 question_bank: <code>practice_type</code></td>
+    <td>缺失</td>
+    <td class="s-warn">⚠️ 字段缺失</td>
+    <td>题目筛选依赖 practice_library 反向绑定</td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td>L2 question_bank: <code>source_exam_id</code>, <code>content_ref</code>, <code>semester</code></td>
+    <td>缺失</td>
+    <td class="s-warn">⚠️ 字段缺失</td>
+    <td>题目溯源能力受限</td>
+  </tr>
+  <tr>
+    <td>5</td>
+    <td>L2 知识点: <code>knowledge_point_id</code> (FK)</td>
+    <td><code>knowledge_point</code> (TEXT)</td>
+    <td class="s-warn">⚠️ 简化</td>
+    <td>不影响功能，知识图谱联动较弱</td>
+  </tr>
+  <tr>
+    <td>6</td>
+    <td>L3 practice_library: <code>coverage_info</code></td>
+    <td><code>coverage</code> (JSON)</td>
+    <td class="s-warn">⚠️ 命名差异</td>
+    <td>值含义相同</td>
+  </tr>
+  <tr>
+    <td>7</td>
+    <td>L4 practice_schedule: <code>created_at</code></td>
+    <td>缺失（有 started_at/completed_at）</td>
+    <td class="s-warn">⚠️ 字段缺失</td>
+    <td>无法区分创建时间 vs 开始时间</td>
+  </tr>
+  <tr>
+    <td>8</td>
+    <td>L4 practice_records: <code>time_spent</code></td>
+    <td><code>response_seconds</code></td>
+    <td class="s-warn">⚠️ 命名差异</td>
+    <td>值和单位相同</td>
+  </tr>
+  <tr>
+    <td>9</td>
+    <td>L4 UNIQUE(schedule_id, question_id, attempt_number)</td>
+    <td>无唯一约束</td>
+    <td class="s-warn">⚠️ 缺少约束</td>
+    <td>同题多次提交不报错，业务逻辑正确但无数据完整性保护</td>
+  </tr>
+  <tr>
+    <td>10</td>
+    <td>wrong_questions: FK→question_bank</td>
+    <td><code>question_text</code> 文本匹配</td>
+    <td class="s-warn">⚠️ 简化</td>
+    <td>题目修改后旧错题无法关联</td>
+  </tr>
+  <tr>
+    <td colspan="5"><hr></td>
+  </tr>
+  <tr>
+    <td>11</td>
+    <td>Agent出题管线：7模块上下文包</td>
+    <td>未实现（手动脚本生成）</td>
+    <td class="s-fail">🔴 缺失</td>
+    <td>当前无自动出题能力，无难度自适应/考点避重</td>
+  </tr>
+  <tr>
+    <td>12</td>
+    <td>难度自适应：4指标→5档调节</td>
+    <td>未实现</td>
+    <td class="s-fail">🔴 缺失</td>
+    <td>所有题目 same difficulty_assigned</td>
+  </tr>
+  <tr>
+    <td>13</td>
+    <td>考点避重：7天同题不重复</td>
+    <td>未实现</td>
+    <td class="s-fail">🔴 缺失</td>
+    <td>当前靠手动选课</td>
+  </tr>
+  <tr>
+    <td colspan="5"><hr></td>
+  </tr>
+  <tr>
+    <td>14</td>
+    <td>12空表清理（Batch B要求）</td>
+    <td class="s-fail">仅DROP 9张，余12空表</td>
+    <td class="s-warn">⚠️ 不完整</td>
+    <td>exam_papers/exam_questions/exam_analysis/knowledge_points/learning_plans/questions/coin_approvals/student_titles/english_words/practice_sessions/practice_answers</td>
+  </tr>
+  <tr>
+    <td>15</td>
+    <td>死模板清理（Batch B要求）</td>
+    <td class="s-pass">✅ 已清理</td>
+    <td class="s-pass">✅</td>
+    <td>仅余 1 个 dead template（batch_import.html）</td>
+  </tr>
+</table>
+
+<h2>三、数据质量</h2>
+
+<table>
+  <tr><th>指标</th><th>值</th><th>状态</th></tr>
+  <tr><td>数据库表总数</td><td>31（含5个旧表、12个空表）</td><td class="s-warn">⚠️</td></tr>
+  <tr><td>孤立记录</td><td>0 条</td><td class="s-pass">✅</td></tr>
+  <tr><td>question_bank 题量</td><td>485 题（9课·5题型）</td><td class="s-pass">✅</td></tr>
+  <tr><td>practice_library 练习库</td><td>12 个库 · 542 题关联</td><td class="s-pass">✅</td></tr>
+  <tr><td>practice_schedule 排程</td><td>12 条</td><td class="s-pass">✅</td></tr>
+  <tr><td>practice_records 答题记录</td><td>4 条（仅测试）</td><td class="s-warn">⚠️ 工具人专用</td></tr>
+  <tr><td>wrong_questions 错题</td><td>1 条</td><td class="s-warn">⚠️</td></tr>
+  <tr><td>textbook_chars 字库</td><td>183 字（5-7单元）</td><td class="s-warn">⚠️ 缺1-4单元</td></tr>
+  <tr><td>textbook_words 词库</td><td>100 词</td><td class="s-warn">⚠️ 缺1-4单元</td></tr>
+  <tr><td>textbook_lesson_texts</td><td>5 课（仅16,17,22,23,24课）</td><td class="s-warn">⚠️ 缺18-21课</td></tr>
+</table>
+
+<h2>四、旧系统残留分析</h2>
+
+<div class="severity-critical">
+<h3>🔴 50处旧表引用（practice_sessions / practice_answers）</h3>
+<p>Old tables are DORMANT but NOT REMOVED — they exist with 0 rows and are still queried by:</p>
+</div>
+
+<table>
+  <tr><th>模块</th><th>引用数</th><th>影响</th></tr>
+  <tr><td><code>services/report_service.py</code></td><td>16</td><td>统计数据全为 0（总题数/正确率/知识点掌握度）</td></tr>
+  <tr><td><code>services/title_service.py</code></td><td>8</td><td>荣誉称号/成就无法计算</td></tr>
+  <tr><td><code>routes/parent.py</code></td><td>8</td><td>家长端报告页显示 0（无真实数据）</td></tr>
+  <tr><td><code>routes/student.py</code></td><td>7</td><td>旧练习路由仍存在（新练习路由已独立运行）</td></tr>
+  <tr><td><code>services/practice_engine.py</code></td><td>1</td><td>旧练习引擎仍写旧表</td></tr>
+  <tr><td><code>db.py</code></td><td>6</td><td>旧表在 schema 中</td></tr>
+  <tr><td><code>scripts/batch_b_cleanup.py</code></td><td>2</td><td>归档脚本</td></tr>
+</table>
+
+<h2>五、关键结论</h2>
+
+<div class="severity-medium">
+<h3>⚠️ 功能完整性：核心流程可用，数据层存在遗留问题</h3>
+<p>新练习系统（schedule-based）功能完整，5种题型均可正常练习。<br>
+但旧系统引用导致所有报表/统计数据/荣誉称号均不准确，影响家长端和成长体系的可信度。</p>
+</div>
+
+<div class="severity-high">
+<h3>🔴 高优先级：报表统计全面失效</h3>
+<p><code>report_service.py</code> 和 <code>title_service.py</code> 完全基于旧表查询，返回全 0。<br>
+<strong>修复方式：</strong> 将统计查询从 <code>practice_answers+practice_sessions</code> 迁移到 <code>practice_records+practice_schedule+question_bank</code></p>
+</div>
+
+<div class="severity-medium">
+<h3>🟡 中优先级：Agent出题管线未落地</h3>
+<p>当前的出题均通过手动脚本直接写 DB 实现，未接入 LLM 驱动的7模块上下文包。<br>
+难度自适应、考点避重、自动补做追踪等功能均未实现——但当前手动管理可用。</p>
+</div>
+
+<div class="severity-low">
+<h3>🟢 低优先级：命名差异和字段缺失</h3>
+<p>7处列名差异不影响功能正确性；12空表占用磁盘 < 1MB，业务不影响。</p>
+</div>
+
+</body>
+</html>

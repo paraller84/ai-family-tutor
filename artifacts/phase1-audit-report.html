@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--green:#3fb950;--red:#f85149;--orange:#ffa657;--yellow:#d29922;--blue:#58a6ff;--gray:#8b949e;--pink:#db61a2;--fg:#e6edf3;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Noto Sans SC,sans-serif;padding:24px;max-width:1200px;margin:0 auto}
+h1{font-size:28px;margin-bottom:8px;border-bottom:2px solid var(--border);padding-bottom:12px}
+.meta{color:var(--gray);font-size:14px;margin-bottom:28px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px}
+.card h2{font-size:18px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;margin-right:6px}
+.tag-red{background:#3d1114;color:var(--red)}.tag-orange{background:#3d1f00;color:var(--orange)}.tag-green{background:#0d2818;color:var(--green)}.tag-blue{background:#0c2d48;color:var(--blue)}.tag-gray{background:#1f2429;color:var(--gray)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.stat-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center}
+.stat-num{font-size:24px;font-weight:700}.stat-label{font-size:12px;color:var(--gray);margin-top:4px}
+.stat-green .stat-num{color:var(--green)}.stat-red .stat-num{color:var(--red)}.stat-orange .stat-num{color:var(--orange)}.stat-blue .stat-num{color:var(--blue)}.stat-gray .stat-num{color:var(--gray)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--gray);font-weight:600;font-size:12px;text-transform:uppercase}
+tr:hover{background:rgba(255,255,255,0.03)}
+.code{font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--bg);padding:2px 6px;border-radius:4px;color:var(--orange)}
+.hl-red{color:var(--red)}.hl-green{color:var(--green)}.hl-blue{color:var(--blue)}.hl-yellow{color:var(--yellow)}
+.section{margin-bottom:32px}
+.summary{background:linear-gradient(135deg,#1a2332,#161b22);border:1px solid var(--blue);border-radius:12px;padding:20px;margin-bottom:24px}
+.summary h3{color:var(--blue);margin-bottom:8px}
+ul{list-style:none;padding:0}
+ul li{padding:4px 0;padding-left:20px;position:relative}
+ul li:before{content:"▸";position:absolute;left:0;color:var(--blue)}
+</style>
+</head>
+<body>
+
+<h1>🔍 语文模块 Phase 1 全量审计报告</h1>
+<div class="meta">AI家庭教师 · 叶宇凡(三年级) · 2026-05-17 · [DeepSeek V4 Flash]</div>
+
+<!-- 概览统计 -->
+<div class="stat-grid">
+  <div class="stat-box stat-blue"><div class="stat-num">28</div><div class="stat-label">数据库表</div></div>
+  <div class="stat-box stat-orange"><div class="stat-num">9</div><div class="stat-label">空表(未使用)</div></div>
+  <div class="stat-box stat-green"><div class="stat-num">263</div><div class="stat-label">题库总数</div></div>
+  <div class="stat-box stat-red"><div class="stat-num">6</div><div class="stat-label">未引用模板</div></div>
+  <div class="stat-box stat-orange"><div class="stat-num">16</div><div class="stat-label">一次性脚本</div></div>
+  <div class="stat-box stat-red"><div class="stat-num">3</div><div class="stat-label">题型种类</div></div>
+</div>
+
+<!-- 摘要 -->
+<div class="summary">
+  <h3>📋 核心发现</h3>
+  <ul>
+    <li><strong class="hl-red">双系统并行</strong> — 新旧两套练习系统独立运行，数据不互通</li>
+    <li><strong class="hl-red">空壳表群</strong> — 9张表设计后从未使用（考试系统、知识点、学习计划、称号系统等）</li>
+    <li><strong class="hl-orange">题型局限</strong> — 仅3种题型（看拼音写词语/选读音/填空），缺作文/阅读/组词等核心题型</li>
+    <li><strong class="hl-orange">重复记录</strong> — practice_answers(240)+practice_records(97) 两套答题记录表</li>
+    <li><strong class="hl-yellow">一次性脚本堆积</strong> — 16个一次性脚本未清理，影响可维护性</li>
+    <li><strong class="hl-yellow">版本设计文档</strong> — 12份设计文档含多版重复，需整合为最终版</li>
+  </ul>
+</div>
+
+<!-- 1. 双系统并行 -->
+<div class="section">
+<div class="card">
+<h2>🔴 P0 — 双练习系统并行</h2>
+
+<table>
+<tr><th>维度</th><th>旧系统（待下线）</th><th>新系统（当前主力）</th></tr>
+<tr><td>路由</td><td class="code">/practice/&lt;subject&gt;/&lt;mode&gt;</td><td class="code">/practice/schedule/&lt;id&gt;</td></tr>
+<tr><td>模板</td><td class="code">practice.html</td><td class="code">schedule_practice.html</td></tr>
+<tr><td>结果页</td><td class="code">result.html</td><td class="code">schedule_result.html</td></tr>
+<tr><td>数据库表</td><td><span class="code">practice_sessions</span> (24行)<br><span class="code">practice_answers</span> (240行)</td><td><span class="code">practice_schedule</span> (11行)<br><span class="code">practice_records</span> (97行)</td></tr>
+<tr><td>数据关联</td><td>❌ 与question_bank无关联</td><td>✅ 通过practice_library_questions关联</td></tr>
+</table>
+
+<p style="margin-top:12px"><strong>风险：</strong>旧系统路由仍可通过导航访问，产生独立记录但不计入 new schedule。学生端首页仅展示 schedule 练习，旧系统路由是死入口。</p>
+<span class="tag tag-red">P0 - 必须清理</span>
+</div>
+</div>
+
+<!-- 2. 未引用模板 -->
+<div class="section">
+<div class="card">
+<h2>🟠 P1 — 未引用模板（死模板）</h2>
+<table>
+<tr><th>模板路径</th><th>状态</th><th>说明</th></tr>
+<tr><td class="code">student/correct_feedback.html</td><td><span class="tag tag-red">未引用</span></td><td>正确反馈页面，schedule_practice内联实现了</td></tr>
+<tr><td class="code">student/photo_correction.html</td><td><span class="tag tag-red">未引用</span></td><td>拍照纠错页，功能已迁移到家长端</td></tr>
+<tr><td class="code">student/profile.html</td><td><span class="tag tag-red">未引用</span></td><td>学生资料页，从未实现路由</td></tr>
+<tr><td class="code">student/wrong_feedback.html</td><td><span class="tag tag-red">未引用</span></td><td>错题反馈页，wrong_book内联实现了</td></tr>
+<tr><td class="code">parent/question_bank/add.html</td><td><span class="tag tag-orange">未引用</span></td><td>题库添加弹窗，parent_chinese已有独立页面</td></tr>
+<tr><td class="code">parent/question_bank/batch_import.html</td><td><span class="tag tag-orange">未引用</span></td><td>批量导入模版，功能已被photo_import替代</td></tr>
+</table>
+<span class="tag tag-orange">P1 - 清理或确认保留</span>
+</div>
+</div>
+
+<!-- 3. 空表 -->
+<div class="section">
+<div class="card">
+<h2>🟠 P1 — 空表（设计后从未使用）</h2>
+<table>
+<tr><th>表名</th><th>所属模块</th><th>影响</th></tr>
+<tr><td class="code">exam_papers</td><td>考试分析系统</td><td>LLM试卷分析功能从未联调</td></tr>
+<tr><td class="code">exam_questions</td><td rowspan="2">考试分析系统</td><td>同上</td></tr>
+<tr><td class="code">exam_analysis</td><td>同上</td></tr>
+<tr><td class="code">knowledge_points</td><td>知识点掌握追踪</td><td>设计但未接入实际流程</td></tr>
+<tr><td class="code">learning_plans</td><td>学习计划</td><td>被practice_schedule替代</td></tr>
+<tr><td class="code">questions</td><td>通用题库（旧）</td><td>被question_bank替代</td></tr>
+<tr><td class="code">coin_approvals</td><td>积分审批</td><td>积分系统未实现审批流</td></tr>
+<tr><td class="code">student_titles</td><td>称号系统</td><td>设计但未启动</td></tr>
+<tr><td class="code">english_words</td><td>英语模块</td><td>本次审计范围外，可保留</td></tr>
+</table>
+<span class="tag tag-orange">P1 — 删除或保留骨架</span>
+</div>
+</div>
+
+<!-- 4. 题型分析 -->
+<div class="section">
+<div class="card">
+<h2>🟠 P1 — 题型覆盖不足</h2>
+<div class="stat-grid">
+  <div class="stat-box stat-green"><div class="stat-num">170</div><div class="stat-label">看拼音写词语</div></div>
+  <div class="stat-box stat-blue"><div class="stat-num">71</div><div class="stat-label">选正确读音</div></div>
+  <div class="stat-box stat-orange"><div class="stat-num">22</div><div class="stat-label">填空</div></div>
+</div>
+<table>
+<tr><th>缺失题型</th><th>三年级需求</th><th>当前状态</th></tr>
+<tr><td>📝 写汉字（给拼音写汉字）</td><td>会写字核心题型</td><td><span class="tag tag-red">缺失</span></td></tr>
+<tr><td>📖 组词/造句</td><td>词语运用</td><td><span class="tag tag-orange">缺失</span></td></tr>
+<tr><td>📚 古诗默写</td><td>必背篇目</td><td><span class="tag tag-red">缺失</span></td></tr>
+<tr><td>📰 阅读理解</td><td>核心能力</td><td><span class="tag tag-red">缺失</span></td></tr>
+<tr><td>✏️ 作文练习</td><td>三年级重点</td><td><span class="tag tag-red">缺失</span></td></tr>
+</table>
+<span class="tag tag-orange">P1 — 题型扩展（下一版本优先）</span>
+</div>
+</div>
+
+<!-- 5. 脚本和文档 -->
+<div class="section">
+<div class="card">
+<h2>🟡 P2 — 一次性脚本堆积</h2>
+<p>脚本目录 <span class="code">scripts/</span> 中有 <strong>16个</strong> 一次性/调试脚本：</p>
+<table>
+<tr><th>脚本</th><th>用途</th><th>建议</th></tr>
+<tr><td class="code">fix_*.py</td><td>拼音修复（3个变体）</td><td><span class="tag tag-orange">归档到 archive/</span></td></tr>
+<tr><td class="code">generate_*.py</td><td>题目生成（5个变体）</td><td><span class="tag tag-orange">归档</span></td></tr>
+<tr><td class="code">debug_db.py / test_*.py</td><td>调试/测试</td><td><span class="tag tag-green">移入 tests/ 或删除</span></td></tr>
+<tr><td class="code">agent_pipeline.py</td><td>AI出题管线</td><td><span class="tag tag-blue">保留（核心工具）</span></td></tr>
+<tr><td class="code">batch_vl_plus.py</td><td>批量视觉处理</td><td><span class="tag tag-blue">保留</span></td></tr>
+</table>
+</div>
+</div>
+
+<!-- 6. 总体建议 -->
+<div class="section">
+<div class="card">
+<h2>🎯 Phase 1 总结与行动建议</h2>
+<table>
+<tr><th>优先级</th><th>行动项</th><th>影响</th></tr>
+<tr><td><span class="tag tag-red">P0</span></td><td>清理旧系统路由/模板/表（practice_sessions/practice_answers）</td><td>消除代码腐烂</td></tr>
+<tr><td><span class="tag tag-red">P0</span></td><td>统一答题记录表（practice_records 为主，迁移旧数据）</td><td>数据一致性</td></tr>
+<tr><td><span class="tag tag-orange">P1</span></td><td>删除未引用模板（6个）</td><td>代码维护性</td></tr>
+<tr><td><span class="tag tag-orange">P1</span></td><td>清理空表（9个）</td><td>数据库整洁</td></tr>
+<tr><td><span class="tag tag-orange">P1</span></td><td>扩充题型（至少新增组词/写汉字）</td><td>教学覆盖</td></tr>
+<tr><td><span class="tag tag-yellow">P2</span></td><td>一次性脚本归档</td><td>工程规范</td></tr>
+<tr><td><span class="tag tag-yellow">P2</span></td><td>设计文档版本整合</td><td>知识管理</td></tr>
+</table>
+</div>
+</div>
+
+</body>
+</html>

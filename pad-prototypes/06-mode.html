@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pad选模式原型 — AI家庭教师</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#f5f0e8;color:#2c2c2c;line-height:1.6;}
+:root{--sidebar-w:240px;--btn-h:56px;--btn-h-lg:64px;--btn-pad:16px 36px;--btn-pad-lg:20px 48px;--gap-xs:8px;--gap-sm:12px;--gap-md:16px;--gap-lg:24px;--gap-xl:32px;--pad-sm:16px;--pad-md:24px;--pad-lg:32px;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--fs-xl:1.5rem;--fs-lg:1.3rem;--fs-md:1.1rem;--fs-body:1.05rem;--fs-sm:0.9rem;--fs-xs:0.8rem;--accent:#6c63ff;--accent-hover:#5a52e0;--success:#4caf50;--bg-sidebar:#1a1a2e;--text-sidebar:rgba(255,255,255,0.85);--text-sidebar-muted:rgba(255,255,255,0.45);}
+.pg-layout{display:flex;gap:var(--gap-lg);max-width:1200px;margin:0 auto;padding:var(--pad-md);min-height:100vh;}
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--bg-sidebar);border-radius:var(--radius-xl);padding:var(--pad-lg);display:flex;flex-direction:column;gap:var(--gap-lg);position:sticky;top:16px;max-height:calc(100vh - 32px);}
+.sidebar-avatar{text-align:center;}
+.avatar-circle{width:72px;height:72px;border-radius:50%;margin:0 auto;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;}
+.sidebar-avatar .name{font-size:var(--fs-lg);font-weight:700;color:var(--text-sidebar);margin-top:8px;}
+.sidebar-nav{display:flex;flex-direction:column;gap:2px;}
+.sidebar-nav-item{display:flex;align-items:center;gap:var(--gap-sm);padding:14px 16px;border-radius:var(--radius-md);color:var(--text-sidebar);font-size:var(--fs-md);font-weight:600;cursor:pointer;}
+.sidebar-nav-item:hover{background:rgba(255,255,255,0.06);}
+.sidebar-nav-item.active{background:var(--accent);color:#fff;}
+.sidebar-nav-item .emoji{font-size:1.3rem;width:28px;text-align:center;}
+.main-area{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--gap-lg);}
+.pg-top{display:flex;align-items:center;justify-content:space-between;padding:var(--pad-md);background:#fff;border-radius:var(--radius-lg);box-shadow:0 2px 8px rgba(108,99,255,0.06);}
+.pg-top-left{display:flex;align-items:center;gap:var(--gap-sm);}
+.pg-top-title{font-size:var(--fs-lg);font-weight:700;}
+.pg-card{background:#fff;border-radius:var(--radius-lg);padding:var(--pad-md);box-shadow:0 2px 12px rgba(108,99,255,0.06);}
+.mode-card{border-radius:var(--radius-xl);padding:var(--pad-lg);background:#fff;box-shadow:0 2px 12px rgba(108,99,255,0.06);cursor:pointer;transition:all 0.2s;border:2px solid transparent;display:flex;flex-direction:column;}
+.mode-card:active{transform:scale(0.98);}
+.mode-card:hover{border-color:var(--accent);box-shadow:0 4px 20px rgba(108,99,255,0.12);}
+.mode-card .icon{font-size:2.5rem;margin-bottom:var(--gap-sm);}
+.mode-card .name{font-size:var(--fs-xl);font-weight:700;margin-bottom:4px;}
+.mode-card .desc{font-size:var(--fs-body);color:#888;flex:1;}
+.mode-card .footer{display:flex;align-items:center;justify-content:space-between;margin-top:var(--gap-md);padding-top:var(--gap-md);border-top:1px solid #f0ece4;}
+.mode-card .footer .count{font-size:var(--fs-sm);color:#888;}
+.mode-card .footer .tag{font-size:var(--fs-xs);padding:4px 12px;border-radius:9999px;font-weight:600;}
+.mode-card .footer .tag.easy{background:#e6f7e6;color:var(--success);}
+.mode-card .footer .tag.hard{background:#fde8e8;color:#e57373;}
+.mode-card .footer .tag.mid{background:#fef3e0;color:#c97d0e;}
+.pg-grid{display:grid;gap:var(--gap-lg);}
+.pg-grid.c3{grid-template-columns:repeat(3,1fr);}
+.pg-badge{display:inline-flex;align-items:center;padding:6px 16px;border-radius:9999px;font-size:var(--fs-sm);font-weight:600;}
+.pg-badge.primary{background:var(--accent);color:#fff;}
+.fade-in{animation:fadeIn .3s ease forwards;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="pg-layout">
+  <div class="sidebar fade-in">
+    <div class="sidebar-avatar"><div class="avatar-circle">😊</div><div class="name">小明同学</div><div class="grade">三年级</div></div>
+    <div class="sidebar-nav">
+      <div class="sidebar-nav-item"><span class="emoji">🏠</span> 首页</div>
+      <div class="sidebar-nav-item active"><span class="emoji">📝</span> 数学 · 选择模式</div>
+      <div class="sidebar-nav-item"><span class="emoji">📕</span> 错题本</div>
+      <div class="sidebar-nav-item"><span class="emoji">🏆</span> 荣誉墙</div>
+      <div class="sidebar-nav-item"><span class="emoji">👤</span> 个人中心</div>
+    </div>
+  </div>
+
+  <div class="main-area">
+    <div class="pg-top fade-in">
+      <div class="pg-top-left">
+        <a style="font-size:1.5rem;text-decoration:none;color:#888;margin-right:4px;cursor:pointer;">‹</a>
+        <span class="pg-top-title">🧮 数学 · 选择练习模式</span>
+      </div>
+      <span class="pg-badge primary">今日已答 8 题</span>
+    </div>
+
+    <!-- Mode Cards: 3 columns -->
+    <div class="pg-grid c3 fade-in">
+      <!-- Daily -->
+      <div class="mode-card">
+        <div class="icon">📝</div>
+        <div class="name">每日练习</div>
+        <div class="desc">每天10道标准题，稳步提升。涵盖变式、基础、进阶题型。</div>
+        <div class="footer">
+          <span class="count">10题 · 约8分钟</span>
+          <span class="tag easy">✅ 基础难度</span>
+        </div>
+      </div>
+      <!-- Challenge -->
+      <div class="mode-card">
+        <div class="icon">⚔️</div>
+        <div class="name">大挑战</div>
+        <div class="desc">挑战高难度题目，每题含应用题和挑战题，充分锻炼思维。</div>
+        <div class="footer">
+          <span class="count">8题 · 约15分钟</span>
+          <span class="tag hard">🔥 挑战难度</span>
+        </div>
+      </div>
+      <!-- Exam -->
+      <div class="mode-card">
+        <div class="icon">📋</div>
+        <div class="name">试卷模式</div>
+        <div class="desc">模拟真实考试，覆盖所有题型，考验综合能力。</div>
+        <div class="footer">
+          <span class="count">20题 · 约30分钟</span>
+          <span class="tag mid">📊 综合难度</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Extra info card -->
+    <div class="pg-card fade-in" style="padding:var(--pad-lg);background:linear-gradient(135deg,#f0eeff,#f8f6ff);border:1px solid #ddd9ff;">
+      <div style="display:flex;align-items:center;gap:var(--gap-md);">
+        <div style="font-size:2rem;">💡</div>
+        <div>
+          <div style="font-size:var(--fs-lg);font-weight:700;color:var(--accent);">学习建议</div>
+          <div style="font-size:var(--fs-body);color:#888;margin-top:4px;">
+            建议先完成每日练习，再尝试大挑战。连续学习3天就能在试卷模式中取得好成绩哦！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

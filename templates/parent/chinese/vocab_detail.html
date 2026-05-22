@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}字词管理 — {{ student.name }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  .back-link { color: #64748b; font-size: 14px; display: inline-block; margin-bottom: 12px; }
+  .back-link:hover { color: #1e293b; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .header h2 { font-size: 18px; font-weight: 600; margin: 0; }
+  .header .count { font-size: 13px; color: #64748b; font-weight: 400; }
+
+  .tabs { display: flex; gap: 4px; background: #ffffff; border-radius: 12px; padding: 4px; margin-bottom: 16px; }
+  .tab {
+    flex: 1; text-align: center; padding: 10px; border-radius: 8px;
+    font-size: 12px; color: #64748b; cursor: pointer; transition: .2s;
+  }
+  .tab.active { background: #0284c7; color: #fff; box-shadow: 0 2px 8px rgba(2,132,199,.15); }
+
+  .search-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+  .search-input {
+    flex: 1; padding: 10px 14px; background: #f0f7ff; border: 1px solid #dce8f5;
+    border-radius: 10px; color: #1e293b; font-size: 13px; outline: none;
+  }
+  .search-input:focus { border-color: #0284c7; }
+  .search-input::placeholder { color: #94a3b8; }
+  .search-btn { padding: 10px 16px; background: #0284c7; border: none; border-radius: 10px; color: #fff; font-size: 13px; cursor: pointer; }
+
+  .table-header {
+    display: grid; grid-template-columns: 2fr 1.5fr 1fr 1fr 1fr;
+    padding: 8px 12px; font-size: 11px; color: #64748b;
+    background: #ffffff; border-radius: 8px 8px 0 0; border-bottom: 1px solid #dce8f5;
+  }
+  .table-row {
+    display: grid; grid-template-columns: 2fr 1.5fr 1fr 1fr 1fr;
+    padding: 12px; font-size: 13px; color: #1e293b;
+    border-bottom: 1px solid #f0f7ff; cursor: pointer; transition: .1s; align-items: center;
+  }
+  .table-row:hover { background: #f8fbff; }
+  .table-row:last-child { border-bottom: none; }
+
+  .status-tag { font-size: 10px; padding: 2px 8px; border-radius: 8px; text-align: center; display: inline-block; }
+  .status-tag.not-started { background: rgba(107,114,128,.15); color: #64748b; }
+  .status-tag.learning { background: rgba(245,158,11,.15); color: #d97706; }
+  .status-tag.mastered { background: rgba(34,197,94,.15); color: #16a34a; }
+
+  .empty-state { text-align: center; padding: 40px; color: #64748b; font-size: 13px; }
+</style>
+
+<a href="{{ url_for('chinese.dashboard', student_id=student.id) }}" class="back-link fade-in">← 语文管理</a>
+<div class="header fade-in" style="animation-delay:0.03s;">
+  <h2>字词管理 <span class="count" id="totalCount">{{ total_chars }} 个字</span></h2>
+</div>
+
+<div class="tabs fade-in" style="animation-delay:0.06s;">
+  <div class="tab active" data-type="chars" onclick="switchTab('chars')">字</div>
+  <div class="tab" data-type="words" onclick="switchTab('words')">词语</div>
+</div>
+
+<div class="search-bar fade-in" style="animation-delay:0.08s;">
+  <input class="search-input" placeholder="搜索字/词语..." id="searchInput" oninput="filterList()">
+  <button class="search-btn" onclick="filterList()">🔍</button>
+</div>
+
+<div id="listContainer" class="fade-in" style="animation-delay:0.1s;">
+  {% if chars %}
+  <div class="table-header" id="charsHeader">
+    <span>字</span><span>年级 · 课程</span><span>练习</span><span>错误</span><span>状态</span>
+  </div>
+  {% for c in chars %}
+  <div class="table-row chars-row{% if c.status!='mastered' and c.practice_count==0 %} unstarted{% endif %}">
+    <span style="font-weight:600;font-size:16px">{{ c.char }}</span>
+    <span style="font-size:11px;color:#64748b">{{ c.semester or '' }} · 第{{ c.lesson or '?' }}课</span>
+    <span>{{ c.practice_count }}次</span>
+    <span style="color:{% if c.wrong_count>0 %}#dc2626{% else %}#16a34a{% endif %}">{{ c.wrong_count }}次</span>
+    <span class="status-tag {{ c.status }}">{{ c.status_label }}</span>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="empty-state">暂无字数据</div>
+  {% endif %}
+</div>
+
+<!-- 词语数据（隐藏，JS切换） -->
+<div id="wordsData" style="display:none;">
+  {% if words %}
+  <div class="table-header" id="wordsHeader">
+    <span>词语</span><span>年级 · 课程</span><span>练习</span><span>错误</span><span>状态</span>
+  </div>
+  {% for w in words %}
+  <div class="table-row words-row">
+    <span style="font-weight:600;font-size:16px">{{ w.word }}</span>
+    <span style="font-size:11px;color:#64748b">{{ w.semester or '' }} · 第{{ w.lesson or '?' }}课</span>
+    <span>{{ w.practice_count }}次</span>
+    <span style="color:{% if w.wrong_count>0 %}#dc2626{% else %}#16a34a{% endif %}">{{ w.wrong_count }}</span>
+    <span class="status-tag {{ w.status }}">{{ w.status_label }}</span>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="empty-state">暂无词语数据</div>
+  {% endif %}
+</div>
+
+<script>
+var currentType = 'chars';
+var charsHtml = document.getElementById('listContainer').innerHTML;
+var wordsHtml = document.getElementById('wordsData').innerHTML;
+
+function switchTab(type) {
+  currentType = type;
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelector('[data-type="' + type + '"]').classList.add('active');
+  document.getElementById('listContainer').innerHTML = type === 'chars' ? charsHtml : wordsHtml;
+  document.getElementById('totalCount').textContent = type === 'chars'
+    ? '{{ total_chars }} 个字'
+    : '{{ total_words }} 个词语';
+  filterList();
+}
+
+function filterList() {
+  var q = document.getElementById('searchInput').value.trim().toLowerCase();
+  var rows = document.querySelectorAll('#listContainer .table-row');
+  rows.forEach(function(r) {
+    if (!q) { r.style.display = 'grid'; return; }
+    r.style.display = r.textContent.toLowerCase().includes(q) ? 'grid' : 'none';
+  });
+}
+
+// URL参数支持
+var params = new URLSearchParams(window.location.search);
+if (params.get('tab') === 'words') { switchTab('words'); }
+</script>
+{% endblock %}

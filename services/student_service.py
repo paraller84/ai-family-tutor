@@ -45,6 +45,7 @@ def get_monthly_checkins(student_id, year, month):
     # 构造每日数据
     days = []
     done_count = 0
+    first_weekday = start_date.weekday()  # 0=Mon, 6=Sun
     for i in range(month_days):
         d = start_date + dt.timedelta(days=i)
         day_str = d.isoformat()
@@ -56,12 +57,16 @@ def get_monthly_checkins(student_id, year, month):
             'day': d.day,
             'checked': checked,
             'has_practice': has_practice,
+            'weekday': d.weekday(),
         })
 
+    today = dt.date.today()
     return {
         'days': days,
         'total': month_days,
         'done': done_count,
+        'today': today.day if today.month == month and today.year == year else 0,
+        'first_weekday': first_weekday,
     }
 
 

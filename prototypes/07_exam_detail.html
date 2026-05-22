@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P0 · 试卷详情</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0e1a;font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#e2e8f0;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px}
+.phone{width:390px;background:#111827;border-radius:32px;padding:20px 16px 28px;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative}
+.status-bar{display:flex;justify-content:space-between;padding:0 4px 12px;font-size:12px;color:#6b7280}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:#94a3b8;cursor:pointer;font-size:14px;margin-bottom:12px;padding:6px 10px;border-radius:8px;transition:.2s}
+.back-btn:hover{background:#1f2937;color:#e2e8f0}
+.header h2{font-size:18px;font-weight:600;margin-bottom:16px}
+
+/* 试卷卡片 */
+.paper-card{background:#1a1f2e;border:1px solid #2a3148;border-radius:14px;padding:16px;margin-bottom:12px;cursor:pointer;transition:.2s}
+.paper-card:hover{background:#1f2937;border-color:#3b82f6}
+.paper-top{display:flex;justify-content:space-between;align-items:flex-start}
+.paper-info{flex:1}
+.paper-info .name{font-size:15px;font-weight:600;color:#f1f5f9}
+.paper-info .meta{font-size:11px;color:#6b7280;margin-top:4px;display:flex;gap:10px}
+.paper-score{font-size:24px;font-weight:700;padding:10px 14px;border-radius:12px;flex-shrink:0}
+.paper-score.scored{color:#22c55e;background:rgba(34,197,94,.1)}
+.paper-score.unscored{color:#6b7280;background:#1e2538;font-size:13px;padding:10px}
+.paper-types{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.type-tag{font-size:10px;padding:3px 10px;border-radius:8px;background:#1e2538;color:#6b7280;display:flex;align-items:center;gap:4px}
+.type-tag.green{background:rgba(34,197,94,.1);color:#22c55e}
+.type-tag.ai{background:rgba(139,92,246,.1);color:#a78bfa}
+
+/* Modal - 题型选择 */
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal.show{display:flex}
+.modal-box{background:#1a1f2e;border:1px solid #3b82f6;border-radius:16px;padding:24px;max-width:360px;width:100%;max-height:80vh;overflow-y:auto}
+.modal-box .close{float:right;cursor:pointer;color:#6b7280;font-size:20px;padding:4px}
+.modal-box .title{font-size:18px;font-weight:700;color:#f1f5f9;margin-bottom:4px}
+.modal-box .score-line{font-size:14px;color:#22c55e;margin-bottom:14px;font-weight:600}
+
+/* 题型选择行 */
+.type-row{background:#1e2538;border:1px solid #2a3148;border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.type-row:hover{background:#1f2937;border-color:#3b82f6}
+.type-row .tr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.type-row .tr-name{font-size:13px;font-weight:600;color:#f1f5f9;display:flex;align-items:center;gap:6px}
+.type-row .tr-count{font-size:12px;color:#6b7280}
+.type-row .tr-detail{font-size:11px;color:#6b7280}
+
+/* 题目内容区 */
+.question-list{padding-top:8px}
+.q-item{background:#0f1422;border:1px solid #1e2538;border-radius:8px;padding:10px;margin-bottom:6px;font-size:12px}
+.q-item .q-num{display:inline-block;color:#6b7280;width:20px}
+.q-item .q-text{color:#c8d6e5;line-height:1.6;margin-top:2px}
+.q-item .q-text .underline{color:#fbbf24;font-weight:500}
+.q-item .q-answer{color:#22c55e;font-size:11px;margin-top:4px}
+.q-item .q-wrong{color:#ef4444;font-size:11px;margin-top:2px}
+.q-item .q-user{color:#f59e0b;font-size:11px;margin-top:2px}
+
+.back-to-types{display:inline-flex;align-items:center;gap:4px;color:#60a5fa;cursor:pointer;font-size:12px;margin-bottom:10px;padding:4px 8px;border-radius:6px}
+.back-to-types:hover{background:rgba(59,130,246,.1)}
+
+.version-tag{text-align:center;font-size:10px;color:#374151;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+  <div class="back-btn" onclick="window.location.href='prototype_chinese.html'">← 语文管理</div>
+  <div class="header"><h2>试卷 <span style="color:#6b7280;font-weight:400;font-size:14px">3份</span></h2></div>
+
+  <div id="paperList"></div>
+
+  <!-- Modal: 题型选择层 -->
+  <div class="modal" id="modalTypes">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal('modalTypes')">✕</span>
+      <div class="title" id="modalTitle"></div>
+      <div class="score-line" id="modalScore"></div>
+      <div id="typeList"></div>
+    </div>
+  </div>
+
+  <!-- Modal: 题目内容层 -->
+  <div class="modal" id="modalQuestions">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal('modalQuestions')">✕</span>
+      <div class="title" id="qTitle"></div>
+      <div class="back-to-types" onclick="showTypes()">← 返回题型列表</div>
+      <div id="questionContent"></div>
+    </div>
+  </div>
+
+  <div class="version-tag">P0 原型 · 点击试卷 → 点击题型 → 查看具体题目</div>
+</div>
+
+<script>
+const papers = [
+  { name:'第六单元测验', grade:'三下', type:'单元测试', date:'2026-05-15', score:90, total:100,
+    types:[
+      { name:'看拼音写词语', count:6, correct:6, wrongItems:[],
+        questions:[
+          { num:1, stem:'kàn pīn yīn xiě cí yǔ', answer:'水墨画', userAns:'水墨画', correct:true },
+          { num:2, stem:'kàn pīn yīn xiě cí yǔ', answer:'梳妆', userAns:'梳妆', correct:true },
+          { num:3, stem:'kàn pīn yīn xiě cí yǔ', answer:'染绿', userAns:'染绿', correct:true },
+          { num:4, stem:'kàn pīn yīn xiě cí yǔ', answer:'蘑菇', userAns:'蘑菇', correct:true },
+          { num:5, stem:'kàn pīn yīn xiě cí yǔ', answer:'蜻蜓', userAns:'晴蜓', correct:false },
+          { num:6, stem:'kàn pīn yīn xiě cí yǔ', answer:'钓竿', userAns:'钓竿', correct:true },
+        ]},
+      { name:'会认字选读音', count:5, correct:4, wrongItems:['乘(chéng)'],
+        questions:[
+          { num:1, stem:'匀称的"称"选什么？', choices:['chēng(A)','chèng(B)','chèn(C)'], answer:'C', userAns:'C', correct:true },
+          { num:2, stem:'千乘之国的"乘"选什么？', choices:['chēng(A)','chéng(B)','shèng(C)'], answer:'C', userAns:'B', correct:false },
+          { num:3, stem:'旗杆的"杆"选什么？', choices:['gān(A)','gǎn(B)','gàng(C)'], answer:'A', userAns:'A', correct:true },
+          { num:4, stem:'一杆秤的"杆"选什么？', choices:['gān(A)','gǎn(B)','gàng(C)'], answer:'B', userAns:'B', correct:true },
+          { num:5, stem:'劲吹的"劲"选什么？', choices:['jìn(A)','jìng(B)','jīn(C)'], answer:'B', userAns:'B', correct:true },
+        ]},
+      { name:'组词', count:4, correct:3, wrongItems:['栋→栋梁'],
+        questions:[
+          { num:1, stem:'栋（ ）', answer:'栋梁', userAns:'栋梁', correct:true },
+          { num:2, stem:'漂（ ）', answer:'漂亮', userAns:'漂亮', correct:true },
+          { num:3, stem:'佳（ ）', answer:'佳节', userAns:'佳节', correct:true },
+          { num:4, stem:'洲（ ）', answer:'亚洲', userAns:'州', correct:false },
+        ]},
+    ]},
+  { name:'第4-5单元综合', grade:'三下', type:'综合练习', date:'2026-05-08', score:85, total:100,
+    types:[
+      { name:'看拼音写词语', count:6, correct:5, wrongItems:['蘑菇'],
+        questions:[
+          { num:1, stem:'', answer:'蘑菇', userAns:'蘑菇', correct:true },
+          { num:2, stem:'', answer:'温度', userAns:'温度', correct:true },
+          { num:3, stem:'', answer:'蜜蜂', userAns:'蜜蜂', correct:true },
+          { num:4, stem:'', answer:'苏醒', userAns:'苏醒', correct:true },
+          { num:5, stem:'', answer:'睡莲', userAns:'睡莲', correct:true },
+          { num:6, stem:'', answer:'实验', userAns:'实验', correct:true },
+        ]},
+      { name:'按课文填空', count:3, correct:3, wrongItems:[],
+        questions:[
+          { num:1, stem:'_______,春来江水绿如蓝。', answer:'日出江花红胜火', userAns:'日出江花红胜火', correct:true },
+          { num:2, stem:'竹外桃花三两枝，_______.', answer:'春江水暖鸭先知', userAns:'春江水暖鸭先知', correct:true },
+          { num:3, stem:'_______ ，小溪泛尽却山行。', answer:'梅子黄时日日晴', userAns:'梅子黄时日日晴', correct:true },
+        ]},
+      { name:'阅读理解', count:4, correct:3, wrongItems:['概括不全'],
+        questions:[
+          { num:1, stem:'《荷花》第2段描写了荷花的哪些形态？', answer:'三种：刚开、全开、花骨朵', userAns:'三种', correct:true },
+          { num:2, stem:'从哪些词看出作者看得入迷了？', answer:'仿佛、翩翩起舞', userAns:'仿佛', correct:true },
+          { num:3, stem:'概括第3段的主要内容。', answer:'描写荷花的气味和姿态', userAns:'说荷花的功效', correct:false },
+          { num:4, stem:'"如果把眼前的一池荷花看作一大幅活的画"用了什么修辞？', answer:'比喻', userAns:'比喻', correct:true },
+        ]},
+    ]},
+  { name:'第18课随堂', grade:'三下', type:'随堂练习', date:'2026-05-06', score:null, total:100,
+    types:[
+      { name:'看拼音写词语', count:5, correct:null, wrongItems:[],
+        questions:[
+          { num:1, stem:'', answer:'水墨画', userAns:null, correct:null },
+          { num:2, stem:'', answer:'梳妆', userAns:null, correct:null },
+          { num:3, stem:'', answer:'染绿', userAns:null, correct:null },
+          { num:4, stem:'', answer:'钓竿', userAns:null, correct:null },
+          { num:5, stem:'', answer:'蜻蜓', userAns:null, correct:null },
+        ]},
+      { name:'会认字选读音', count:4, correct:null, wrongItems:[],
+        questions:[
+          { num:1, stem:'染"的读音？', choices:['rǎn(A)','ruǎn(B)','lán(C)'], answer:'A', userAns:null, correct:null },
+          { num:2, stem:'碎"的读音？', choices:['suì(A)','cuì(B)','shuì(C)'], answer:'A', userAns:null, correct:null },
+          { num:3, stem:'爽"的读音？', choices:['shuǎng(A)','suǎng(B)','sǎng(C)'], answer:'A', userAns:null, correct:null },
+          { num:4, stem:'腾"的读音？', choices:['téng(A)','tén(B)','téng(C)'], answer:'A', userAns:null, correct:null },
+        ]},
+    ]},
+];
+
+function renderPapers() {
+  document.getElementById('paperList').innerHTML = papers.map(p => `
+    <div class="paper-card" onclick="showPaper('${p.name}')">
+      <div class="paper-top">
+        <div class="paper-info">
+          <div class="name">${p.name}</div>
+          <div class="meta"><span>${p.grade}</span><span>·</span><span>${p.type}</span><span>·</span><span>${p.date}</span></div>
+        </div>
+        <div class="paper-score ${p.score !== null ? 'scored' : 'unscored'}">
+          ${p.score !== null ? p.score + '分' : '未批改'}
+        </div>
+      </div>
+      <div class="paper-types">
+        ${p.types.map(t => `<span class="type-tag ${t.correct === t.count && t.correct !== null ? 'green' : ''} ${t.name.includes('AI') ? 'ai' : ''}">${t.name}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+let currentPaper = null;
+function showPaper(name) {
+  currentPaper = papers.find(p => p.name === name);
+  document.getElementById('modalTitle').textContent = currentPaper.name;
+  document.getElementById('modalScore').textContent = currentPaper.score !== null ? `成绩：${currentPaper.score}/${currentPaper.total}分` : '未批改';
+  showTypes();
+  document.getElementById('modalTypes').classList.add('show');
+}
+
+function showTypes() {
+  document.getElementById('modalQuestions').classList.remove('show');
+  setTimeout(() => { document.getElementById('modalTypes').classList.add('show'); }, 50);
+  document.getElementById('typeList').innerHTML = currentPaper.types.map((t, idx) => {
+    const status = t.correct === null ? '待批改' :
+      t.correct === t.count ? `${t.correct}/${t.count} 全对 ✅` :
+      `${t.correct}/${t.count} 错${t.wrongItems.length}处`;
+    return `<div class="type-row" onclick="showQuestions(${idx})">
+      <div class="tr-top">
+        <div class="tr-name">${t.name}</div>
+        <span class="tr-count">${t.count}题</span>
+      </div>
+      <div class="tr-detail">${status}</div>
+    </div>`;
+  }).join('');
+}
+
+function showQuestions(idx) {
+  const t = currentPaper.types[idx];
+  document.getElementById('modalTypes').classList.remove('show');
+  setTimeout(() => { document.getElementById('modalQuestions').classList.add('show'); }, 50);
+  document.getElementById('qTitle').textContent = t.name + ' · ' + t.count + '题';
+  document.getElementById('questionContent').innerHTML = t.questions.map(q => {
+    let extra = '';
+    if (q.correct === false) extra += `<div class="q-wrong">✕ 正确答案：${q.answer}</div><div class="q-user">你的答案：${q.userAns}</div>`;
+    else if (q.correct === true && q.userAns) extra += `<div class="q-answer">✓ 正确</div>`;
+    else extra += `<div class="q-answer" style="color:#f59e0b">⏳ 待批改</div>`;
+    const choices = q.choices ? '<div style="color:#6b7280;font-size:11px;margin-top:2px">' + q.choices.join(' · ') + '</div>' : '';
+    return `<div class="q-item">
+      <span class="q-num">${q.num}.</span>
+      <span class="q-text">${q.stem || q.answer}</span>
+      ${choices}
+      ${extra}
+    </div>`;
+  }).join('');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+['modalTypes','modalQuestions'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(id); });
+});
+
+renderPapers();
+</script>
+</body>
+</html>

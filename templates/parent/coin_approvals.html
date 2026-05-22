@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}AI家庭教师 — 积分审批{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="pg-top fade-in">
+  <div class="pg-top-left">
+    <span style="font-size:1.5rem;">✅</span>
+    <span class="pg-top-title">积分审批</span>
+  </div>
+  <div class="pg-top-right">
+    <a href="{{ url_for('parent.dashboard') }}" class="pg-btn outline small">← 返回</a>
+  </div>
+</div>
+
+{% if approvals %}
+  {% for app in approvals %}
+  <div class="pg-card fade-in" style="animation-delay:{{ loop.index0 * 0.05 }}s;">
+    <div class="pg-flex between">
+      <div class="pg-flex gap-3">
+        <div class="pg-avatar large">
+          {% set student = students|selectattr('id', 'equalto', app.student_id)|first if students else None %}
+          {{ student.avatar if student else '😊' }}
+        </div>
+        <div>
+          <div class="font-bold">
+            {% if student %}{{ student.name }}{% else %}学生ID: {{ app.student_id }}{% endif %}
+          </div>
+          <div class="text-sm text-muted mt-1">
+            🛒 {{ app.item_name }}
+          </div>
+          <div class="text-xs text-muted">
+            {{ app.created_at[:16] if app.created_at else '' }}
+          </div>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-lg font-bold text-danger">-{{ app.cost }}</div>
+        <div class="text-xs text-muted">积分</div>
+      </div>
+    </div>
+
+    <div class="pg-flex gap-2 mt-4">
+      <form method="POST" action="{{ url_for('parent.coin_approval_action', id=app.id, action='approve') }}" style="flex:1;">
+        <button type="submit" class="pg-btn success block small">✅ 通过</button>
+      </form>
+      <form method="POST" action="{{ url_for('parent.coin_approval_action', id=app.id, action='reject') }}" style="flex:1;">
+        <button type="submit" class="pg-btn danger block small" onclick="return confirm('确定拒绝该申请？')">❌ 拒绝</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+<div class="pg-card fade-in text-center" style="padding:40px 20px;">
+  <div style="font-size:3rem;margin-bottom:12px;">✅</div>
+  <div class="pg-card-title">暂无待审批申请</div>
+  <p class="text-muted text-sm">所有消费申请已处理完毕</p>
+  <a href="{{ url_for('parent.coin_records') }}" class="pg-btn primary small mt-4">查看积分记录 →</a>
+</div>
+{% endif %}
+
+{% endblock %}

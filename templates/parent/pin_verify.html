@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}AI家庭教师 — 家长验证{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  .pin-title { font-size:18px; font-weight:700; color:#0f172a; margin-bottom:4px; }
+  .pin-desc { font-size:12px; color:#64748b; margin-bottom:20px; }
+  .pin-dots { display:flex; justify-content:center; gap:12px; margin-bottom:24px; }
+  .pin-dot { width:14px; height:14px; border-radius:50%; border:2px solid #dce8f5; background:#fff; transition:.2s; }
+  .pin-dot.filled { border-color:#0284c7; background:#0284c7; }
+  .pin-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:240px; margin:0 auto; }
+  .pin-key {
+    width:100%; height:52px; border-radius:10px; border:1px solid #dce8f5;
+    background:#fff; font-size:20px; font-weight:500; color:#1e293b;
+    cursor:pointer; transition:.15s; display:flex; align-items:center; justify-content:center;
+  }
+  .pin-key:hover { background:#f0f7ff; border-color:#0284c7; }
+  .pin-key:active { transform:scale(0.95); }
+  .pin-key.fn-key { background:#e8f1fa; color:#64748b; font-size:16px; }
+  .pin-key.fn-key:hover { background:#dbeafe; color:#0284c7; }
+  .pin-key.submit-key { background:#0284c7; color:#fff; border-color:#0284c7; }
+  .pin-key.submit-key:hover { background:#0369a1; }
+  .pin-error { background:#fee2e2; border:1px solid #fecaca; border-radius:10px; padding:10px 14px; margin-bottom:16px; font-size:12px; color:#dc2626; display:flex; align-items:center; gap:6px; }
+  .pin-lock-msg { background:#fef3c7; border:1px solid #fde68a; border-radius:10px; padding:12px; margin-bottom:16px; font-size:12px; color:#b45309; text-align:center; }
+  .pin-attempts { font-size:11px; color:#94a3b8; text-align:center; margin-top:12px; }
+  .pin-attempts.danger { color:#dc2626; font-weight:600; }
+  .pin-forgot { font-size:11px; color:#0284c7; text-align:center; margin-top:12px; cursor:pointer; }
+  .pin-forgot:hover { text-decoration:underline; }
+  .shake { animation:shake .4s ease-in-out; }
+  .back-link { font-size:11px; color:#94a3b8; text-align:center; margin-top:16px; display:block; text-decoration:none; }
+  .back-link:hover { color:#0284c7; }
+</style>
+
+<div class="phone-frame" style="margin-top:20px;">
+  <div class="pf-status"><span>9:41</span><span>🔋</span></div>
+  <div class="pf-header"><h3>👨‍👩‍👧‍👦 家长验证</h3></div>
+  <div class="pf-body" style="text-align:center;padding-top:24px;">
+
+    <div class="pin-title">家长验证</div>
+    <div class="pin-desc">请输入 4 位 PIN 码</div>
+
+    <!-- Error message -->
+    {% if error_message %}
+    <div class="pin-error shake" id="errorMsg">❌ {{ error_message }}</div>
+    {% endif %}
+
+    <!-- Lock message -->
+    {% if locked %}
+    <div class="pin-lock-msg">🔒 由于多次输入错误，已锁定。请稍后再试或联系管理员。</div>
+    {% endif %}
+
+    <!-- PIN dots -->
+    <form method="POST" action="{{ url_for('auth.parent_login') }}" id="pinForm">
+      <div class="pin-dots" id="pinDots">
+        {% for i in range(4) %}
+        <div class="pin-dot {% if pin_value and pin_value|length > i %}filled{% endif %}" data-index="{{ i }}"></div>
+        {% endfor %}
+      </div>
+
+      <input type="hidden" name="pin" id="pinInput" value="{{ pin_value or '' }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token or '' }}">
+
+      <!-- PIN keypad -->
+      <div class="pin-grid">
+        <button type="button" class="pin-key" onclick="pressKey('1')">1</button>
+        <button type="button" class="pin-key" onclick="pressKey('2')">2</button>
+        <button type="button" class="pin-key" onclick="pressKey('3')">3</button>
+        <button type="button" class="pin-key" onclick="pressKey('4')">4</button>
+        <button type="button" class="pin-key" onclick="pressKey('5')">5</button>
+        <button type="button" class="pin-key" onclick="pressKey('6')">6</button>
+        <button type="button" class="pin-key" onclick="pressKey('7')">7</button>
+        <button type="button" class="pin-key" onclick="pressKey('8')">8</button>
+        <button type="button" class="pin-key" onclick="pressKey('9')">9</button>
+        <button type="button" class="pin-key fn-key" onclick="clearPin()">⌫</button>
+        <button type="button" class="pin-key" onclick="pressKey('0')">0</button>
+        <button type="submit" class="pin-key submit-key">↵</button>
+      </div>
+    </form>
+
+    <!-- Attempts remaining -->
+    {% if attempts_left is defined and not locked %}
+    <div class="pin-attempts {% if attempts_left <= 2 %}danger{% endif %}">
+      {% if attempts_left >= 0 %}
+        剩余尝试次数：{{ attempts_left }} / 5
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Forgot PIN -->
+    <div class="pin-forgot" onclick="alert('请联系管理员重置PIN码')">忘记 PIN 码？</div>
+
+    <a href="{{ url_for('auth.entry') }}" class="back-link">← 返回首页</a>
+
+  </div><!-- /pf-body -->
+  <div class="pf-label">家长验证 · 安全访问</div>
+</div><!-- /phone-frame -->
+
+<script>
+  let pinValue = '{{ pin_value or "" }}';
+
+  function updatePinDots() {
+    const dots = document.querySelectorAll('#pinDots .pin-dot');
+    const input = document.getElementById('pinInput');
+    dots.forEach(function(dot, i) {
+      dot.classList.toggle('filled', i < pinValue.length);
+    });
+    if (input) input.value = pinValue;
+  }
+
+  function pressKey(key) {
+    if (pinValue.length >= 4) return;
+    pinValue += key;
+    updatePinDots();
+    if (pinValue.length === 4) {
+      document.getElementById('pinForm').submit();
+    }
+  }
+
+  function clearPin() {
+    pinValue = pinValue.slice(0, -1);
+    updatePinDots();
+  }
+
+  // Shake + remove error on input
+  document.addEventListener('DOMContentLoaded', function() {
+    updatePinDots();
+    var err = document.getElementById('errorMsg');
+    if (err) {
+      setTimeout(function() { err.classList.remove('shake'); }, 500);
+    }
+  });
+</script>
+{% endblock %}

@@ -1,449 +1,369 @@
 {% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
 {% block title %}AI家庭教师 — 家长中心{% endblock %}
 
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
 {% block content %}
-<div class="pg-top fade-in">
-  <div class="pg-top-left">
-    <span style="font-size:1.5rem;">👨‍👩‍👧‍👦</span>
-    <span class="pg-top-title">家长中心</span>
-  </div>
-  <div class="pg-top-right">
-    <span class="text-muted text-sm">{% if students %}{{ students|length }}个孩子{% endif %}</span>
-  </div>
-</div>
-
-<div class="pg-card fade-in" style="animation-delay:0.05s;">
-  <div style="font-size:1.2rem;font-weight:700;margin-bottom:6px;">👋 欢迎回来</div>
-  <p class="text-muted text-sm">
-    管理孩子的学习计划、查看报告、配置各科学习内容
-  </p>
-</div>
-
-<div class="pg-flex wrap gap-3 mb-4 fade-in" style="animation-delay:0.1s;">
-  <div class="pg-card" style="flex:1;min-width:100px;text-align:center;margin-bottom:0;">
-    <div class="text-lg font-bold text-accent">{{ students|length }}</div>
-    <div class="text-xs text-muted mt-1">孩子数</div>
-  </div>
-  <div class="pg-card" style="flex:1;min-width:100px;text-align:center;margin-bottom:0;">
-    <div class="text-lg font-bold text-success">{{ total_practice_today }}</div>
-    <div class="text-xs text-muted mt-1">今日练习</div>
-  </div>
-  <div class="pg-card" style="flex:1;min-width:100px;text-align:center;margin-bottom:0;">
-    <div class="text-lg font-bold text-gold">{{ total_coins_used }}</div>
-    <div class="text-xs text-muted mt-1">今日消费</div>
-  </div>
-  <div class="pg-card" style="flex:1;min-width:100px;text-align:center;margin-bottom:0;">
-    <div class="text-lg font-bold text-danger">{{ pending_approvals }}</div>
-    <div class="text-xs text-muted mt-1">待审批</div>
-  </div>
-</div>
-
-<!-- 积分栏 -->
-<a href="{{ url_for('parent.coin_overview') }}" style="text-decoration:none;display:block;margin-bottom:16px;">
-<div class="coin-bar fade-in" style="animation-delay:0.12s;">
-  <div class="coin-left">
-    <div class="coin-icon">⭐</div>
-    <div class="coin-info">
-      <div class="total">{{ total_coin_balance }} <span>分</span></div>
-      <div class="today">待审批 <span class="up">{{ pending_approvals }}</span></div>
-    </div>
-  </div>
-  <div class="coin-right">管理 →</div>
-</div>
-</a>
-
-<!-- ====== 公共模块 + 科目分类 6入口 ====== -->
-<div class="pg-grid c2 pg-grid-dashboard fade-in" style="animation-delay:0.15s;">
-
-  <!-- 公共模块：学生管理 -->
-  <a href="{{ url_for('parent.students') }}" class="dash-card">
-    <div class="dash-card-icon">👥</div>
-    <div class="dash-card-title">学生管理</div>
-    <div class="dash-card-brief">添加、编辑或删除学生账号</div>
-    <div class="dash-card-arrow">&rarr;</div>
-  </a>
-
-  <!-- 公共模块：学习报告 -->
-  <a href="javascript:void(0)" class="dash-card" onclick="showSubjectPicker('report')" style="cursor:pointer;">
-    <div class="dash-card-icon">📊</div>
-    <div class="dash-card-title">学习报告</div>
-    <div class="dash-card-brief">查看各科进度与正确率</div>
-    <div class="dash-card-arrow">&rarr;</div>
-  </a>
-
-  <!-- 公共模块：积分管理 -->
-  <a href="{{ url_for('parent.coin_overview') }}" class="dash-card">
-    <div class="dash-card-icon">💰</div>
-    <div class="dash-card-title">积分管理</div>
-    <div class="dash-card-brief">查看积分流水与审批</div>
-    <div class="dash-card-arrow">&rarr;</div>
-  </a>
-
-  <!-- 科目：语文管理 -->
-  <a href="javascript:void(0)" class="dash-card subject-card" onclick="showSubjectPicker('chinese')" style="cursor:pointer;">
-    <div class="dash-card-icon">📖</div>
-    <div class="dash-card-title">语文管理</div>
-    <div class="dash-card-brief">字词管理、题库审查、练习计划</div>
-    <div class="dash-card-arrow">&rarr;</div>
-  </a>
-
-  <!-- 科目：数学管理（占位） -->
-  <a href="javascript:void(0)" class="dash-card subject-card" onclick="showComingSoon(this)" style="cursor:pointer;opacity:0.6;">
-    <div class="dash-card-icon">🔢</div>
-    <div class="dash-card-title">数学管理</div>
-    <div class="dash-card-brief">即将上线</div>
-    <div class="dash-card-arrow" style="color:#ccc;">&rarr;</div>
-  </a>
-
-  <!-- 科目：英语管理（占位） -->
-  <a href="javascript:void(0)" class="dash-card subject-card" onclick="showComingSoon(this)" style="cursor:pointer;opacity:0.6;">
-    <div class="dash-card-icon">🔤</div>
-    <div class="dash-card-title">英语管理</div>
-    <div class="dash-card-brief">即将上线</div>
-    <div class="dash-card-arrow" style="color:#ccc;">&rarr;</div>
-  </a>
-
-</div>
-
-<!-- 学习日历 -->
-<div class="section-title fade-in" style="animation-delay:0.2s;">
-  <span>📅 学习日历</span>
-  <span class="more">查看全部 →</span>
-</div>
-
-<div class="calendar fade-in" style="animation-delay:0.25s;" id="calendar"></div>
-
-<!-- 学生选择弹窗 -->
-<div class="modal-overlay" id="studentModal">
-  <div class="modal-box">
-    <div class="pg-flex between" style="margin-bottom:14px;">
-      <div class="modal-title" id="modalTitle">👤 选择学生</div>
-      <span onclick="document.getElementById('studentModal').classList.remove('active');" style="cursor:pointer;font-size:1.3rem;">&times;</span>
-    </div>
-    {% for s in students %}
-    <a href="javascript:void(0)" class="student-option" data-student-id="{{ s.id }}" data-student-name="{{ s.name }}" onclick="selectStudent(this)">
-      <span class="student-avatar">{{ s.avatar or '😊' }}</span> {{ s.name }} · {{ s.grade or '' }}
-    </a>
-    {% endfor %}
-  </div>
-</div>
-
 <style>
-  .dash-card {
-    display: flex; flex-direction: column;
-    background: #ffffff; border-radius: 16px; padding: 20px;
-    box-shadow: 0 2px 12px rgba(108, 99, 255, 0.06);
-    transition: all 0.2s ease; text-decoration: none; color: #2c2c2c;
-    position: relative; border: 1px solid transparent;
+  /* ====== 手机框架容器 ====== */
+  .phone-frame {
+    width: 100%; max-width: 400px; margin: 0 auto;
+    background: linear-gradient(180deg, #f0f7ff, #e8f1fa);
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid #dce8f5;
+    box-shadow: 0 8px 32px rgba(2,132,199,.12);
   }
-  .dash-card:hover {
-    box-shadow: 0 4px 20px rgba(108, 99, 255, 0.10);
-    border-color: #e8e6ff; transform: translateY(-2px); text-decoration: none;
+  .pf-status {
+    display: flex; justify-content: space-between;
+    padding: 10px 16px 0; font-size: 10px; color: #94a3b8;
   }
-  .dash-card-icon { font-size: 2rem; margin-bottom: 8px; }
-  .dash-card-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
-  .dash-card-brief { font-size: 0.8rem; color: #888; flex: 1; }
-  .dash-card-arrow { align-self: flex-end; font-size: 1.1rem; color: #6c63ff; margin-top: 8px; }
-
-  @media (min-width: 375px) and (max-width: 599px) {
-    .pg-grid-dashboard { grid-template-columns: repeat(2, 1fr); }
+  .pf-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 16px; border-bottom: 1px solid #e8f1fa;
   }
-  @media (min-width: 600px) {
-    .pg-grid-dashboard { grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  }
-  @media (max-width: 374px) {
-    .pg-grid-dashboard { grid-template-columns: 1fr; }
+  .pf-header h3 { font-size: 15px; font-weight: 600; color: #0f172a; margin: 0; }
+  .pf-body { padding: 10px 16px 16px; }
+  .pf-label {
+    font-size: 10px; color: #94a3b8; text-align: center;
+    padding: 4px 0 6px; border-top: 1px solid #e8f1fa;
   }
 
-  .modal-overlay {
-    display: none; position: fixed; top:0; left:0; width:100%; height:100%;
-    background: rgba(0,0,0,0.4); z-index: 1000;
-    justify-content: center; align-items: center;
-  }
-  .modal-overlay.active { display: flex; }
-  .modal-box {
-    background: #fff; border-radius: 16px; padding: 24px; max-width: 360px; width: 90%;
-  }
-  .modal-title { font-size: 1.1rem; font-weight: 700; }
-  .student-option {
-    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
-    border-radius: 10px; cursor: pointer; transition: background 0.1s;
-    text-decoration: none; color: #2c2c2c; font-weight: 500;
-  }
-  .student-option:hover { background: #f5f2f0; }
-</style>
-<style>
+  /* ====== 积分栏 ====== */
   .coin-bar {
-    background: linear-gradient(135deg,#1e3a5f,#2d1b4e);
-    border:1px solid rgba(59,130,246,.2);
-    border-radius:14px;
-    padding:16px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    cursor:pointer;
-    transition:.2s;
-    color:#e2e8f0;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    border-radius: 14px; padding: 14px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; transition: .2s; margin-bottom: 16px;
+    color: #1e293b; text-decoration: none;
+    box-shadow: 0 4px 16px rgba(245,158,11,.25);
   }
-  .coin-bar:hover {
-    background: linear-gradient(135deg,#1e3f69,#331e59);
-    border-color:#3b82f6;
-  }
-  .coin-left {
-    display:flex;
-    align-items:center;
-    gap:14px;
-  }
+  .coin-bar:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(245,158,11,.35); }
+  .coin-left { display: flex; align-items: center; gap: 12px; }
   .coin-icon {
-    width:44px;
-    height:44px;
-    background:linear-gradient(135deg,#f59e0b,#eab308);
-    border-radius:50%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:22px;
-    box-shadow:0 4px 12px rgba(245,158,11,.2);
+    width: 40px; height: 40px; background: rgba(255,255,255,.35);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
   }
-  .coin-info .total {
-    font-size:26px;
-    font-weight:700;
-    color:#fbbf24;
-    line-height:1.2;
+  .coin-info .total { font-size: 24px; font-weight: 700; color: #1e293b; line-height: 1.2; }
+  .coin-info .total span { font-size: 12px; opacity: .6; font-weight: 400; }
+  .coin-info .today { font-size: 11px; color: #1e293b; opacity: .7; margin-top: 1px; }
+  .coin-info .today .up { color: #065f46; font-weight: 600; }
+  .coin-right { display: flex; align-items: center; gap: 4px; color: #1e293b; opacity: .6; font-size: 11px; }
+
+  /* ====== 多子头像栏 ====== */
+  .child-bar {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+    overflow-x: auto; padding-bottom: 4px;
   }
-  .coin-info .total span {
-    font-size:13px;
-    color:#fbbf24;
-    opacity:.6;
-    font-weight:400;
+  .child-bar::-webkit-scrollbar { display: none; }
+  .child-card {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; transition: .2s; flex-shrink: 0;
+    padding: 6px 10px; border-radius: 12px; border: 2px solid transparent;
   }
-  .coin-info .today {
-    font-size:12px;
-    color:#94a3b8;
-    margin-top:2px;
+  .child-card:hover { background: #f0f7ff; }
+  .child-card.active { background: #f0f7ff; border-color: #0284c7; }
+  .child-card.inactive { opacity: .45; }
+  .child-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; background: #dbeafe; color: #0284c7;
+    transition: .2s;
   }
-  .coin-info .today .up {
-    color:#22c55e;
-    font-weight:600;
+  .child-card.active .child-avatar { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #0284c7; }
+  .child-name { font-size: 10px; color: #64748b; font-weight: 500; }
+  .child-add {
+    width: 44px; height: 44px; border-radius: 50%; border: 2px dashed #dce8f5;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #94a3b8; cursor: pointer; transition: .2s;
+    flex-shrink: 0;
   }
-  .coin-right {
-    display:flex;
-    align-items:center;
-    gap:6px;
-    color:#6b7280;
-    font-size:12px;
+  .child-add:hover { border-color: #0284c7; color: #0284c7; background: #f0f7ff; }
+
+  /* ====== 快速入口网格 ====== */
+  .quick-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px;
   }
-  .calendar {
-    background:#1a1f2e;
-    border:1px solid #2a3148;
-    border-radius:14px;
-    padding:16px;
-    margin-bottom:24px;
+  .quick-item {
+    background: #ffffff; border: 1px solid #dce8f5; border-radius: 12px;
+    padding: 16px 6px; text-align: center; cursor: pointer; transition: .2s;
+    text-decoration: none; color: #1e293b; display: block;
   }
-  .cal-header {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:14px;
+  .quick-item:hover { background: #f8fbff; border-color: #0284c7; transform: translateY(-2px); }
+  .quick-item .qi-icon { font-size: 22px; margin-bottom: 4px; }
+  .quick-item .qi-label { font-size: 10px; color: #64748b; font-weight: 500; }
+  .quick-item.dimmed { opacity: .5; }
+  .quick-item.dimmed .qi-icon { filter: grayscale(1); }
+  .quick-item.dimmed .qi-label { color: #94a3b8; }
+  .quick-item.report {
+    background: linear-gradient(135deg, #dbeafe, #e0f2fe);
+    border-color: #93c5fd;
   }
-  .cal-header .month {
-    font-size:15px;
-    font-weight:600;
-    color:#f1f5f9;
+  .quick-item.report .qi-label { color: #0284c7; font-weight: 600; }
+
+  /* ====== 今日待办 ====== */
+  .today-card {
+    background: #ffffff; border: 1px solid #dce8f5; border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 16px;
   }
-  .cal-nav {
-    display:flex;
-    gap:8px;
+  .today-card .tc-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
   }
-  .cal-nav .nav-btn {
-    width:28px;
-    height:28px;
-    background:#1e2538;
-    border:1px solid #2a3148;
-    border-radius:8px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:12px;
-    color:#6b7280;
-    cursor:pointer;
-    transition:.2s;
+  .today-card .tc-header h3 { font-size: 13px; font-weight: 600; margin: 0; }
+  .today-card .tc-header .tc-status {
+    font-size: 10px; color: #16a34a; background: rgba(34,197,94,.12);
+    padding: 2px 10px; border-radius: 8px;
   }
-  .cal-nav .nav-btn:hover {
-    color:#e2e8f0;
-    border-color:#3b82f6;
+  .tc-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 0;
+    border-bottom: 1px solid #f0f7ff; cursor: pointer; transition: .2s;
   }
-  .cal-weekdays {
-    display:grid;
-    grid-template-columns:repeat(7,1fr);
-    text-align:center;
-    font-size:10px;
-    color:#6b7280;
-    margin-bottom:8px;
+  .tc-item:last-child { border: none; }
+  .tc-item:hover { background: #f0f7ff; margin: 0 -16px; padding: 8px 16px; border-radius: 8px; }
+  .tc-item .tc-type {
+    font-size: 9px; padding: 2px 8px; border-radius: 10px;
+    background: #f0f7ff; color: #64748b; flex-shrink: 0; font-weight: 500;
   }
-  .cal-grid {
-    display:grid;
-    grid-template-columns:repeat(7,1fr);
-    gap:4px;
+  .tc-item .tc-type.lang { background: rgba(34,197,94,.12); color: #16a34a; }
+  .tc-item .tc-type.math { background: rgba(59,130,246,.12); color: #0284c7; }
+  .tc-item .tc-type.eng { background: rgba(234,179,8,.12); color: #eab308; }
+  .tc-item .tc-name { flex: 1; font-size: 12px; color: #1e293b; }
+  .tc-item .tc-arrow { color: #cbd5e1; font-size: 11px; }
+
+  /* ====== 学科掌握 ====== */
+  .section-title {
+    font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
   }
-  .cal-day {
-    aspect-ratio:1;
-    background:#1e2538;
-    border-radius:8px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    font-size:11px;
-    color:#94a3b8;
-    cursor:pointer;
-    transition:.2s;
-    position:relative;
-    gap:2px;
+  .section-title .more { font-size: 11px; color: #0284c7; cursor: pointer; }
+  .subject-grid { display: flex; gap: 10px; margin-bottom: 20px; }
+  .subject-card {
+    flex: 1; background: #ffffff; border: 1px solid #dce8f5; border-radius: 14px;
+    padding: 14px 8px; text-align: center; cursor: pointer; transition: .2s;
   }
-  .cal-day:hover {
-    background:#1f2937;
+  .subject-card:hover { background: #f8fbff; transform: translateY(-2px); border-color: #0284c7; }
+  .subject-card .subj-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; margin: 0 auto 6px;
   }
-  .cal-day .date-num {
-    font-weight:500;
-    font-size:11px;
+  .subject-card .subj-icon.chinese { background: rgba(34,197,94,.12); }
+  .subject-card .subj-icon.math { background: rgba(59,130,246,.12); }
+  .subject-card .subj-icon.english { background: rgba(234,179,8,.12); }
+  .subject-card .subj-icon.report { background: rgba(167,139,250,.12); }
+  .subject-card .subj-name { font-size: 12px; font-weight: 600; margin-bottom: 2px; color: #1e293b; }
+  .subject-card .subj-desc { font-size: 9px; color: #94a3b8; }
+  .subject-card.dimmed { opacity: .45; }
+  .subject-card.dimmed:hover { transform: none; border-color: #dce8f5; }
+
+  /* ====== 日历小控件 ====== */
+  .mini-cal {
+    background: #ffffff; border: 1px solid #dce8f5; border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 0;
   }
-  .cal-day .subj-badges {
-    display:flex;
-    gap:2px;
+  .mini-cal .cal-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
   }
-  .cal-day .subj-badge {
-    width:6px;
-    height:6px;
-    border-radius:50%;
-    background:#374151;
+  .mini-cal .cal-header .month { font-size: 13px; font-weight: 600; color: #1e293b; }
+  .mini-cal .cal-days {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+    text-align: center; font-size: 9px;
   }
-  .cal-day .subj-badge.done {
-    background:#22c55e;
-    box-shadow:0 0 6px rgba(34,197,94,.3);
+  .mini-cal .cal-days .wd { color: #94a3b8; padding: 4px 0; }
+  .mini-cal .cal-days .day {
+    padding: 4px 0; border-radius: 6px; color: #64748b; cursor: pointer;
+    position: relative;
   }
-  .cal-day.today {
-    background:#1e3a5f;
-    border:1px solid #3b82f6;
+  .mini-cal .cal-days .day.today { background: #dbeafe; color: #0284c7; font-weight: 600; }
+  .mini-cal .cal-days .day .dot {
+    width: 4px; height: 4px; border-radius: 50%; background: #16a34a;
+    margin: 1px auto 0;
   }
-  .cal-day.today .date-num {
-    color:#60a5fa;
-    font-weight:700;
+  .mini-cal .cal-days .day.other { color: #cbd5e1; }
+
+  /* ====== 骨架屏 ====== */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
   }
-  .cal-day.other-month {
-    opacity:.3;
+  .skeleton {
+    background: linear-gradient(90deg, #e8f1fa 25%, #f0f7ff 50%, #e8f1fa 75%);
+    background-size: 200% 100%; animation: shimmer 1.5s infinite;
+    border-radius: 4px; display: inline-block;
   }
-  .cal-day.sun .date-num {
-    color:#6b7280;
+  .skel-bar { height: 16px; width: 100%; margin-bottom: 8px; }
+  .skel-circle { width: 44px; height: 44px; border-radius: 50%; }
+  .skel-card { height: 60px; width: 100%; border-radius: 12px; margin-bottom: 8px; }
+  .skel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .skel-grid .skel-item { height: 56px; border-radius: 12px; }
+
+  /* ====== 动画 ====== */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn .35s ease-out both; }
+
+  /* ====== 响应式 ====== */
+  @media (max-width: 420px) {
+    .quick-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .subject-grid { gap: 6px; }
   }
 </style>
 
-<script>
-var pendingSubject = '';
+<div class="phone-frame">
+  <!-- 状态栏 -->
+  <div class="pf-status">
+    <span>9:41</span>
+    <span>📶 🔋</span>
+  </div>
 
-function showSubjectPicker(subject) {
-  pendingSubject = subject;
-  if (subject === 'chinese') {
-    document.getElementById('modalTitle').textContent = '📖 选择学生 — 语文管理';
-  } else if (subject === 'report') {
-    document.getElementById('modalTitle').textContent = '📊 选择学生 — 学习报告';
-  }
-  document.getElementById('studentModal').classList.add('active');
-}
-
-function selectStudent(el) {
-  var sid = el.dataset.studentId;
-  document.getElementById('studentModal').classList.remove('active');
-  if (pendingSubject === 'chinese') {
-    window.location.href = '/parent/chinese/' + sid + '/';
-  } else if (pendingSubject === 'report') {
-    window.location.href = '{{ url_for("parent.reports") }}?student_id=' + sid;
-  }
-  pendingSubject = '';
-}
-
-function showComingSoon(el) {
-  alert('该科目管理功能正在开发中');
-}
-
-function showStudentPicker() {
-  document.getElementById('modalTitle').textContent = '🎯 选择学生 — 出题设置';
-  document.getElementById('studentModal').classList.add('active');
-  pendingSubject = 'settings';
-  // Override selectStudent for this case
-  var origSelect = selectStudent;
-  window.selectStudent = function(el) {
-    var sid = el.dataset.studentId;
-    document.getElementById('studentModal').classList.remove('active');
-    window.location.href = '/parent/settings/' + sid;
-    pendingSubject = '';
-    window.selectStudent = origSelect;
-  };
-}
-</script>
-<script>
-function renderCalendar() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth();
-  const today = now.getDate();
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const prevMonthDays = new Date(year, month, 0).getDate();
-
-  let dayCells = [];
-
-  const startOffset = firstDay;
-  for (let i = prevMonthDays - startOffset + 1; i <= prevMonthDays; i++) {
-    dayCells.push({ day: i, other: true });
-  }
-
-  for (let i = 1; i <= daysInMonth; i++) {
-    dayCells.push({ day: i, other: false });
-  }
-
-  let nextDay = 1;
-  while (dayCells.length < 42) {
-    dayCells.push({ day: nextDay++, other: true });
-  }
-
-  const practiceDates = new Set({{ practice_dates | tojson }});
-
-  const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-  let html = `
-    <div class="cal-header">
-      <span class="month">${year}年${month+1}月</span>
-      <div class="cal-nav">
-        <div class="nav-btn">‹</div>
-        <div class="nav-btn">›</div>
-      </div>
+  <!-- 顶部导航 -->
+  <div class="pf-header">
+    <h3>家长中心</h3>
+    <div style="display:flex;gap:8px;">
+      <a href="{{ url_for('parent.students') }}" class="icon-btn" title="学生管理" style="width:32px;height:32px;background:#f0f7ff;border:1px solid #dce8f5;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;text-decoration:none;transition:.2s;">👥</a>
+      <a href="#" class="icon-btn" title="通知" style="width:32px;height:32px;background:#f0f7ff;border:1px solid #dce8f5;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;text-decoration:none;transition:.2s;">🔔</a>
     </div>
-    <div class="cal-weekdays">
-      ${weekDays.map(d => `<span>${d}</span>`).join('')}
+  </div>
+
+  <div class="pf-body">
+
+    <!-- 骨架屏（显示 500ms 后隐藏） -->
+    <div id="skeletonLoader" class="fade-in">
+      <div class="skel-bar skeleton" style="height:60px;border-radius:14px;"></div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;">
+        <div class="skel-circle skeleton"></div>
+        <div class="skel-circle skeleton"></div>
+        <div class="skel-circle skeleton" style="opacity:.5;"></div>
+      </div>
+      <div class="skel-grid">
+        <div class="skel-item skeleton"></div>
+        <div class="skel-item skeleton"></div>
+        <div class="skel-item skeleton"></div>
+        <div class="skel-item skeleton"></div>
+      </div>
+      <div class="skel-card skeleton"></div>
     </div>
-    <div class="cal-grid">
-  `;
 
-  dayCells.forEach((cell, idx) => {
-    const isToday = !cell.other && cell.day === today;
-    const isSun = idx % 7 === 0;
-    const hasPractice = !cell.other && practiceDates.has(cell.day);
-    const badgeHtml = hasPractice ? `
-      <div class="subj-badges">
-        <span class="subj-badge done"></span>
-      </div>
-    ` : '';
-    html += `
-      <div class="cal-day ${cell.other ? 'other-month' : ''} ${isToday ? 'today' : ''} ${isSun ? 'sun' : ''}">
-        <span class="date-num">${cell.day}</span>
-        ${badgeHtml}
-      </div>
-    `;
-  });
+    <!-- 真实内容（默认隐藏，骨架屏隐藏后显示） -->
+    <div id="realContent" style="display:none;">
 
-  html += '</div>';
-  document.getElementById('calendar').innerHTML = html;
-}
-renderCalendar();
+      <!-- ⭐ 积分栏 -->
+      <a href="{{ url_for('parent.coin_overview') }}" class="coin-bar fade-in">
+        <div class="coin-left">
+          <div class="coin-icon">⭐</div>
+          <div class="coin-info">
+            <div class="total">{{ total_coin_balance }} <span>分</span></div>
+            <div class="today">
+              {% if today_coins_earned > 0 %}今日 <span class="up">+{{ today_coins_earned }}</span>{% endif %}
+              {% if week_coins > 0 %} · 本周 <span class="up">+{{ week_coins }}</span>{% endif %}
+              {% if pending_approvals > 0 %} · 待审批 <span class="up">{{ pending_approvals }}</span>{% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="coin-right">详情 →</div>
+      </a>
+
+      <!-- 👤 多子头像 -->
+      <div class="child-bar fade-in" style="animation-delay:0.04s;">
+        {% for s in students[:3] %}
+        <div class="child-card {% if loop.first %}active{% elif loop.index > 1 %}inactive{% endif %}"
+             onclick="location.href='{{ url_for('chinese.dashboard', student_id=s.id) }}'">
+          <div class="child-avatar">{{ s.avatar or '😊' }}</div>
+          <span class="child-name">{{ s.name }}</span>
+        </div>
+        {% endfor %}
+        <a href="{{ url_for('parent.students') }}" class="child-add">+</a>
+      </div>
+
+      <!-- 📚 快捷学科入口 -->
+      <div class="quick-grid fade-in" style="animation-delay:0.07s;">
+        <a href="{{ url_for('chinese.dashboard', student_id=students[0].id) if students else '#' }}" class="quick-item">
+          <div class="qi-icon">📝</div>
+          <div class="qi-label">语文</div>
+        </a>
+        <a href="#" class="quick-item dimmed">
+          <div class="qi-icon">🔢</div>
+          <div class="qi-label">数学</div>
+        </a>
+        <a href="#" class="quick-item dimmed">
+          <div class="qi-icon">🔤</div>
+          <div class="qi-label">英语</div>
+        </a>
+        <a href="{{ url_for('parent.reports') }}" class="quick-item report">
+          <div class="qi-icon">📊</div>
+          <div class="qi-label">综合报告</div>
+        </a>
+      </div>
+
+      <!-- 📋 今日待办 -->
+      <div class="today-card fade-in" style="animation-delay:0.1s;">
+        <div class="tc-header">
+          <h3>📋 今日待办</h3>
+          <span class="tc-status">{% if today_schedules %}进行中{% else %}空闲{% endif %}</span>
+        </div>
+        {% if today_schedules %}
+          {% for item in today_schedules %}
+          <div class="tc-item" onclick="location.href='{{ url_for('chinese.papers', student_id=item.student_id if item.student_id else 1) }}'">
+            <span class="tc-type {% if item.subject == 'chinese' %}lang{% elif item.subject == 'math' %}math{% else %}eng{% endif %}">
+              {{ {'chinese':'语文','math':'数学','english':'英语'}.get(item.subject, item.subject) }}
+            </span>
+            <span class="tc-name">{{ item.title }}</span>
+            <span class="tc-arrow">→</span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="tc-item" style="opacity:.5;cursor:default;">
+            <span class="tc-name">今日暂无练习安排</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- 📖 学科掌握 -->
+      <div class="section-title fade-in" style="animation-delay:0.13s;">
+        <span>📖 学科掌握</span>
+        <span class="more" onclick="location.href='{{ url_for('chinese.reports', student_id=students[0].id) if students else '#' }}'">全部 →</span>
+      </div>
+
+      <div class="subject-grid fade-in" style="animation-delay:0.16s;">
+        <div class="subject-card" onclick="location.href='{{ url_for('chinese.dashboard', student_id=students[0].id) if students else '#' }}'">
+          <div class="subj-icon chinese">📝</div>
+          <div class="subj-name">语文</div>
+          <div class="subj-desc">{% if chinese_mastery and chinese_mastery.accuracy %}✅ {{ chinese_mastery.accuracy }}%{% else %}暂无数据{% endif %}</div>
+        </div>
+        <div class="subject-card dimmed">
+          <div class="subj-icon math">🔢</div>
+          <div class="subj-name" style="color:#94a3b8">数学</div>
+          <div class="subj-desc">建设中</div>
+        </div>
+        <div class="subject-card dimmed">
+          <div class="subj-icon english">🔤</div>
+          <div class="subj-name" style="color:#94a3b8">英语</div>
+          <div class="subj-desc">建设中</div>
+        </div>
+        <div class="subject-card" onclick="location.href='{{ url_for('parent.reports') }}'">
+          <div class="subj-icon report">📊</div>
+          <div class="subj-name">综合报告</div>
+          <div class="subj-desc">查看详情</div>
+        </div>
+      </div>
+
+    </div><!-- /realContent -->
+  </div><!-- /pf-body -->
+
+  <div class="pf-label">家长端 · AI家庭教师</div>
+</div><!-- /phone-frame -->
+
+<script>
+// ===== 骨架屏切换 =====
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    var skel = document.getElementById('skeletonLoader');
+    var real = document.getElementById('realContent');
+    if (skel) skel.style.display = 'none';
+    if (real) real.style.display = 'block';
+  }, 500);
+});
 </script>
 {% endblock %}

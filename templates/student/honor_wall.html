@@ -1,0 +1,132 @@
+{% extends "pad_base.html" %}
+{% block page_id %}honor_wall{% endblock %}
+
+{% block title %}AI家庭教师 — 荣誉墙{% endblock %}
+{% block content %}
+
+    <!-- Student Profile Summary -->
+    <div class="pg-card" style="text-align:center;">
+      <div class="pg-avatar large" style="margin:0 auto 8px;width:60px;height:60px;font-size:1.8rem;">
+        {{ student.avatar or '😊' }}
+      </div>
+      <div style="font-weight:700;font-size:1.05rem;">{{ student.name }}</div>
+      <div style="font-size:0.8rem;color:#888;margin:2px 0 8px;">{{ student.grade or '未设置年级' }}</div>
+      {% set earned_ids = earned_titles.keys()|list if earned_titles is mapping else [] %}
+      <div class="pg-flex center gap-2" style="gap:4px;">
+        <span class="pg-badge primary">🏅 {{ earned_ids|length }} 个称号</span>
+        <span class="pg-badge success">🪙 {{ student.coins or 0 }} 积分</span>
+      </div>
+    </div>
+
+    <!-- Current Displayed Titles Grid -->
+    <div class="pg-card-title" style="padding:0 4px;">已获得的称号</div>
+
+    <div class="pg-grid c2">
+      {% if earned_titles %}
+        {% if earned_titles is mapping %}
+          {% for title_id, st in earned_titles.items() %}
+            {% set info = all_titles.get(title_id, {}) %}
+            <div class="honor-card fade-in" style="animation-delay:{{ loop.index * 0.05 }}s;">
+              <div style="font-size:2.5rem;">{{ info.get('icon', '🏅') }}</div>
+              <div style="font-weight:700;font-size:0.95rem;margin:4px 0 2px;">{{ info.get('name', title_id) }}</div>
+              {% if st.earned_at %}
+                <div style="font-size:0.7rem;color:#aaa;">{{ st.earned_at.strftime('%Y-%m-%d') if st.earned_at is not string else st.earned_at }}</div>
+              {% endif %}
+              <div class="pg-badge gray" style="margin-top:4px;">{{ info.get('category', '通用') }}</div>
+            </div>
+          {% endfor %}
+        {% else %}
+          {% for title in earned_titles %}
+            <div class="honor-card fade-in" style="animation-delay:{{ loop.index * 0.05 }}s;">
+              <div style="font-size:2.5rem;">{{ title.icon }}</div>
+              <div style="font-weight:700;font-size:0.95rem;margin:4px 0 2px;">{{ title.name }}</div>
+              <div style="font-size:0.7rem;color:#aaa;">{{ title.earned_at }}</div>
+              <div class="pg-badge gray" style="margin-top:4px;">{{ title.category }}</div>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% else %}
+        <div class="pg-card" style="grid-column:1/-1;text-align:center;color:#aaa;padding:32px;">
+          <div style="font-size:3rem;margin-bottom:8px;">🏆</div>
+          <div>还没有获得称号</div>
+          <div style="font-size:0.8rem;">努力学习获取更多称号吧！</div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Bottom link -->
+    <div style="text-align:center;margin-top:8px;">
+      <a href="{{ url_for('student.honor_list') }}" class="pg-btn outline small">📋 查看全部称号</a>
+    </div>
+
+
+
+<!-- PAD VIEW (600px)                                              -->
+<div class="frame-label" style="margin-top:32px;">📱 平板视图 · 600px</div>
+
+    <!-- Header -->
+    <div class="pg-top">
+      <div class="pg-top-left">
+        <a href="{{ url_for('student.home') }}" style="font-size:1.2rem;margin-right:8px;">‹</a>
+        <span class="pg-top-title">🏆 荣誉墙</span>
+      </div>
+      <div class="pg-top-right">
+        <a href="{{ url_for('student.honor_list') }}" class="pg-btn secondary small">📋 查看全部称号</a>
+      </div>
+    </div>
+
+    <!-- Profile + Stats -->
+    <div class="pg-card">
+      <div class="pg-flex">
+        <div class="pg-avatar large" style="width:64px;height:64px;font-size:2rem;">
+          {{ student.avatar or '😊' }}
+        </div>
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:1.15rem;">{{ student.name }}</div>
+          <div style="font-size:0.85rem;color:#888;">{{ student.grade or '未设置年级' }}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="pg-badge primary" style="margin-bottom:4px;">🏅 {{ earned_ids|length }} 个称号</div>
+          <div class="pg-badge success">🪙 {{ student.coins or 0 }} 积分</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pg-card-title">🏅 已获得的称号</div>
+
+    <div class="pg-grid c3">
+      {% if earned_titles %}
+        {% if earned_titles is mapping %}
+          {% for title_id, st in earned_titles.items() %}
+            {% set info = all_titles.get(title_id, {}) %}
+            <div class="honor-card fade-in" style="animation-delay:{{ loop.index * 0.05 }}s;">
+              <div style="font-size:2.5rem;">{{ info.get('icon', '🏅') }}</div>
+              <div style="font-weight:700;font-size:0.95rem;margin:4px 0 2px;">{{ info.get('name', title_id) }}</div>
+              {% if st.earned_at %}
+                <div style="font-size:0.7rem;color:#aaa;">{{ st.earned_at.strftime('%Y-%m-%d') if st.earned_at is not string else st.earned_at }}</div>
+              {% endif %}
+              <div class="pg-badge gray" style="margin-top:4px;">{{ info.get('category', '通用') }}</div>
+            </div>
+          {% endfor %}
+        {% else %}
+          {% for title in earned_titles %}
+            <div class="honor-card fade-in" style="animation-delay:{{ loop.index * 0.05 }}s;">
+              <div style="font-size:2.5rem;">{{ title.icon }}</div>
+              <div style="font-weight:700;font-size:0.95rem;margin:4px 0 2px;">{{ title.name }}</div>
+              <div style="font-size:0.7rem;color:#aaa;">{{ title.earned_at }}</div>
+              <div class="pg-badge gray" style="margin-top:4px;">{{ title.category }}</div>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% else %}
+        <div class="pg-card" style="grid-column:1/-1;text-align:center;color:#aaa;padding:40px;">
+          <div style="font-size:3.5rem;margin-bottom:8px;">🏆</div>
+          <div style="font-size:1.05rem;">还没有获得称号</div>
+          <div style="font-size:0.85rem;margin-top:4px;">努力学习，争取更多称号吧！</div>
+        </div>
+      {% endif %}
+    </div>
+
+
+
+{% endblock %}

@@ -1,0 +1,41 @@
+{
+  "task_id": "ai-family-tutor-ocr-pipeline",
+  "task_name": "AI家庭教师 OCR 视觉识别管线",
+  "tier": "Tier 2",
+  "architecture_belonging": "AI家庭教师系统（独立于 Edu-Hub，端口5003），非复用Edu-Hub管线",
+  "model": "qwen3-vl:8b（Ollama API: localhost:11434）",
+  "summary": "为AI家庭教师系统独立构建OCR视觉识别管线，覆盖家长端拍照导入字词和学生端拍照批改作业两条链路",
+  "requirements": [
+    "家长端：拍照导入英文单词/会写字/会认字 → OCR识别 → 结构化解析 → 批量入库",
+    "学生端：拍照上传作业 → OCR识别题目+答案 → 智能批改 → 展示结果",
+    "使用 qwen3-vl:8b 多模态模型，调用 Ollama API"
+  ],
+  "design_decisions": [
+    "管线A（拍照导入字词）：POST /parent/vocab/ocr-endpoint → Ollama API → 返回JSON → 前端预览确认 → 调用vocab_service批量入库",
+    "管线B（拍照批改）：增强现有 POST /student/photo-correction/upload → Ollama API → 返回批改结果JSON → 前端渲染",
+    "提示词策略：三种导入模式（英文单词/会写字/会认字）各用不同system prompt + 结构化输出格式",
+    "入库接口：复用 services/vocab_service.py 的 add_chinese_char() 和 add_english_word()",
+    "图片压缩：前端canvas压缩至1200px@75%后上传，避免大图超时"
+  ],
+  "files_to_create": [
+    "services/ocr_service.py — OCR核心服务（调用Ollama、解析结果）",
+    "routes/parent.py — 新增 POST /parent/vocab/ocr（拍照导入后端）",
+    "routes/student.py — 增强 POST /student/photo-correction/upload（批改后端）"
+  ],
+  "files_to_modify": [
+    "templates/parent/vocab/photo_import.html — JS从占位符改为调用后端API",
+    "templates/student/photo_correction.html — JS从静态占位改为展示真实批改结果"
+  ],
+  "test_plan": {
+    "golden_data": "~/.hermes/test-data/ai-home-tutor/ 10份真实样例",
+    "phase_b6": "模板渲染验证（已通过29/34）",
+    "phase_b5": "交互按钮验证（已通过）",
+    "phase_d": "真实数据全链路测试（OCR→解析→入库→展示→出题）",
+    "phase_e2": "动线：家长→拍照导入→查看字词→学生→练习→答题"
+  },
+  "risks": [
+    "qwen3-vl:8b 处理中文手写体试卷的准确率需验证",
+    "Ollama API 在WSL中通过localhost访问Windows侧的模型",
+    "图片过大可能导致API超时（需前端压缩）"
+  ]
+}

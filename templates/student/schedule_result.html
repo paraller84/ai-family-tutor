@@ -1,0 +1,122 @@
+{% extends 'pad_base.html' %}
+
+{% block title %}{{ report.schedule.title }} — 成绩{% endblock %}
+
+{% block page_id %}result{% endblock %}
+
+{% block head_extra %}
+<style>
+:root{
+  --bg:#f0f6ff;--card:#fff;--primary:#4f7cff;
+  --accent:#66bb6a;--text:#2d3436;--text-light:#636e72;
+  --radius:20px;--shadow:0 2px 16px rgba(79,124,255,0.10)
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;
+  background:var(--bg);min-height:100vh;
+  padding:24px 16px;display:flex;flex-direction:column;
+  align-items:center;
+}
+.card{
+  background:var(--card);border-radius:var(--radius);
+  padding:32px 24px;box-shadow:var(--shadow);
+  max-width:420px;width:100%;text-align:center;
+  margin-bottom:20px;
+}
+.score-circle{
+  width:120px;height:120px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 16px;font-size:36px;font-weight:700;color:#fff;
+}
+.score-green{background:linear-gradient(135deg,#66bb6a,#43a047)}
+.score-yellow{background:linear-gradient(135deg,#ffa726,#ff8f00)}
+.score-red{background:linear-gradient(135deg,#ef5350,#e53935)}
+.score-label{font-size:14px;color:var(--text-light);margin-bottom:4px}
+.score-num{font-size:48px;font-weight:700;color:var(--text)}
+.score-detail{font-size:14px;color:var(--text-light);margin-top:8px}
+.stats-row{
+  display:flex;gap:12px;margin-top:20px;
+}
+.stat-box{flex:1;background:var(--bg);border-radius:12px;padding:12px}
+.stat-box .num{font-size:20px;font-weight:700;display:block}
+.stat-box .label{font-size:12px;color:var(--text-light);margin-top:2px}
+.stat-correct .num{color:#43a047}
+.stat-wrong .num{color:#e53935}
+.stat-total .num{color:var(--primary)}
+
+.wrong-section{width:100%;max-width:420px;text-align:left;margin-bottom:20px}
+.wrong-title{font-size:16px;font-weight:600;margin-bottom:12px}
+.wrong-item{
+  background:var(--card);border-radius:12px;padding:14px 16px;
+  box-shadow:var(--shadow);margin-bottom:8px;
+}
+.wrong-item .w-q{font-size:14px;margin-bottom:6px}
+.wrong-item .w-a{font-size:13px;color:var(--text-light)}
+.wrong-item .w-ua{font-size:13px;color:#e53935}
+
+.actions{
+  display:flex;gap:12px;width:100%;max-width:420px;
+  margin-top:20px;
+}
+.action-btn{
+  flex:1;padding:14px;border:none;border-radius:14px;
+  font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;
+  text-align:center;
+}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-secondary{background:#e8eeff;color:var(--primary)}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="font-size:24px;margin-bottom:8px">
+    {{ '🌊' if '六' in report.schedule.title else '🌈' }}
+  </div>
+  <div style="font-size:18px;font-weight:600;margin-bottom:4px">{{ report.schedule.title }}</div>
+  <div style="font-size:13px;color:var(--text-light);margin-bottom:20px">
+    {% if report.schedule.schedule_date %}作答日期：{{ report.schedule.schedule_date }}{% endif %}
+  </div>
+  
+  <div class="score-circle {% if report.accuracy >= 80 %}score-green{% elif report.accuracy >= 60 %}score-yellow{% else %}score-red{% endif %}">
+    {{ report.accuracy|int }}%
+  </div>
+  <div class="score-label">正确率</div>
+  
+  <div class="stats-row">
+    <div class="stat-box stat-correct">
+      <span class="num">{{ report.correct }}</span>
+      <span class="label">正确</span>
+    </div>
+    <div class="stat-box stat-wrong">
+      <span class="num">{{ report.wrong_count }}</span>
+      <span class="label">错误</span>
+    </div>
+    <div class="stat-box stat-total">
+      <span class="num">{{ report.total }}</span>
+      <span class="label">共答</span>
+    </div>
+  </div>
+</div>
+
+{% if report.wrong %}
+<div class="wrong-section">
+  <div class="wrong-title">📕 错题回顾（{{ report.wrong_count }}题）</div>
+  {% for w in report.wrong[:5] %}
+  <div class="wrong-item">
+    <div class="w-q">{{ w.question_text }}</div>
+    <div class="w-a">正确答案：{{ w.correct_answer }}</div>
+    <div class="w-ua">你的答案：{{ w.user_answer }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="actions">
+  <a href="{{ url_for('student.home') }}" class="action-btn btn-primary">返回首页</a>
+  {% if report.wrong %}
+  <a href="{{ url_for('student.wrong_book') }}" class="action-btn btn-secondary">查看错题本</a>
+  {% endif %}
+</div>
+{% endblock %}

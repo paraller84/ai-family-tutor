@@ -28,7 +28,7 @@ def require_parent():
 
 @parent_bp.route('/dashboard')
 def dashboard():
-    """家长中心首页"""
+    """家长中心首页 — 按 P0 原型设计重写"""
     if not session.get('parent_logged_in'):
         return redirect(url_for('auth.parent_login'))
 
@@ -37,60 +37,208 @@ def dashboard():
         "SELECT * FROM students WHERE is_active=1"
     ).fetchall())
 
-    total_students = len(students)
+    today_start = datetime.utcnow().replace(hour=0, minute=0, second=0)
+    today_start_iso = today_start.isoformat()
 
-    today_start = datetime.utcnow().replace(hour=0, minute=0, second=0).isoformat()
-    total_practice_today = db.execute(
-        "SELECT COUNT(*) as cnt FROM practice_records WHERE answered_at >= ?",
-        (today_start,)
-    ).fetchone()['cnt']
-
-    # 今日积分消耗
-    coin_row = db.execute(
-        "SELECT COALESCE(SUM(amount), 0) as total FROM coin_transactions "
-        "WHERE amount < 0 AND created_at >= ?",
-        (today_start,)
-    ).fetchone()
-    total_coins_used = abs(coin_row['total']) if coin_row and coin_row['total'] < 0 else 0
-
-    pending_count = db.execute(
-        "SELECT COUNT(*) as cnt FROM coin_approvals WHERE status='pending'"
-    ).fetchone()['cnt']
-
-    # 总积分余额
+    # ── 积分栏 ──
     total_coin_row = db.execute(
         "SELECT COALESCE(SUM(amount), 0) as total FROM coin_transactions"
     ).fetchone()
     total_coin_balance = abs(total_coin_row['total']) if total_coin_row else 0
 
-    # 本月练习日程
-    import calendar
+    today_coin_row = db.execute(
+        "SELECT COALESCE(SUM(amount), 0) as total FROM coin_transactions "
+        "WHERE created_at >= ?", (today_start_iso,)
+    ).fetchone()
+    today_coins_earned = today_coin_row['total'] if today_coin_row else 0
+
+    # 本周一
+    week_start = today_start - __import__('datetime').timedelta(days=today_start.weekday())
+    week_coin_row = db.execute(
+        "SELECT COALESCE(SUM(amount), 0) as total FROM coin_transactions "
+        "WHERE created_at >= ?", (week_start.isoformat(),)
+    ).fetchone()
+    week_coins = week_coin_row['total'] if week_coin_row else 0
+
+    pending_approvals = db.execute(
+        "SELECT COUNT(*) as cnt FROM coin_approvals WHERE status='pending'"
+    ).fetchone()['cnt']
+
+    # ── 今日待办（今日练习） ──
+    today_schedules = []
+    for s in students:
+        rows = dicts_from_rows(db.execute("""
+            SELECT ps.id, ps.schedule_date, ps.status,
+                   pl.title, pl.practice_type, pl.subject, pl.question_count
+            FROM practice_schedule ps
+            JOIN practice_library pl ON ps.library_id = pl.id
+            WHERE ps.student_id=? AND ps.schedule_date=date('now')
+            ORDER BY ps.schedule_date
+        """, (s['id'],)).fetchall())
+        for r in rows:
+            r['student_name'] = s['name']
+            today_schedules.append(r)
+
+    # ── 学科掌握（以语文为主） ──
+    chinese_mastery = None
+    for s in students[:1]:  # 取第一个学生
+        # 本周语文统计
+        total = db.execute(
+            "SELECT COUNT(*) as cnt FROM practice_records pr "
+            "JOIN question_bank qb ON pr.question_id=qb.id "
+            "WHERE pr.student_id=? AND qb.subject='chinese'",
+            (s['id'],)
+        ).fetchone()['cnt']
+
+        correct = db.execute(
+            "SELECT COUNT(*) as cnt FROM practice_records pr "
+            "JOIN question_bank qb ON pr.question_id=qb.id "
+            "WHERE pr.student_id=? AND qb.subject='chinese' AND pr.is_correct=1",
+            (s['id'],)
+        ).fetchone()['cnt']
+
+        accuracy = round(correct / total * 100, 1) if total > 0 else 0
+
+        # 本周答题数
+        week_total = db.execute(
+            "SELECT COUNT(*) as cnt FROM practice_records pr "
+            "JOIN question_bank qb ON pr.question_id=qb.id "
+            "WHERE pr.student_id=? AND qb.subject='chinese' AND pr.answered_at >= ?",
+            (s['id'], week_start.isoformat())
+        ).fetchone()['cnt']
+
+        # 按课掌握情况（取最近的5课）
+        lesson_stats = dicts_from_rows(db.execute("""
+            SELECT qb.lesson_number,
+                   tl.lesson_title,
+                   COUNT(*) as total_q,
+                   SUM(CASE WHEN pr.is_correct=1 THEN 1 ELSE 0 END) as correct_q
+            FROM practice_records pr
+            JOIN question_bank qb ON pr.question_id=qb.id
+            LEFT JOIN textbook_lessons tl ON qb.lesson_number = tl.lesson_number
+            WHERE pr.student_id=? AND qb.subject='chinese' AND qb.lesson_number IS NOT NULL
+            GROUP BY qb.lesson_number
+            ORDER BY qb.lesson_number DESC
+            LIMIT 5
+        """, (s['id'],)).fetchall())
+
+        for ls in lesson_stats:
+            acc = round(ls['correct_q'] / ls['total_q'] * 100, 1) if ls['total_q'] > 0 else 0
+            ls['accuracy'] = acc
+            if acc >= 80:
+                ls['level'] = 'good'
+                ls['level_label'] = '掌握良好'
+            elif acc >= 60:
+                ls['level'] = 'mid'
+                ls['level_label'] = '建议复习'
+            else:
+                ls['level'] = 'bad'
+                ls['level_label'] = '需要加强'
+
+        # 平均用时
+        avg_time_row = db.execute(
+            "SELECT AVG(response_seconds) as avg FROM practice_records pr "
+            "JOIN question_bank qb ON pr.question_id=qb.id "
+            "WHERE pr.student_id=? AND qb.subject='chinese' AND pr.response_seconds IS NOT NULL",
+            (s['id'],)
+        ).fetchone()
+        avg_time = round(avg_time_row['avg'], 1) if avg_time_row and avg_time_row['avg'] else 0
+
+        # 近期schedule的Agent评估
+        ai_comment = None
+        analysis_row = db.execute(
+            "SELECT agent_analysis FROM practice_schedule "
+            "WHERE student_id=? AND agent_analysis IS NOT NULL "
+            "ORDER BY completed_at DESC LIMIT 1",
+            (s['id'],)
+        ).fetchone()
+        if analysis_row and analysis_row['agent_analysis']:
+            try:
+                import json
+                ai_comment = json.loads(analysis_row['agent_analysis'])
+            except (json.JSONDecodeError, TypeError):
+                ai_comment = None
+
+        # 本周错题数
+        week_wrong = db.execute(
+            "SELECT COUNT(*) as cnt FROM practice_records pr "
+            "JOIN question_bank qb ON pr.question_id=qb.id "
+            "WHERE pr.student_id=? AND qb.subject='chinese' "
+            "AND pr.is_correct=0 AND pr.answered_at >= ?",
+            (s['id'], week_start.isoformat())
+        ).fetchone()['cnt']
+
+        chinese_mastery = {
+            'total': total,
+            'correct': correct,
+            'wrong': total - correct,
+            'accuracy': accuracy,
+            'week_total': week_total,
+            'week_wrong': week_wrong,
+            'avg_time': avg_time,
+            'lesson_stats': lesson_stats,
+            'ai_comment': ai_comment,
+            'student_name': s['name'],
+        }
+
+    # ── 本月练习日程（增强：多科目badge+积分） ──
+    import calendar as cal_mod
     now = datetime.utcnow()
     year = now.year
     month = now.month
     first_day = datetime(year, month, 1)
-    last_day = datetime(year, month, calendar.monthrange(year, month)[1], 23, 59, 59)
+    last_day_date = datetime(year, month, cal_mod.monthrange(year, month)[1], 23, 59, 59)
+
+    # 按天聚合：哪些天有练习，分科目
+    daily_practice = {}
+    for s in students:
+        rows = dicts_from_rows(db.execute("""
+            SELECT date(ps.schedule_date) as d, pl.subject, pl.practice_type
+            FROM practice_schedule ps
+            JOIN practice_library pl ON ps.library_id = pl.id
+            WHERE ps.student_id=?
+              AND ps.schedule_date BETWEEN ? AND ?
+              AND ps.status IN ('in_progress', 'completed')
+        """, (s['id'], first_day.date().isoformat(), last_day_date.date().isoformat())).fetchall())
+        for r in rows:
+            day_key = r['d']
+            if day_key not in daily_practice:
+                daily_practice[day_key] = {'chinese': False, 'math': False, 'english': False}
+            subj = r['subject'] or 'chinese'
+            if subj in daily_practice[day_key]:
+                daily_practice[day_key][subj] = True
+
+    # 每日积分
+    daily_coins = {}
+    coin_rows = db.execute(
+        "SELECT date(created_at) as d, COALESCE(SUM(amount), 0) as total "
+        "FROM coin_transactions WHERE created_at >= ? AND created_at <= ? "
+        "GROUP BY date(created_at)",
+        (first_day.date().isoformat(), last_day_date.date().isoformat())
+    ).fetchall()
+    for r in coin_rows:
+        d = r['d']
+        t = r['total']
+        if t > 0:
+            daily_coins[d] = f'+{int(t)}'
 
     practice_dates = []
-    for student in students:
-        rows = db.execute(
-            "SELECT DISTINCT date(schedule_date) as d FROM practice_schedule "
-            "WHERE student_id=? AND date(schedule_date) BETWEEN ? AND ?",
-            (student['id'], first_day.date().isoformat(), last_day.date().isoformat())
-        ).fetchall()
-        for r in rows:
-            day = int(r['d'].split('-')[2])
-            if day not in practice_dates:
-                practice_dates.append(day)
+    for d_str, subjects in daily_practice.items():
+        day = int(d_str.split('-')[2])
+        practice_dates.append(day)
 
     return render_template('parent/dashboard.html',
                            students=students,
-                           total_students=total_students,
-                           total_practice_today=total_practice_today,
-                           total_coins_used=total_coins_used,
-                           pending_approvals=pending_count,
                            total_coin_balance=total_coin_balance,
-                           practice_dates=practice_dates)
+                           today_coins_earned=today_coins_earned,
+                           week_coins=week_coins,
+                           pending_approvals=pending_approvals,
+                           today_schedules=today_schedules,
+                           chinese_mastery=chinese_mastery,
+                           practice_dates=practice_dates,
+                           daily_practice=daily_practice,
+                           daily_coins=daily_coins,
+                           now=now)
 
 
 @parent_bp.route('/students')
@@ -354,21 +502,37 @@ def plans_update():
 
 @parent_bp.route('/coin-overview')
 def coin_overview():
-    """积分管理总览（3Tab界面）"""
+    """积分管理总览（单页三Tab — 按原型重写）"""
     if not session.get('parent_logged_in'):
         return redirect(url_for('auth.parent_login'))
     db = get_db()
+    
     # 总余额
     total_row = db.execute(
         "SELECT COALESCE(SUM(amount),0) as total FROM coin_transactions"
     ).fetchone()
     total_coins = total_row['total'] if total_row else 0
 
+    # 今日/本周/本月积分
+    today_start = datetime.utcnow().replace(hour=0, minute=0, second=0).isoformat()
+    week_start = (datetime.utcnow() - __import__('datetime').timedelta(
+        days=datetime.utcnow().weekday())).replace(hour=0, minute=0, second=0).isoformat()
+    month_start = datetime.utcnow().replace(day=1, hour=0, minute=0, second=0).isoformat()
+
+    today_coins = db.execute(
+        "SELECT COALESCE(SUM(amount),0) as t FROM coin_transactions WHERE created_at>=?",
+        (today_start,)).fetchone()['t']
+    week_coins = db.execute(
+        "SELECT COALESCE(SUM(amount),0) as t FROM coin_transactions WHERE created_at>=?",
+        (week_start,)).fetchone()['t']
+    month_coins = db.execute(
+        "SELECT COALESCE(SUM(amount),0) as t FROM coin_transactions WHERE created_at>=?",
+        (month_start,)).fetchone()['t']
+
     # 各学生余额
     student_balances = dicts_from_rows(db.execute(
         "SELECT s.id, s.name, COALESCE(SUM(t.amount),0) as balance "
-        "FROM coin_transactions t JOIN students s ON s.id=t.student_id "
-        "GROUP BY s.id"
+        "FROM coin_transactions t JOIN students s ON s.id=t.student_id GROUP BY s.id"
     ).fetchall())
 
     # 最近100条流水（带学生姓名）
@@ -378,31 +542,36 @@ def coin_overview():
         "ORDER BY t.created_at DESC LIMIT 100"
     ).fetchall())
 
-    # 待审批数量
+    # 待审批
     pending_count = db.execute(
         "SELECT COUNT(*) as cnt FROM coin_approvals WHERE status='pending'"
     ).fetchone()['cnt']
-
-    # 待审批列表（带学生姓名）
     pending_approvals = dicts_from_rows(db.execute(
         "SELECT a.*, s.name as student_name "
         "FROM coin_approvals a JOIN students s ON s.id=a.student_id "
         "WHERE a.status='pending' ORDER BY a.created_at DESC"
     ).fetchall())
 
-    # 学生列表（用于奖励表单）
     students = dicts_from_rows(db.execute(
         "SELECT * FROM students WHERE is_active=1"
     ).fetchall())
 
+    # 已审批（最近10条）
+    approved_approvals = dicts_from_rows(db.execute(
+        "SELECT a.*, s.name as student_name "
+        "FROM coin_approvals a JOIN students s ON s.id=a.student_id "
+        "WHERE a.status!='pending' ORDER BY a.processed_at DESC LIMIT 10"
+    ).fetchall())
+
     return render_template('parent/coin_overview.html',
-                           total_coins=total_coins,
-                           student_balances=student_balances,
-                           records=records,
-                           pending_count=pending_count,
-                           pending_approvals=pending_approvals,
-                           students=students,
-                           COIN_REWARDS=COIN_REWARDS)
+        total_coins=total_coins,
+        today_coins=today_coins, week_coins=week_coins, month_coins=month_coins,
+        student_balances=student_balances,
+        records=records,
+        pending_count=pending_count,
+        pending_approvals=pending_approvals,
+        approved_approvals=approved_approvals,
+        students=students)
 
 
 @parent_bp.route('/coin-reward', methods=['POST'])
@@ -616,50 +785,29 @@ def vocab_en_add():
 
 @parent_bp.route('/vocab/cn-write')
 def vocab_cn_write():
-    """中文会写词汇管理"""
+    """中文会写词汇管理（统一模板）"""
     if not session.get('parent_logged_in'):
         return redirect(url_for('auth.parent_login'))
 
     db = get_db()
     student_id = request.args.get('student_id', type=int)
     if student_id:
-        chars = dicts_from_rows(db.execute(
+        write_chars = dicts_from_rows(db.execute(
             "SELECT * FROM chinese_chars WHERE recognition_type='write' AND student_id=? "
             "ORDER BY created_at DESC",
             (student_id,)
         ).fetchall())
-    else:
-        chars = dicts_from_rows(db.execute(
-            "SELECT * FROM chinese_chars WHERE recognition_type='write' "
-            "ORDER BY created_at DESC"
-        ).fetchall())
-
-    students = dicts_from_rows(db.execute(
-        "SELECT * FROM students WHERE is_active=1"
-    ).fetchall())
-
-    return render_template('parent/vocab/cn_write.html',
-                           chars=chars,
-                           students=students,
-                           selected_student_id=student_id)
-
-
-@parent_bp.route('/vocab/cn-recognize')
-def vocab_cn_recognize():
-    """中文会认词汇管理"""
-    if not session.get('parent_logged_in'):
-        return redirect(url_for('auth.parent_login'))
-
-    db = get_db()
-    student_id = request.args.get('student_id', type=int)
-    if student_id:
-        chars = dicts_from_rows(db.execute(
+        recognize_chars = dicts_from_rows(db.execute(
             "SELECT * FROM chinese_chars WHERE recognition_type='recognize' AND student_id=? "
             "ORDER BY created_at DESC",
             (student_id,)
         ).fetchall())
     else:
-        chars = dicts_from_rows(db.execute(
+        write_chars = dicts_from_rows(db.execute(
+            "SELECT * FROM chinese_chars WHERE recognition_type='write' "
+            "ORDER BY created_at DESC"
+        ).fetchall())
+        recognize_chars = dicts_from_rows(db.execute(
             "SELECT * FROM chinese_chars WHERE recognition_type='recognize' "
             "ORDER BY created_at DESC"
         ).fetchall())
@@ -668,9 +816,52 @@ def vocab_cn_recognize():
         "SELECT * FROM students WHERE is_active=1"
     ).fetchall())
 
-    return render_template('parent/vocab/cn_recognize.html',
-                           chars=chars,
+    return render_template('parent/chinese/vocab.html',
+                           write_chars=write_chars,
+                           recognize_chars=recognize_chars,
                            students=students,
+                           active_tab='write',
+                           selected_student_id=student_id)
+
+
+@parent_bp.route('/vocab/cn-recognize')
+def vocab_cn_recognize():
+    """中文会认词汇管理（统一模板）"""
+    if not session.get('parent_logged_in'):
+        return redirect(url_for('auth.parent_login'))
+
+    db = get_db()
+    student_id = request.args.get('student_id', type=int)
+    if student_id:
+        write_chars = dicts_from_rows(db.execute(
+            "SELECT * FROM chinese_chars WHERE recognition_type='write' AND student_id=? "
+            "ORDER BY created_at DESC",
+            (student_id,)
+        ).fetchall())
+        recognize_chars = dicts_from_rows(db.execute(
+            "SELECT * FROM chinese_chars WHERE recognition_type='recognize' AND student_id=? "
+            "ORDER BY created_at DESC",
+            (student_id,)
+        ).fetchall())
+    else:
+        write_chars = dicts_from_rows(db.execute(
+            "SELECT * FROM chinese_chars WHERE recognition_type='write' "
+            "ORDER BY created_at DESC"
+        ).fetchall())
+        recognize_chars = dicts_from_rows(db.execute(
+            "SELECT * FROM chinese_chars WHERE recognition_type='recognize' "
+            "ORDER BY created_at DESC"
+        ).fetchall())
+
+    students = dicts_from_rows(db.execute(
+        "SELECT * FROM students WHERE is_active=1"
+    ).fetchall())
+
+    return render_template('parent/chinese/vocab.html',
+                           write_chars=write_chars,
+                           recognize_chars=recognize_chars,
+                           students=students,
+                           active_tab='recognize',
                            selected_student_id=student_id)
 
 
@@ -700,9 +891,19 @@ def vocab_photo_import():
         {"value": "6上", "label": "六年级上学期"},
         {"value": "6下", "label": "六年级下学期"},
     ]
-    return render_template('parent/vocab/photo_import.html',
-                           students=students,
-                           semesters=semesters)
+    
+    # 默认选第一个学生
+    student_id = session.get('current_student_id')
+    if not student_id and students:
+        student_id = students[0]['id']
+    
+    student_name = ''
+    for s in students:
+        if s['id'] == student_id:
+            student_name = s['name']
+            break
+    
+    return redirect(url_for('chinese.photo_import', student_id=student_id))
 
 
 @parent_bp.route('/vocab/ocr', methods=['POST'])

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>{% block title %}AI家庭教师{% endblock %}</title>
+  <link rel='stylesheet' href='{{ url_for("static", filename="css/style.css") }}'>
+  <link rel='stylesheet' href='{{ url_for("static", filename="css/pad.css") }}'>
+  <style>
+  /* ── 底部Tab导航 ── */
+  .bottom-tab-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #fff; border-top: 1px solid #e8e8e8;
+    display: flex; justify-content: space-around;
+    padding: 2px 0 env(safe-area-inset-bottom, 4px);
+    z-index: 100; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  }
+  .bottom-tab-item {
+    flex: 1; text-align: center; padding: 4px 0;
+    text-decoration: none; color: #999; font-size: 10px;
+    transition: color 0.15s;
+  }
+  .bottom-tab-item .tab-icon { font-size: 20px; display: block; margin-bottom: 0; }
+  .bottom-tab-item.active { color: #4f7cff; font-weight: 600; }
+  .bottom-tab-item:hover { color: #4f7cff; }
+
+  /* 底部留白给Tab */
+  body.has-bottom-tab { padding-bottom: 52px; }
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body{% if _use_bottom_tab %} class="has-bottom-tab"{% endif %}>
+  {% block page_id %}{% endblock %}
+  {% set _page_id = self.page_id() %}
+
+  {% set _use_bottom_tab = self.bottom_tab()|trim|length > 0 %}
+
+  <div class="pg-layout">
+    {% block sidebar %}
+    <!-- ── 侧栏 ── -->
+    <aside class="sidebar">
+      <div class="sidebar-avatar">
+        <div class="avatar-circle">{{ student.avatar or student.name[0] if student else '?' }}</div>
+        <div class="name">{{ student.name if student else '未知' }}同学</div>
+        <div class="grade">{{ student.grade or '三年级' }}</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        {% set _nav_items = [
+          ('home', '🏠', '首页', url_for('student.home')),
+          ('course_practice', '📖', '课程', url_for('student.course_practice')),
+          ('wrong_book', '📕', '错题本', url_for('student.wrong_book')),
+          ('honor_wall', '🏆', '荣誉墙', url_for('student.honor_wall')),
+          ('coin_shop', '🪙', '商城', url_for('student.coin_shop')),
+        ] %}
+        {% for _id, _emoji, _label, _url in _nav_items %}
+        <a href="{{ _url }}" class="sidebar-nav-item{% if _page_id == _id %} active{% endif %}">
+          <span class="emoji">{{ _emoji }}</span> {{ _label }}
+        </a>
+        {% endfor %}
+      </nav>
+
+      <div class="sidebar-stats">
+        <div class="label">连续学习</div>
+        <div class="value">🔥 {{ _streak_days or 0 }} 天</div>
+        <div class="label" style="margin-top:8px;">当前金币</div>
+        <div class="value">🪙 {{ student.coins if student else 0 }}</div>
+      </div>
+    </aside>
+    {% endblock %}
+
+    <!-- ── 主区域 ── -->
+    <main class="main-area">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-messages" style="margin-bottom:16px">
+        {% for category, msg in messages %}
+        <div class="flash-message flash-{{ category }}" style="padding:10px 16px;border-radius:12px;margin-bottom:8px;font-size:14px;font-weight:500;{% if category == 'success' %}background:#e6f7e6;color:#2d8a2d;border:1px solid #b8e6b8{% elif category == 'error' %}background:#fde8e8;color:#c0392b;border:1px solid #f5c6c6{% else %}background:#e8eeff;color:#4f7cff;border:1px solid #d0d0ff{% endif %}">
+          {{ msg }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  {% block bottom_tab %}{% endblock %}
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

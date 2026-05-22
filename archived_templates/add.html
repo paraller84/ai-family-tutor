@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}AI家庭教师 — 新增题目{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="pg-top fade-in">
+  <div class="pg-top-left">
+    <span style="font-size:1.5rem;">➕</span>
+    <span class="pg-top-title">新增题目</span>
+  </div>
+  <div class="pg-top-right">
+    <a href="{{ url_for('parent.question_bank') }}" class="pg-btn outline small">← 题库管理</a>
+  </div>
+</div>
+
+<!-- Question form -->
+<div class="pg-card fade-in">
+  <form method="POST" action="{{ url_for('parent.question_bank_add') }}">
+    <div class="pg-flex col gap-4">
+
+      <!-- Subject + Type + Difficulty row -->
+      <div class="pg-flex wrap gap-3">
+        <div style="flex:1;min-width:130px;">
+          <label class="text-sm font-semibold block mb-1">科目</label>
+          <select name="subject" class="pg-input" required>
+            <option value="math">🧮 数学</option>
+            <option value="english" selected>📖 英语</option>
+            <option value="chinese">📝 语文</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:130px;">
+          <label class="text-sm font-semibold block mb-1">题型</label>
+          <select name="question_type" class="pg-input" id="qType" required>
+            <option value="choice">选择题</option>
+            <option value="fill">填空题</option>
+            <option value="calc">计算题</option>
+            <option value="word_problem">应用题</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:130px;">
+          <label class="text-sm font-semibold block mb-1">难度</label>
+          <select name="difficulty" class="pg-input">
+            <option value="basic">🌟 基础</option>
+            <option value="advanced">⭐ 进阶</option>
+            <option value="challenge">🏆 挑战</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Question text -->
+      <div>
+        <label class="text-sm font-semibold block mb-1">题目内容</label>
+        <textarea name="question_text" class="pg-input" rows="4" placeholder="请输入题目..." required></textarea>
+      </div>
+
+      <!-- Choices (for choice type) -->
+      <div id="choicesSection">
+        <label class="text-sm font-semibold block mb-1">选项（选择题用，每行一个选项）</label>
+        <textarea name="choices" class="pg-input" rows="4" placeholder="A. 选项一&#10;B. 选项二&#10;C. 选项三&#10;D. 选项四"></textarea>
+      </div>
+
+      <!-- Answer -->
+      <div>
+        <label class="text-sm font-semibold block mb-1">正确答案</label>
+        <input type="text" name="answer" class="pg-input" placeholder="输入答案" required>
+        <span class="text-xs text-muted">选择题填选项字母（如 A），其他题型填答案</span>
+      </div>
+
+      <!-- Explanation -->
+      <div>
+        <label class="text-sm font-semibold block mb-1">解析（可选）</label>
+        <textarea name="explanation" class="pg-input" rows="3" placeholder="题目解析..."></textarea>
+      </div>
+
+      <!-- Knowledge point -->
+      <div>
+        <label class="text-sm font-semibold block mb-1">知识点（可选）</label>
+        <input type="text" name="knowledge_point" class="pg-input" placeholder="如：分数加减法，过去时态">
+      </div>
+
+      <button type="submit" class="pg-btn primary block large">✅ 保存题目</button>
+    </div>
+  </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var qType = document.getElementById('qType');
+  var choicesSection = document.getElementById('choicesSection');
+
+  function toggleChoices() {
+    if (qType.value === 'choice') {
+      choicesSection.style.display = 'block';
+    } else {
+      choicesSection.style.display = 'none';
+    }
+  }
+
+  qType.addEventListener('change', toggleChoices);
+  toggleChoices();
+});
+</script>
+{% endblock %}

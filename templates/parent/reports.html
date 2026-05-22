@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}AI家庭教师 — 学习报告{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  .rp-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:6px; }
+  .rp-header h2 { font-size:16px; font-weight:600; margin:0; }
+  .semester-filter { display:flex; gap:4px; }
+  .semester-filter .sf-item {
+    padding:4px 10px; border-radius:6px; font-size:11px; cursor:pointer;
+    background:#fff; border:1px solid #dce8f5; color:#64748b; transition:.15s;
+  }
+  .semester-filter .sf-item:hover { border-color:#0284c7; color:#0284c7; }
+  .semester-filter .sf-item.active { background:#0284c7; color:#fff; border-color:#0284c7; }
+
+  .student-report-card { background:#fff; border:1px solid #dce8f5; border-radius:12px; padding:16px; margin-bottom:16px; }
+  .student-report-card .src-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .student-report-card .src-name { font-size:15px; font-weight:600; display:flex; align-items:center; gap:8px; }
+  .student-report-card .src-avatar { width:36px; height:36px; border-radius:50%; background:#dbeafe; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .student-report-card .src-link { font-size:11px; color:#0284c7; text-decoration:none; padding:4px 10px; border:1px solid #0284c7; border-radius:6px; }
+  .student-report-card .src-link:hover { background:#f0f7ff; }
+
+  .stat-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
+  .stat-item { text-align:center; }
+  .stat-item .num { font-size:20px; font-weight:700; }
+  .stat-item .label { font-size:10px; color:#64748b; margin-top:2px; }
+
+  .trend-bars { display:flex; gap:3px; align-items:flex-end; height:60px; margin-bottom:12px; padding:8px; background:#f0f7ff; border-radius:8px; }
+  .trend-bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
+  .trend-bar { width:100%; max-width:24px; border-radius:3px 3px 0 0; min-height:2px; }
+  .trend-label { font-size:7px; color:#94a3b8; margin-top:2px; }
+
+  .subject-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .subject-card { background:#fff; border:1px solid #dce8f5; border-radius:10px; padding:12px; border-left:4px solid #0284c7; }
+  .subject-card .sc-title { font-size:12px; font-weight:600; margin-bottom:4px; }
+  .subject-card .sc-stat { font-size:11px; color:#64748b; }
+
+  .weakness-grid { display:flex; gap:4px; flex-wrap:wrap; margin-top:8px; }
+  .weakness-tag { display:inline-block; padding:2px 8px; border-radius:6px; font-size:10px; font-weight:500; }
+  .weakness-tag.red { background:#fee2e2; color:#dc2626; }
+  .weakness-tag.yellow { background:#fef3c7; color:#b45309; }
+  .weakness-tag.green { background:#dcfce7; color:#15803d; }
+
+  .empty-state { text-align:center; padding:40px 20px; color:#64748b; }
+  .empty-state .icon { font-size:48px; margin-bottom:10px; }
+</style>
+
+<div class="page-tabs">
+  <a href="{{ url_for('parent.dashboard') }}" class="page-tab">← 家长中心</a>
+  <span class="page-tab active">📊 学习报告总览</span>
+</div>
+
+<div class="semester-filter" style="margin-bottom:12px;">
+  <span class="sf-item active" onclick="filterSemester(this,'current')">本学期</span>
+  <span class="sf-item" onclick="filterSemester(this,'last')">上学期</span>
+  <span class="sf-item" onclick="filterSemester(this,'all')">全部学期</span>
+</div>
+
+{% if reports %}
+  {% for r in reports %}
+  {% set student = r.student %}
+  <div class="student-report-card">
+    <div class="src-header">
+      <div class="src-name">
+        <span class="src-avatar">{{ student.avatar or '😊' }}</span>
+        {{ student.name }}
+        <span style="font-size:11px;color:#64748b;font-weight:400;">{{ student.grade or '' }}</span>
+      </div>
+      <a href="{{ url_for('parent.reports_detail', student_id=student.id) }}" class="src-link">查看详情 →</a>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stat-row">
+      <div class="stat-item">
+        <div class="num" style="color:#0284c7;">{{ r.total_answers }}</div>
+        <div class="label">练习次数</div>
+      </div>
+      <div class="stat-item">
+        <div class="num" style="color:#16a34a;">{{ r.correct_answers }}</div>
+        <div class="label">正确数</div>
+      </div>
+      <div class="stat-item">
+        <div class="num" style="color:{% if r.accuracy >= 80 %}#16a34a{% elif r.accuracy >= 60 %}#d97706{% else %}#dc2626{% endif %};">{{ r.accuracy }}%</div>
+        <div class="label">平均正确率</div>
+      </div>
+    </div>
+
+    <!-- Monthly trend bars (mock data based on weekly sessions) -->
+    {% set max_bar = [r.weekly_sessions, 1]|max %}
+    <div class="trend-bars">
+      {% for i in range(7) %}
+      {% set bar_h = (r.weekly_sessions * (loop.index0 + 1) / 7)|round %}
+      <div class="trend-bar-wrap">
+        <div class="trend-bar" style="height:{{ (bar_h / max_bar * 100)|round }}%;background:{% if bar_h > 0 %}#0284c7{% else %}#e2e8f0{% endif %};"></div>
+        <div class="trend-label">D{{ i+1 }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Subject cards -->
+    <div class="subject-grid">
+      <div class="subject-card">
+        <div class="sc-title">📝 语文</div>
+        <div class="sc-stat">正确率 <strong style="color:{% if r.accuracy >= 80 %}#16a34a{% elif r.accuracy >= 60 %}#d97706{% else %}#dc2626{% endif %};">{{ r.accuracy }}%</strong></div>
+      </div>
+      <div class="subject-card" style="border-left-color:#dce8f5;opacity:.6;">
+        <div class="sc-title">🧮 数学</div>
+        <div class="sc-stat" style="color:#94a3b8;">暂无数据</div>
+      </div>
+      <div class="subject-card" style="border-left-color:#dce8f5;opacity:.6;">
+        <div class="sc-title">📖 英语</div>
+        <div class="sc-stat" style="color:#94a3b8;">暂无数据</div>
+      </div>
+      <div class="subject-card" style="border-left-color:#dce8f5;opacity:.6;">
+        <div class="sc-title">🎨 其他</div>
+        <div class="sc-stat" style="color:#94a3b8;">暂无数据</div>
+      </div>
+    </div>
+
+    <!-- Weakness badges -->
+    <div class="weakness-grid">
+      <span class="weakness-tag {% if r.accuracy < 70 %}red{% elif r.accuracy < 85 %}yellow{% else %}green{% endif %}">
+        综合 {{ r.accuracy }}%
+      </span>
+      {% if r.weekly_sessions > 0 %}
+      <span class="weakness-tag green">活跃 {{ r.weekly_sessions }}次/周</span>
+      {% else %}
+      <span class="weakness-tag red">本周未练习</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+<div class="empty-state">
+  <div class="icon">📊</div>
+  <p style="font-size:15px;font-weight:600;color:#1e293b;margin-bottom:4px;">暂无学习数据</p>
+  <p style="font-size:12px;">学生开始练习后，报告将自动生成</p>
+</div>
+{% endif %}
+
+<script>
+function filterSemester(el, period) {
+  document.querySelectorAll('.semester-filter .sf-item').forEach(function(s) { s.classList.remove('active'); });
+  el.classList.add('active');
+}
+</script>
+{% endblock %}

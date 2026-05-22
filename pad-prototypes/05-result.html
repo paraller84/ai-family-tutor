@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pad结果页原型 — AI家庭教师</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#f5f0e8;color:#2c2c2c;line-height:1.6;}
+:root{--sidebar-w:240px;--btn-h:56px;--btn-h-lg:64px;--btn-pad:16px 36px;--btn-pad-lg:20px 48px;--gap-xs:8px;--gap-sm:12px;--gap-md:16px;--gap-lg:24px;--gap-xl:32px;--pad-sm:16px;--pad-md:24px;--pad-lg:32px;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--fs-xl:1.5rem;--fs-lg:1.3rem;--fs-md:1.1rem;--fs-body:1.05rem;--fs-sm:0.9rem;--fs-xs:0.8rem;--accent:#6c63ff;--accent-hover:#5a52e0;--success:#4caf50;--warning:#f39c12;--danger:#e57373;--bg-sidebar:#1a1a2e;--text-sidebar:rgba(255,255,255,0.85);--text-sidebar-muted:rgba(255,255,255,0.45);}
+.pg-layout{display:flex;gap:var(--gap-lg);max-width:1200px;margin:0 auto;padding:var(--pad-md);min-height:100vh;}
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--bg-sidebar);border-radius:var(--radius-xl);padding:var(--pad-lg);display:flex;flex-direction:column;gap:var(--gap-lg);position:sticky;top:16px;max-height:calc(100vh - 32px);}
+.sidebar-avatar{text-align:center;}
+.avatar-circle{width:72px;height:72px;border-radius:50%;margin:0 auto;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;}
+.sidebar-avatar .name{font-size:var(--fs-lg);font-weight:700;color:var(--text-sidebar);margin-top:8px;}
+.sidebar-nav{display:flex;flex-direction:column;gap:2px;}
+.sidebar-nav-item{display:flex;align-items:center;gap:var(--gap-sm);padding:14px 16px;border-radius:var(--radius-md);color:var(--text-sidebar);font-size:var(--fs-md);font-weight:600;cursor:pointer;}
+.sidebar-nav-item:hover{background:rgba(255,255,255,0.06);}
+.sidebar-nav-item.active{background:var(--accent);color:#fff;}
+.sidebar-nav-item .emoji{font-size:1.3rem;width:28px;text-align:center;}
+.main-area{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--gap-lg);}
+.pg-top{display:flex;align-items:center;justify-content:space-between;padding:var(--pad-md);background:#fff;border-radius:var(--radius-lg);box-shadow:0 2px 8px rgba(108,99,255,0.06);}
+.pg-top-left{display:flex;align-items:center;gap:var(--gap-sm);}
+.pg-top-title{font-size:var(--fs-lg);font-weight:700;}
+.pg-card{background:#fff;border-radius:var(--radius-lg);padding:var(--pad-md);box-shadow:0 2px 12px rgba(108,99,255,0.06);}
+.pg-card-title{font-size:var(--fs-lg);font-weight:700;margin-bottom:var(--gap-md);}
+.pg-grid{display:grid;gap:var(--gap-lg);}
+.pg-grid.c2{grid-template-columns:1fr 1fr;}
+.pg-grid.c3{grid-template-columns:repeat(3,1fr);}
+.pg-grid.c4{grid-template-columns:repeat(4,1fr);}
+.pg-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--btn-h);padding:var(--btn-pad);border-radius:var(--radius-md);border:none;font-size:var(--fs-md);font-weight:600;cursor:pointer;transition:all 0.15s;text-decoration:none;}
+.pg-btn:active{transform:scale(0.96);}
+.pg-btn.primary{background:var(--accent);color:#fff;}
+.pg-btn.primary:hover{background:var(--accent-hover);}
+.pg-btn.secondary{background:#e8e6ff;color:var(--accent);}
+.pg-btn.large{min-height:var(--btn-h-lg);padding:var(--btn-pad-lg);font-size:var(--fs-lg);}
+.pg-btn.block{width:100%;}
+.pg-badge{display:inline-flex;align-items:center;padding:6px 16px;border-radius:9999px;font-size:var(--fs-sm);font-weight:600;}
+.pg-badge.primary{background:var(--accent);color:#fff;}
+.pg-progress{width:100%;height:12px;background:#e8e3db;border-radius:9999px;overflow:hidden;}
+.pg-progress-bar{height:100%;border-radius:9999px;background:linear-gradient(90deg,var(--accent),#8b83ff);transition:width 0.4s;}
+.fade-in{animation:fadeIn .3s ease forwards;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* Result ring */
+.result-ring{position:relative;width:160px;height:160px;margin:0 auto;}
+.result-ring svg{transform:rotate(-90deg);}
+.result-ring .center-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.result-ring .score{font-size:2.8rem;font-weight:800;}
+.result-ring .label{font-size:var(--fs-sm);color:#888;}
+.result-sub{display:flex;gap:var(--gap-lg);justify-content:center;margin-top:var(--gap-md);}
+.result-sub-item{text-align:center;}
+.result-sub-item .num{font-size:1.5rem;font-weight:800;}
+.result-sub-item .lbl{font-size:var(--fs-sm);color:#888;}
+.ans-row{display:flex;align-items:center;gap:var(--gap-md);padding:14px 0;border-bottom:1px solid #f0ece4;}
+.ans-row:last-child{border-bottom:none;}
+.ans-row .q-num{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;flex-shrink:0;}
+.ans-row .q-num.ok{background:#e6f7e6;color:var(--success);}
+.ans-row .q-num.no{background:#fde8e8;color:var(--danger);}
+.ans-row .q-text{flex:1;font-size:var(--fs-body);}
+.ans-row .q-text .detail{font-size:var(--fs-sm);color:#888;margin-top:2px;}
+.ans-row .q-tag{font-size:var(--fs-xs);color:#888;}
+</style>
+</head>
+<body>
+<div class="pg-layout">
+  <!-- ═══════ SIDEBAR ═══════ -->
+  <div class="sidebar fade-in">
+    <div class="sidebar-avatar">
+      <div class="avatar-circle">😊</div>
+      <div class="name">小明同学</div>
+      <div class="grade">三年级</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-nav-item"><span class="emoji">🏠</span> 首页</div>
+      <div class="sidebar-nav-item active"><span class="emoji">📝</span> 数学练习</div>
+      <div class="sidebar-nav-item"><span class="emoji">📕</span> 错题本</div>
+      <div class="sidebar-nav-item"><span class="emoji">🏆</span> 荣誉墙</div>
+      <div class="sidebar-nav-item"><span class="emoji">👤</span> 个人中心</div>
+    </div>
+    <div class="sidebar-stats" style="margin-top:auto;padding:16px;background:rgba(255,255,255,0.04);border-radius:12px;">
+      <div style="color:var(--text-sidebar-muted);font-size:var(--fs-xs);">🔥 连续学习</div>
+      <div style="color:var(--text-sidebar);font-size:1.5rem;font-weight:800;">7 天</div>
+    </div>
+  </div>
+
+  <!-- ═══════ MAIN CONTENT ═══════ -->
+  <div class="main-area">
+    <div class="pg-top fade-in">
+      <div class="pg-top-left">
+        <a style="font-size:1.5rem;text-decoration:none;color:#888;margin-right:4px;cursor:pointer;">‹</a>
+        <span class="pg-top-title">📊 练习报告</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <span class="pg-badge primary">🧮 数学 · 每日练习</span>
+        <span class="pg-badge" style="background:#e8e6ff;color:var(--accent);">⏱️ 03:42</span>
+      </div>
+    </div>
+
+    <!-- Score Ring + Quick Stats -->
+    <div class="pg-card fade-in" style="text-align:center;padding:var(--pad-lg);">
+      <div class="result-ring">
+        <svg width="160" height="160">
+          <circle cx="80" cy="80" r="70" fill="none" stroke="#eee" stroke-width="12"/>
+          <circle cx="80" cy="80" r="70" fill="none" stroke="#6c63ff" stroke-width="12"
+                  stroke-dasharray="439.8" stroke-dashoffset="175.9" stroke-linecap="round"/>
+        </svg>
+        <div class="center-text">
+          <div class="score" style="color:var(--accent);">8/10</div>
+          <div class="label">正确率</div>
+        </div>
+      </div>
+      <div class="result-sub">
+        <div class="result-sub-item"><div class="num" style="color:var(--success);">8</div><div class="lbl">✅ 答对</div></div>
+        <div class="result-sub-item"><div class="num" style="color:var(--danger);">2</div><div class="lbl">❌ 答错</div></div>
+        <div class="result-sub-item"><div class="num" style="color:var(--warning);">+28</div><div class="lbl">🪙 获得金币</div></div>
+        <div class="result-sub-item"><div class="num" style="color:#888;">3</div><div class="lbl">💪 连续答对</div></div>
+      </div>
+      <div style="margin-top:var(--gap-md);">
+        <div style="font-size:var(--fs-lg);font-weight:700;color:var(--accent);">🎉 太棒了，继续保持！</div>
+        <div style="font-size:var(--fs-sm);color:#888;margin-top:4px;">
+          这是你今天的第 2 次练习，累计答题已达 45 题
+        </div>
+      </div>
+    </div>
+
+    <!-- Answers Detail -->
+    <div class="pg-card fade-in">
+      <div class="pg-card-title">📋 答题详情</div>
+      <div class="ans-row">
+        <div class="q-num ok">1</div>
+        <div class="q-text">36 + 25 = ？<div class="detail">你答：61 · 正确答案：61</div></div>
+        <span class="pg-badge" style="background:#e6f7e6;color:var(--success);">✅ +2🪙</span>
+      </div>
+      <div class="ans-row">
+        <div class="q-num ok">2</div>
+        <div class="q-text">100 - 48 = ？<div class="detail">你答：52 · 正确答案：52</div></div>
+        <span class="pg-badge" style="background:#e6f7e6;color:var(--success);">✅ +2🪙</span>
+      </div>
+      <div class="ans-row">
+        <div class="q-num no">3</div>
+        <div class="q-text">一个长方形长8厘米，宽5厘米，周长是多少？<div class="detail">你答：26cm · 正确答案：26厘米</div></div>
+        <span class="pg-badge" style="background:#fde8e8;color:var(--danger);">❌ +0🪙</span>
+      </div>
+      <div class="ans-row">
+        <div class="q-num ok">4</div>
+        <div class="q-text">72 ÷ 8 = ？<div class="detail">你答：9 · 正确答案：9</div></div>
+        <span class="pg-badge" style="background:#e6f7e6;color:var(--success);">✅ +2🪙</span>
+      </div>
+      <div class="ans-row">
+        <div class="q-num no">5</div>
+        <div class="q-text">小明有15个苹果，送给小红7个后，又买了5个。现在有多少个？<div class="detail">你答：12 · 正确答案：13</div></div>
+        <span class="pg-badge" style="background:#fde8e8;color:var(--danger);">❌ +0🪙</span>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="pg-grid c2">
+      <a class="pg-btn primary large block" style="text-decoration:none;">🔄 再来一次</a>
+      <a class="pg-btn secondary large block" style="text-decoration:none;">📕 查看错题本</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

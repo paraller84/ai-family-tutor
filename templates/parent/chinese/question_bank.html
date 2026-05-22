@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}题库审查 — {{ student.name }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  /* ====== 手机框架 ====== */
+  .phone-frame {
+    width: 100%; max-width: 400px; margin: 0 auto;
+    background: linear-gradient(180deg, #f0f7ff, #e8f1fa);
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid #dce8f5;
+    box-shadow: 0 8px 32px rgba(2,132,199,.12);
+  }
+  .pf-status {
+    display: flex; justify-content: space-between;
+    padding: 10px 16px 0; font-size: 10px; color: #94a3b8;
+  }
+  .pf-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 16px; border-bottom: 1px solid #e8f1fa;
+  }
+  .pf-header h3 { font-size: 15px; font-weight: 600; color: #0f172a; margin: 0; }
+  .pf-body { padding: 10px 16px 16px; }
+  .pf-label {
+    font-size: 10px; color: #94a3b8; text-align: center;
+    padding: 4px 0 6px; border-top: 1px solid #e8f1fa;
+  }
+
+  /* ====== 顶部栏 ====== */
+  .qb-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  }
+  .qb-header h3 { font-size: 15px; font-weight: 600; margin: 0; }
+  .qb-actions { display: flex; gap: 6px; }
+  .qb-btn {
+    padding: 5px 12px; border-radius: 8px; font-size: 11px; font-weight: 500;
+    cursor: pointer; border: none; transition: .2s; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;
+  }
+  .qb-btn.primary { background: #0284c7; color: #fff; }
+  .qb-btn.primary:hover { background: #0369a1; }
+  .qb-btn.outline { background: #fff; border: 1px solid #dce8f5; color: #64748b; }
+  .qb-btn.outline:hover { border-color: #0284c7; color: #0284c7; }
+  .qb-btn.add { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1e293b; }
+  .qb-btn.add:hover { box-shadow: 0 2px 8px rgba(245,158,11,.3); }
+
+  /* ====== 统计栏 ====== */
+  .stats-bar {
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+  .stat-card {
+    flex: 1; background: #ffffff; border: 1px solid #dce8f5; border-radius: 10px;
+    padding: 10px 8px; text-align: center;
+  }
+  .stat-card .num { font-size: 16px; font-weight: 700; color: #1e293b; }
+  .stat-card .label { font-size: 9px; color: #64748b; margin-top: 1px; }
+
+  /* ====== 筛选区域 ====== */
+  .filter-wrap { position: relative; margin-bottom: 12px; }
+  .filter-bar {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  }
+  .filter-bar select {
+    padding: 5px 10px; background: #ffffff; border: 1px solid #dce8f5;
+    border-radius: 8px; color: #1e293b; font-size: 11px; outline: none; flex: 1; min-width: 60px;
+  }
+  .filter-bar select:focus { border-color: #0284c7; }
+
+  /* 题型标签 */
+  .type-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+  .type-tag {
+    padding: 4px 10px; border-radius: 16px; font-size: 10px;
+    background: #f0f7ff; border: 1px solid #dce8f5; color: #64748b;
+    cursor: pointer; transition: .2s; text-decoration: none; display: inline-block;
+  }
+  .type-tag:hover { border-color: #0284c7; color: #0284c7; }
+  .type-tag.active { background: #dbeafe; border-color: #0284c7; color: #0284c7; font-weight: 600; }
+  .type-tag .count { font-size: 9px; color: #94a3b8; margin-left: 2px; }
+
+  /* 筛选面板（展开/收起） */
+  .filter-panel {
+    background: #ffffff; border: 1px solid #dce8f5; border-radius: 12px;
+    padding: 12px; margin-bottom: 12px; display: none;
+  }
+  .filter-panel.show { display: block; }
+  .filter-panel .fp-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .filter-panel .fp-row:last-child { margin-bottom: 0; }
+  .filter-panel .fp-group { flex: 1; }
+  .filter-panel .fp-group label { font-size: 10px; color: #64748b; display: block; margin-bottom: 3px; font-weight: 500; }
+  .filter-panel .fp-group select { width: 100%; padding: 5px 8px; border: 1px solid #dce8f5; border-radius: 8px; font-size: 11px; color: #1e293b; outline: none; background: #fff; }
+  .filter-panel .fp-group select:focus { border-color: #0284c7; }
+  .filter-panel .fp-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .filter-panel .fp-actions button { flex: 1; }
+
+  /* ====== 题目卡片 ====== */
+  .q-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .q-card {
+    background: #ffffff; border: 1px solid #dce8f5; border-radius: 12px;
+    padding: 12px; cursor: pointer; transition: .2s;
+  }
+  .q-card:hover { background: #f8fbff; border-color: #93c5fd; }
+  .q-card .q-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .q-card .q-text {
+    font-size: 12px; color: #1e293b; line-height: 1.5;
+    overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    flex: 1;
+  }
+  .q-card .q-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+  .q-card .q-badge {
+    font-size: 9px; padding: 1px 8px; border-radius: 6px; font-weight: 500; display: inline-block;
+  }
+  .q-badge.type { background: #dbeafe; color: #0369a1; }
+  .q-badge.diff-easy { background: #dcfce7; color: #15803d; }
+  .q-badge.diff-medium { background: #fef3c7; color: #b45309; }
+  .q-badge.diff-hard { background: #fee2e2; color: #dc2626; }
+  .q-badge.lesson { background: #e8f1fa; color: #475569; }
+
+  /* ====== 分页 ====== */
+  .pagination {
+    display: flex; justify-content: center; gap: 4px; margin-top: 12px; align-items: center;
+  }
+  .page-btn {
+    padding: 5px 12px; border-radius: 8px; font-size: 11px;
+    background: #ffffff; border: 1px solid #dce8f5; color: #64748b;
+    text-decoration: none; transition: .2s; display: inline-flex; align-items: center; justify-content: center; min-width: 32px;
+  }
+  .page-btn:hover { border-color: #0284c7; color: #0284c7; }
+  .page-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+  .page-btn.dots { border: none; background: transparent; color: #94a3b8; min-width: 20px; }
+
+  /* ====== 空状态 ====== */
+  .empty-state { text-align: center; padding: 40px 20px; color: #64748b; font-size: 12px; }
+
+  /* ====== Bottom Sheet ====== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.35);
+    z-index: 1000; display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-sheet {
+    background: #ffffff; border-radius: 18px 18px 0 0;
+    width: 100%; max-width: 400px; padding: 20px 16px 30px;
+    animation: slideUp .3s ease-out;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-sheet .ms-handle {
+    width: 36px; height: 4px; background: #dce8f5; border-radius: 4px;
+    margin: 0 auto 14px;
+  }
+  .modal-sheet .ms-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .modal-sheet .ms-body { font-size: 12px; color: #334155; line-height: 1.6; margin-bottom: 16px; }
+  .modal-sheet .ms-actions { display: flex; gap: 8px; }
+  .modal-sheet .ms-actions button { flex: 1; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: .2s; }
+  .modal-sheet .ms-actions .ms-close { background: #f0f7ff; color: #64748b; }
+  .modal-sheet .ms-actions .ms-close:hover { background: #e0edf8; }
+  .modal-sheet .ms-actions .ms-delete { background: #fee2e2; color: #dc2626; }
+  .modal-sheet .ms-actions .ms-delete:hover { background: #fecaca; }
+
+  /* ====== 骨架屏 ====== */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .skeleton {
+    background: linear-gradient(90deg, #e8f1fa 25%, #f0f7ff 50%, #e8f1fa 75%);
+    background-size: 200% 100%; animation: shimmer 1.5s infinite;
+    border-radius: 4px; display: inline-block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn .35s ease-out both; }
+</style>
+
+<div class="phone-frame">
+  <div class="pf-status"><span>9:41</span><span>📶 🔋</span></div>
+
+  <div class="pf-header">
+    <a href="{{ url_for('chinese.dashboard', student_id=student.id) }}" style="font-size:12px;text-decoration:none;color:#64748b;">←</a>
+    <h3>题库</h3>
+    <div class="qb-actions">
+      <button class="qb-btn add" onclick="alert('🔜 出题功能开发中')">+ 出题</button>
+    </div>
+  </div>
+
+  <div class="pf-body">
+
+    <!-- 骨架屏 -->
+    <div id="skeletonLoader" class="fade-in">
+      <div class="skeleton" style="height:40px;border-radius:10px;margin-bottom:10px;"></div>
+      <div class="skeleton" style="height:28px;border-radius:16px;margin-bottom:10px;"></div>
+      <div class="skeleton" style="height:72px;border-radius:12px;margin-bottom:8px;"></div>
+      <div class="skeleton" style="height:72px;border-radius:12px;margin-bottom:8px;"></div>
+      <div class="skeleton" style="height:72px;border-radius:12px;"></div>
+    </div>
+
+    <div id="realContent" style="display:none;">
+
+      <!-- 统计栏 -->
+      <div class="stats-bar fade-in">
+        <div class="stat-card"><div class="num">{{ qb_total }}</div><div class="label">总题数</div></div>
+        <div class="stat-card"><div class="num" style="color:#16a34a">{{ regular_count }}</div><div class="label">简单</div></div>
+        <div class="stat-card"><div class="num" style="color:#d97706">{{ ai_count }}</div><div class="label">中等</div></div>
+        <div class="stat-card"><div class="num" style="color:#dc2626">0</div><div class="label">困难</div></div>
+      </div>
+
+      <!-- 题型标签 -->
+      <div class="type-tags fade-in" style="animation-delay:0.03s;">
+        <a class="type-tag {% if filters.source=='' and filters.qtype=='' %}active{% endif %}" href="?">全部 <span class="count">{{ qb_total }}</span></a>
+        <a class="type-tag {% if filters.source=='regular' %}active{% endif %}" href="?source=regular">常规题</a>
+        <a class="type-tag {% if filters.source=='ai' %}active{% endif %}" href="?source=ai">AI题</a>
+        {% for ts in type_stats[:4] %}
+        <a class="type-tag {% if filters.qtype==ts.question_type %}active{% endif %}" href="?type={{ ts.question_type }}">
+          {{ type_labels.get(ts.question_type, ts.question_type) }} <span class="count">{{ ts.cnt }}</span>
+        </a>
+        {% endfor %}
+      </div>
+
+      <!-- 筛选栏 -->
+      <div class="filter-wrap fade-in" style="animation-delay:0.05s;">
+        <div class="filter-bar">
+          <select name="difficulty" onchange="applyFilter('difficulty', this.value)">
+            <option value="">全部难度</option>
+            <option value="1" {% if filters.difficulty=='1' %}selected{% endif %}>简单</option>
+            <option value="2" {% if filters.difficulty=='2' %}selected{% endif %}>偏易</option>
+            <option value="3" {% if filters.difficulty=='3' %}selected{% endif %}>适中</option>
+            <option value="4" {% if filters.difficulty=='4' %}selected{% endif %}>偏难</option>
+            <option value="5" {% if filters.difficulty=='5' %}selected{% endif %}>挑战</option>
+          </select>
+          <button class="qb-btn outline" onclick="toggleFilterPanel()">📋 筛选</button>
+          {% if filters.qtype or filters.difficulty or filters.source or filters.status %}
+          <a href="{{ url_for('chinese.question_bank', student_id=student.id) }}" style="font-size:10px;color:#64748b;">重置</a>
+          {% endif %}
+        </div>
+
+        <!-- 展开筛选面板 -->
+        <div class="filter-panel" id="filterPanel">
+          <form method="GET" action="{{ url_for('chinese.question_bank', student_id=student.id) }}">
+            <div class="fp-row">
+              <div class="fp-group">
+                <label>题型</label>
+                <select name="type">
+                  <option value="">全部</option>
+                  {% for ts in type_stats %}
+                  <option value="{{ ts.question_type }}" {% if filters.qtype==ts.question_type %}selected{% endif %}>{{ type_labels.get(ts.question_type, ts.question_type) }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="fp-group">
+                <label>难度</label>
+                <select name="difficulty">
+                  <option value="">全部</option>
+                  <option value="1" {% if filters.difficulty=='1' %}selected{% endif %}>1-简单</option>
+                  <option value="2" {% if filters.difficulty=='2' %}selected{% endif %}>2-偏易</option>
+                  <option value="3" {% if filters.difficulty=='3' %}selected{% endif %}>3-适中</option>
+                  <option value="4" {% if filters.difficulty=='4' %}selected{% endif %}>4-偏难</option>
+                  <option value="5" {% if filters.difficulty=='5' %}selected{% endif %}>5-挑战</option>
+                </select>
+              </div>
+            </div>
+            <div class="fp-row">
+              <div class="fp-group">
+                <label>课号</label>
+                <select name="lesson">
+                  <option value="">全部课次</option>
+                  {% for i in range(1, 15) %}
+                  <option value="{{ i }}">第{{ i }}课</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="fp-group">
+                <label>学期</label>
+                <select name="semester">
+                  <option value="">全部</option>
+                  <option value="3下">三年级下</option>
+                  <option value="3上">三年级上</option>
+                </select>
+              </div>
+            </div>
+            <div class="fp-actions">
+              <button type="submit" class="qb-btn primary" style="flex:1;justify-content:center;">应用筛选</button>
+              <a href="{{ url_for('chinese.question_bank', student_id=student.id) }}" class="qb-btn outline" style="flex:1;justify-content:center;text-align:center;">重置</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- 题目列表 -->
+      <div class="q-list fade-in" style="animation-delay:0.08s;">
+        {% if questions %}
+          {% for q in questions %}
+          <div class="q-card" onclick="showQuestionDetail('{{ q.id }}')">
+            <div class="q-top">
+              <div class="q-text">{{ q.question_text[:60] }}{% if q.question_text|length > 60 %}...{% endif %}</div>
+            </div>
+            <div class="q-badges" style="margin-top:4px;">
+              <span class="q-badge type">{{ type_labels.get(q.question_type, q.question_type) }}</span>
+              {% if q.difficulty_assigned %}
+              <span class="q-badge {% if q.difficulty_assigned|int >= 4 %}diff-hard{% elif q.difficulty_assigned|int >= 3 %}diff-medium{% else %}diff-easy{% endif %}">
+                {% if q.difficulty_assigned|int <= 2 %}简单{% elif q.difficulty_assigned|int == 3 %}中等{% else %}困难{% endif %}
+              </span>
+              {% endif %}
+              {% if q.lesson_number %}
+              <span class="q-badge lesson">第{{ q.lesson_number }}课</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div style="font-size:2rem;margin-bottom:6px;">📊</div>
+            <p>暂无题目{% if filters.qtype or filters.difficulty %}（当前筛选条件下）{% endif %}</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- 分页 -->
+      {% if total_pages > 1 %}
+      <div class="pagination fade-in">
+        {% if page > 1 %}
+        <a href="?page={{ page-1 }}&source={{ filters.source }}&type={{ filters.qtype }}&status={{ filters.status }}&difficulty={{ filters.difficulty }}" class="page-btn">‹</a>
+        {% endif %}
+        {% set start_page = [1, page-2]|max %}
+        {% set end_page = [total_pages, page+2]|min %}
+        {% if start_page > 1 %}
+        <a href="?page=1&source={{ filters.source }}&type={{ filters.qtype }}&status={{ filters.status }}&difficulty={{ filters.difficulty }}" class="page-btn">1</a>
+        {% if start_page > 2 %}<span class="page-btn dots">…</span>{% endif %}
+        {% endif %}
+        {% for p in range(start_page, end_page+1) %}
+        <a href="?page={{ p }}&source={{ filters.source }}&type={{ filters.qtype }}&status={{ filters.status }}&difficulty={{ filters.difficulty }}" class="page-btn {% if p==page %}active{% endif %}">{{ p }}</a>
+        {% endfor %}
+        {% if end_page < total_pages %}
+        {% if end_page < total_pages-1 %}<span class="page-btn dots">…</span>{% endif %}
+        <a href="?page={{ total_pages }}&source={{ filters.source }}&type={{ filters.qtype }}&status={{ filters.status }}&difficulty={{ filters.difficulty }}" class="page-btn">{{ total_pages }}</a>
+        {% endif %}
+        {% if page < total_pages %}
+        <a href="?page={{ page+1 }}&source={{ filters.source }}&type={{ filters.qtype }}&status={{ filters.status }}&difficulty={{ filters.difficulty }}" class="page-btn">›</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    </div><!-- /realContent -->
+  </div><!-- /pf-body -->
+
+  <div class="pf-label">题库 · {{ total }} 题</div>
+</div><!-- /phone-frame -->
+
+<!-- Bottom Sheet 弹窗 -->
+<div class="modal-overlay" id="questionModal" onclick="closeQuestionModal(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="ms-handle"></div>
+    <div class="ms-title" id="modalTitle">题目详情</div>
+    <div class="ms-body" id="modalBody">加载中...</div>
+    <div class="ms-actions">
+      <button class="ms-close" onclick="closeQuestionModal()">关闭</button>
+      <button class="ms-delete" id="modalDeleteBtn" onclick="deleteQuestion()">删除题目</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 骨架屏切换 =====
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    var skel = document.getElementById('skeletonLoader');
+    var real = document.getElementById('realContent');
+    if (skel) skel.style.display = 'none';
+    if (real) real.style.display = 'block';
+  }, 500);
+});
+
+// ===== 筛选面板 =====
+function toggleFilterPanel() {
+  document.getElementById('filterPanel').classList.toggle('show');
+}
+
+// ===== 快速筛选 =====
+function applyFilter(name, value) {
+  var url = new URL(window.location.href);
+  if (value) {
+    url.searchParams.set(name, value);
+  } else {
+    url.searchParams.delete(name);
+  }
+  window.location.href = url.toString();
+}
+
+// ===== 题目详情弹窗 =====
+var currentQid = null;
+{% if questions %}
+var questionData = {
+  {% for q in questions %}
+  "{{ q.id }}": {
+    text: "{{ q.question_text|e }}",
+    type: "{{ type_labels.get(q.question_type, q.question_type) }}",
+    difficulty: "{{ q.difficulty_assigned or '-' }}",
+    lesson: "{% if q.lesson_number %}第{{ q.lesson_number }}课{% else %}-{% endif %}",
+    answer: "{{ q.answer|e if q.answer else '暂无' }}",
+    deleteUrl: "{{ url_for('chinese.question_bank_delete', student_id=student.id, qid=q.id) }}"
+  },
+  {% endfor %}
+};
+{% endif %}
+
+function showQuestionDetail(qid) {
+  currentQid = qid;
+  var d = questionData[qid];
+  if (!d) return;
+  document.getElementById('modalTitle').textContent = d.type + ' 题目';
+  document.getElementById('modalBody').innerHTML =
+    '<div style="margin-bottom:8px;"><strong>题目：</strong>' + d.text + '</div>' +
+    '<div style="margin-bottom:4px;"><span class="q-badge lesson">第' + (d.lesson || '-') + '</span> ' +
+    '<span class="q-badge diff-' + (parseInt(d.difficulty) >= 4 ? 'hard' : parseInt(d.difficulty) >= 3 ? 'medium' : 'easy') + '">' +
+    (parseInt(d.difficulty) <= 2 ? '简单' : parseInt(d.difficulty) == 3 ? '中等' : '困难') + '</span></div>' +
+    '<div style="color:#64748b;font-size:11px;margin-top:6px;"><strong>答案：</strong>' + d.answer + '</div>';
+  document.getElementById('modalDeleteBtn').onclick = function() {
+    if (confirm('确认删除此题？')) {
+      var form = document.createElement('form');
+      form.method = 'POST';
+      form.action = d.deleteUrl;
+      document.body.appendChild(form);
+      form.submit();
+    }
+  };
+  document.getElementById('questionModal').classList.add('show');
+}
+
+function closeQuestionModal(e) {
+  if (!e || e.target === document.getElementById('questionModal')) {
+    document.getElementById('questionModal').classList.remove('show');
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends 'pad_base.html' %}
+{% block title %}练习报告 - AI家庭教师{% endblock %}
+{% block page_id %}result{% endblock %}
+
+{% block content %}
+{% set subject_names = {'math':'数学','english':'英语','chinese':'语文'} %}
+{% set subject_emojis = {'math':'🧮','english':'📖','chinese':'📝'} %}
+{% set mode_names = {'daily':'每日练习','challenge':'大挑战','exam':'试卷模式'} %}
+
+{% set correct = report.get('correct_count', session.correct_count or 0) %}
+{% set total_q = report.get('total_questions', session.total_questions or 0) %}
+{% set accuracy = (correct / total_q * 100) | round if total_q > 0 else 0 %}
+{% set coins = report.get('total_coins_earned', session.total_coins_earned or 0) %}
+{% set duration = report.get('duration_minutes', report.get('time_spent', 0)) %}
+
+{% if accuracy >= 80 %}
+  {% set msg_icon = '🎉' %}
+  {% set msg_text = '太棒了！继续保持！' %}
+  {% set msg_color = '#2d8a2d' %}
+{% elif accuracy >= 60 %}
+  {% set msg_icon = '💪' %}
+  {% set msg_text = '不错哦，再接再厉！' %}
+  {% set msg_color = '#f59e0b' %}
+{% elif accuracy >= 40 %}
+  {% set msg_icon = '📚' %}
+  {% set msg_text = '需要更多练习，加油！' %}
+  {% set msg_color = '#e67e22' %}
+{% else %}
+  {% set msg_icon = '🌱' %}
+  {% set msg_text = '别灰心，多练就会进步！' %}
+  {% set msg_color = '#ff8a65' %}
+{% endif %}
+
+
+        <div style="font-size:1.2rem;font-weight:700;color:#4f7cff;">{{ accuracy }}% 正确率</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="pg-grid c3" style="margin-bottom:8px;">
+        <div class="pg-card" style="text-align:center;padding:14px 8px;">
+          <div style="font-size:0.75rem;color:#888;">用时</div>
+          <div style="font-size:1.1rem;font-weight:700;color:#2c2c2c;">{{ duration }}</div>
+          <div style="font-size:0.7rem;color:#aaa;">分钟</div>
+        </div>
+        <div class="pg-card" style="text-align:center;padding:14px 8px;">
+          <div style="font-size:0.75rem;color:#888;">金币</div>
+          <div style="font-size:1.1rem;font-weight:700;color:#f59e0b;">+{{ coins }}</div>
+          <div style="font-size:0.7rem;color:#aaa;">🪙 获得</div>
+        </div>
+        <div class="pg-card" style="text-align:center;padding:14px 8px;">
+          <div style="font-size:0.75rem;color:#888;">答对</div>
+          <div style="font-size:1.1rem;font-weight:700;color:#2d8a2d;">{{ correct }}</div>
+          <div style="font-size:0.7rem;color:#aaa;">道题</div>
+        </div>
+      </div>
+
+      <!-- Encouraging message -->
+      <div class="pg-card" style="text-align:center;background:#f8f6ff;padding:16px;">
+        <div style="font-size:2.5rem;margin-bottom:4px;">{{ msg_icon }}</div>
+        <div style="font-size:1rem;font-weight:700;color:{{ msg_color }};">{{ msg_text }}</div>
+      </div>
+
+      <!-- Subject breakdown (if report has it) -->
+      {% if report.get('subject_breakdown') %}
+      <div class="pg-card">
+        <div class="pg-card-title">📊 各科表现</div>
+        {% for subj, data in report.subject_breakdown.items() %}
+        <div class="pg-flex between" style="padding:8px 0;border-bottom:1px solid #f5f5f5;">
+          <span>{{ subject_emojis.get(subj, '📚') }} {{ subject_names.get(subj, subj) }}</span>
+          <span style="font-weight:600;">
+            <span style="color:#2d8a2d;">{{ data.get('correct', 0) }}</span>
+            <span style="color:#888;">/{{ data.get('total', 0) }}</span>
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Knowledge point mastery -->
+      {% if report.get('knowledge_mastery') %}
+      <div class="pg-card">
+        <div class="pg-card-title">📈 知识点掌握</div>
+        {% for kp in report.knowledge_mastery %}
+        <div class="pg-flex between" style="padding:6px 0;">
+          <span style="font-size:0.85rem;">{{ kp.get('name', '') }}</span>
+          <div class="pg-flex" style="gap:6px;">
+            <div class="pg-progress" style="width:80px;height:6px;">
+              {% set mastery = kp.get('mastery', 0) %}
+              <div class="pg-progress-bar {% if mastery >= 0.8 %}green{% elif mastery >= 0.5 %}gold{% endif %}" style="width:{{ (mastery * 100) | round }}%;"></div>
+            </div>
+            <span style="font-size:0.78rem;font-weight:600;color:#888;">{{ (mastery * 100) | round }}%</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Action buttons -->
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+        <a href="{{ url_for('student.start_practice_route', subject=session.subject, mode=session.mode) }}" class="pg-btn primary block large">🔄 再练一次</a>
+        <a href="{{ url_for('student.home') }}" class="pg-btn secondary block">🏠 返回首页</a>
+      </div>
+
+    </div>
+  </div>
+
+    <!-- PAD VIEW (600px)                                             -->
+    <div class="frame-label" style="margin-top:32px;">📱 平板视图 · 600px</div>
+
+      <!-- Top Bar -->
+      <div class="pg-top">
+        <div class="pg-top-left">
+          <span class="pg-top-title">📊 练习报告</span>
+        </div>
+        <div class="pg-top-right">
+          <span class="pg-badge subj-{{ session.subject }}" style="background:linear-gradient(135deg, var(--subj-start), var(--subj-end));color:#fff;">
+            {{ subject_emojis.get(session.subject, '📚') }} {{ subject_names.get(session.subject, session.subject) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Score + Stats row -->
+      <div class="pg-flex" style="gap:16px;align-items:stretch;margin-bottom:16px;">
+        <!-- Score circle (larger) -->
+        <div class="pg-card" style="text-align:center;padding:24px;flex:0 0 200px;">
+          <div style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:120px;height:120px;border-radius:50%;background:conic-gradient(#4f7cff {{ accuracy }}%, #eee {{ accuracy }}%);margin-bottom:12px;">
+            <div style="width:102px;height:102px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <span style="font-size:2.2rem;font-weight:800;color:#4f7cff;">{{ accuracy }}%</span>
+              <span style="font-size:0.8rem;color:#888;">{{ correct }}/{{ total_q }} 正确</span>
+            </div>
+          </div>
+          <div style="font-size:1.1rem;font-weight:700;color:{{ msg_color }};">{{ msg_icon }} {{ msg_text }}</div>
+        </div>
+
+        <!-- Stats cards -->
+        <div class="pg-grid c2" style="flex:1;">
+          <div class="pg-card" style="text-align:center;padding:20px;">
+            <div style="font-size:0.85rem;color:#888;margin-bottom:4px;">⏱️ 用时</div>
+            <div style="font-size:1.6rem;font-weight:800;">{{ duration }}</div>
+            <div style="font-size:0.8rem;color:#aaa;">分钟</div>
+          </div>
+          <div class="pg-card" style="text-align:center;padding:20px;">
+            <div style="font-size:0.85rem;color:#888;margin-bottom:4px;">🪙 获得金币</div>
+            <div style="font-size:1.6rem;font-weight:800;color:#f59e0b;">+{{ coins }}</div>
+            <div style="font-size:0.8rem;color:#aaa;">本次练习</div>
+          </div>
+          <div class="pg-card" style="text-align:center;padding:20px;">
+            <div style="font-size:0.85rem;color:#888;margin-bottom:4px;">✅ 答对</div>
+            <div style="font-size:1.6rem;font-weight:800;color:#2d8a2d;">{{ correct }}</div>
+            <div style="font-size:0.8rem;color:#aaa;">道题</div>
+          </div>
+          <div class="pg-card" style="text-align:center;padding:20px;">
+            <div style="font-size:0.85rem;color:#888;margin-bottom:4px;">📋 练习模式</div>
+            <div style="font-size:1.2rem;font-weight:800;">{{ mode_names.get(session.mode, session.mode) }}</div>
+            <div style="font-size:0.8rem;color:#aaa;">{{ total_q }} 道题</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed breakdown -->
+      <div class="pg-grid c2" style="margin-bottom:16px;">
+        <!-- Subject breakdown -->
+        {% if report.get('subject_breakdown') %}
+        <div class="pg-card">
+          <div class="pg-card-title">📊 各科表现</div>
+          {% for subj, data in report.subject_breakdown.items() %}
+          <div class="pg-flex between" style="padding:10px 0;border-bottom:1px solid #f5f5f5;">
+            <div class="pg-flex" style="gap:8px;">
+              <span style="font-size:1.3rem;">{{ subject_emojis.get(subj, '📚') }}</span>
+              <span style="font-weight:600;">{{ subject_names.get(subj, subj) }}</span>
+            </div>
+            <div class="pg-flex" style="gap:8px;">
+              <div class="pg-progress" style="width:100px;height:8px;">
+                {% set subj_correct = data.get('correct', 0) %}
+                {% set subj_total = data.get('total', 1) %}
+                {% set subj_pct = (subj_correct / subj_total * 100) | round %}
+                <div class="pg-progress-bar {% if subj_pct >= 80 %}green{% elif subj_pct >= 50 %}gold{% endif %}" style="width:{{ subj_pct }}%;"></div>
+              </div>
+              <span style="font-weight:600;font-size:0.85rem;">{{ subj_correct }}/{{ subj_total }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Knowledge mastery -->
+        {% if report.get('knowledge_mastery') %}
+        <div class="pg-card">
+          <div class="pg-card-title">📈 知识点掌握</div>
+          {% for kp in report.knowledge_mastery %}
+          <div style="margin-bottom:12px;">
+            <div class="pg-flex between" style="margin-bottom:4px;">
+              <span style="font-size:0.85rem;font-weight:600;">{{ kp.get('name', '') }}</span>
+              <span style="font-size:0.78rem;color:#888;">{{ (kp.get('mastery', 0) * 100) | round }}%</span>
+            </div>
+            <div class="pg-progress" style="height:8px;">
+              {% set kp_mastery = kp.get('mastery', 0) %}
+              <div class="pg-progress-bar {% if kp_mastery >= 0.8 %}green{% elif kp_mastery >= 0.5 %}gold{% endif %}" style="width:{{ (kp_mastery * 100) | round }}%;"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Action buttons -->
+      <div class="pg-flex center" style="gap:12px;margin-top:8px;">
+        <a href="{{ url_for('student.start_practice_route', subject=session.subject, mode=session.mode) }}" class="pg-btn primary large">🔄 再练一次</a>
+        <a href="{{ url_for('student.home') }}" class="pg-btn secondary large">🏠 返回首页</a>
+        <a href="{{ url_for('student.wrong_book') }}" class="pg-btn secondary large">📕 查看错题</a>
+      </div>
+
+{% endblock %}

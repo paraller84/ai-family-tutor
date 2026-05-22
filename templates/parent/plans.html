@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}AI家庭教师 — 学习计划{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="pg-top fade-in">
+  <div class="pg-top-left">
+    <span style="font-size:1.5rem;">📋</span>
+    <span class="pg-top-title">学习计划</span>
+  </div>
+  <div class="pg-top-right">
+    <a href="{{ url_for('parent.dashboard') }}" class="pg-btn outline small">← 返回</a>
+  </div>
+</div>
+
+<!-- Student selector -->
+{% if students %}
+<div class="pg-card fade-in">
+  <div class="pg-card-title">选择学生</div>
+  <div class="pg-flex wrap gap-2">
+    {% for s in students %}
+    <a href="{{ url_for('parent.plans') }}?student_id={{ s.id }}"
+       class="pg-btn {% if selected_student and selected_student.id == s.id %}primary{% else %}secondary{% endif %} small"
+       style="border-radius:100px;">
+      {{ s.avatar or '😊' }} {{ s.name }}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if selected_student %}
+<!-- Plan form -->
+<div class="pg-card fade-in">
+  <div class="pg-flex between mb-3">
+    <div class="pg-card-title" style="margin-bottom:0;">
+      {{ selected_student.avatar or '😊' }} {{ selected_student.name }} 的学习计划
+    </div>
+  </div>
+
+  <form method="POST" action="{{ url_for('parent.plans_update') }}">
+    <input type="hidden" name="student_id" value="{{ selected_student.id }}">
+
+    {% set subjects = [
+      ('math', '🧮', '数学'),
+      ('english', '📖', '英语'),
+      ('chinese', '📝', '语文')
+    ] %}
+
+    {% for subj_key, icon, subj_name in subjects %}
+      {% set plan = plans.get(subj_key, {}) if plans is mapping else None %}
+      <div class="plan-row">
+        <div class="pg-flex gap-3" style="flex:1;">
+          <span style="font-size:1.5rem;">{{ icon }}</span>
+          <div>
+            <div class="font-bold">{{ subj_name }}</div>
+            <div class="text-xs text-muted">
+              当前: {% if plan and plan.daily_goal %}{{ plan.daily_goal }}题/天{% else %}未设置{% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="pg-flex gap-3">
+          <input type="hidden" name="subject" value="{{ subj_key }}">
+          <input type="number" name="daily_goal" class="pg-input"
+                 style="width:80px;padding:8px 12px;text-align:center;"
+                 value="{{ plan.daily_goal if plan else 10 }}" min="1" max="200">
+          <label class="toggle-label">
+            <input type="checkbox" name="enabled" value="1"
+                   {% if not plan or plan.enabled %}checked{% endif %}
+                   onchange="this.form.subject.value='{{ subj_key }}';this.form.submit();">
+            <span class="toggle-switch"></span>
+          </label>
+        </div>
+      </div>
+    {% endfor %}
+
+    <button type="submit" class="pg-btn primary block mt-4">保存所有计划</button>
+  </form>
+</div>
+
+<!-- Quick tips -->
+<div class="pg-card fade-in mt-4">
+  <div class="pg-card-title">💡 建议目标</div>
+  <ul style="padding-left:20px;font-size:0.85rem;color:#666;line-height:2;">
+    <li><strong>基础阶段</strong>：每天每科 5-10 题，保持兴趣</li>
+    <li><strong>提高阶段</strong>：每天每科 10-20 题，巩固知识</li>
+    <li><strong>冲刺阶段</strong>：每天每科 20-30 题，强化训练</li>
+  </ul>
+</div>
+
+{% else %}
+<div class="pg-card fade-in text-center" style="padding:40px 20px;">
+  <div style="font-size:3rem;margin-bottom:12px;">📋</div>
+  <div class="pg-card-title">请选择学生</div>
+  <p class="text-muted text-sm">选择一个学生来管理学习计划</p>
+</div>
+{% endif %}
+
+<style>
+.plan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid #f0f0f0;
+  gap: 12px;
+}
+.plan-row:last-child { border-bottom: none; }
+
+/* Toggle switch */
+.toggle-label {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  cursor: pointer;
+}
+.toggle-label input { display: none; }
+.toggle-switch {
+  position: absolute;
+  inset: 0;
+  background: #ccc;
+  border-radius: 24px;
+  transition: background 0.3s ease;
+}
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  left: 2px;
+  bottom: 2px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+}
+.toggle-label input:checked + .toggle-switch {
+  background: #6c63ff;
+}
+.toggle-label input:checked + .toggle-switch::after {
+  transform: translateX(20px);
+}
+</style>
+{% endblock %}

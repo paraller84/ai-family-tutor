@@ -1,0 +1,26 @@
+<div class="feedback fb-correct bounce-in" style="margin-top:16px;">
+  <div class="pg-flex" style="gap:10px;margin-bottom:8px;">
+    <span style="font-size:2rem;">✅</span>
+    <div>
+      <div style="font-size:1.1rem;font-weight:800;color:#2d8a2d;">答对了！</div>
+      <div class="pg-flex" style="gap:6px;margin-top:4px;flex-wrap:wrap;">
+        <span class="pill pill-green">🪙 +{{ coins_earned|default(2) }} 金币</span>
+        {% if streak_bonus|default(false) %}
+        <span class="pill pill-amber">🔥 连击奖励 +1</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if question and (question.explanation or question.knowledge_point) %}
+  <div class="knowledge-point">
+    <strong>💡 知识点：</strong>
+    {% if question.knowledge_point %}
+    <span class="pill pill-purple" style="margin-bottom:6px;">{{ question.knowledge_point }}</span>
+    {% endif %}
+    {% if question.explanation %}
+    <div style="margin-top:6px;">{{ question.explanation }}</div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>

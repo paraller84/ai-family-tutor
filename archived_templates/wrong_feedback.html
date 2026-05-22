@@ -1,0 +1,34 @@
+<div class="feedback fb-wrong bounce-in" style="margin-top:16px;">
+  <div class="pg-flex" style="gap:10px;margin-bottom:8px;">
+    <span style="font-size:2rem;">❌</span>
+    <div>
+      <div style="font-size:1.1rem;font-weight:800;color:#c0392b;">答错了</div>
+      <div style="font-size:0.85rem;color:#666;margin-top:2px;">
+        正确答案：
+        <span style="font-weight:700;color:#2d8a2d;font-size:1rem;background:#e6f7e6;padding:2px 8px;border-radius:6px;">
+          {{ question.answer }}
+        </span>
+      </div>
+      {% if user_answer and user_answer != '_unknown_' %}
+      <div style="font-size:0.85rem;color:#666;margin-top:4px;">
+        你的答案：
+        <span style="font-weight:700;color:#c0392b;text-decoration:line-through;">
+          {{ user_answer }}
+        </span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if question and (question.explanation or question.knowledge_point) %}
+  <div class="knowledge-point">
+    <strong>💡 知识点：</strong>
+    {% if question.knowledge_point %}
+    <span class="pill pill-purple" style="margin-bottom:6px;">{{ question.knowledge_point }}</span>
+    {% endif %}
+    {% if question.explanation %}
+    <div style="margin-top:6px;">{{ question.explanation }}</div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>

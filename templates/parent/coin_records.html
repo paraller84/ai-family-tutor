@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}AI家庭教师 — 积分流水{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  .phone-frame {
+    width: 100%; max-width: 400px; margin: 0 auto;
+    background: linear-gradient(180deg, #f0f7ff, #e8f1fa);
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid #dce8f5;
+    box-shadow: 0 8px 32px rgba(2,132,199,.12);
+  }
+  .pf-status { display:flex; justify-content:space-between; padding:10px 16px 0; font-size:10px; color:#94a3b8; }
+  .pf-header { display:flex; justify-content:space-between; align-items:center; padding:8px 16px; border-bottom:1px solid #e8f1fa; }
+  .pf-header h3 { font-size:15px; font-weight:600; color:#0f172a; margin:0; }
+  .pf-body { padding:10px 16px 16px; }
+  .pf-label { font-size:10px; color:#94a3b8; text-align:center; padding:4px 0 6px; border-top:1px solid #e8f1fa; }
+
+  .filter-row { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .filter-row select, .filter-row input {
+    flex:1; padding:6px 8px; background:#ffffff; border:1px solid #dce8f5;
+    border-radius:8px; color:#1e293b; font-size:11px; outline:none; min-width:60px;
+  }
+  .filter-row select:focus, .filter-row input:focus { border-color:#0284c7; }
+  .filter-row .filter-btn {
+    padding:6px 12px; border-radius:8px; font-size:11px; font-weight:500;
+    background:#0284c7; color:#fff; border:none; cursor:pointer; transition:.2s;
+  }
+  .filter-row .filter-btn:hover { background:#0369a1; }
+  .filter-row .reset-btn {
+    padding:6px 10px; border-radius:8px; font-size:10px; background:#f0f7ff;
+    border:1px solid #dce8f5; color:#64748b; text-decoration:none; cursor:pointer; transition:.2s;
+  }
+  .filter-row .reset-btn:hover { border-color:#0284c7; color:#0284c7; }
+
+  .tx-list { display:flex; flex-direction:column; gap:6px; }
+  .tx-item {
+    display:flex; align-items:center; gap:10px;
+    background:#ffffff; border:1px solid #dce8f5; border-radius:10px;
+    padding:10px 12px; transition:.2s;
+  }
+  .tx-item:hover { background:#f8fbff; border-color:#93c5fd; }
+  .tx-item .tx-icon {
+    width:32px; height:32px; border-radius:50%; display:flex;
+    align-items:center; justify-content:center; font-size:14px; flex-shrink:0;
+  }
+  .tx-item .tx-icon.earn { background:rgba(34,197,94,.12); }
+  .tx-item .tx-icon.spend { background:rgba(239,68,68,.12); }
+  .tx-info { flex:1; min-width:0; }
+  .tx-info .desc { font-size:12px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tx-info .time { font-size:9px; color:#94a3b8; margin-top:1px; }
+  .tx-amount { font-size:14px; font-weight:600; flex-shrink:0; }
+  .tx-amount.positive { color:#16a34a; }
+  .tx-amount.negative { color:#dc2626; }
+  .tx-balance { font-size:10px; color:#94a3b8; flex-shrink:0; }
+
+  .empty-state { text-align:center; padding:40px 20px; color:#64748b; font-size:12px; }
+  .empty-state .empty-icon { font-size:40px; margin-bottom:6px; }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .fade-in { animation:fadeIn .35s ease-out both; }
+  @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+  .skeleton { background:linear-gradient(90deg,#e8f1fa 25%,#f0f7ff 50%,#e8f1fa 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:4px; display:inline-block; }
+</style>
+
+<div class="phone-frame">
+  <div class="pf-status"><span>9:41</span><span>📶 🔋</span></div>
+  <div class="pf-header">
+    <a href="{{ url_for('parent.coin_overview') }}" style="font-size:12px;text-decoration:none;color:#64748b;">←</a>
+    <h3>积分流水</h3>
+    <div style="width:30px;"></div>
+  </div>
+  <div class="pf-body">
+
+    <!-- 骨架屏 -->
+    <div id="skeletonLoader" class="fade-in">
+      <div class="skeleton" style="height:32px;border-radius:8px;margin-bottom:12px;"></div>
+      <div class="skeleton" style="height:48px;border-radius:10px;margin-bottom:6px;"></div>
+      <div class="skeleton" style="height:48px;border-radius:10px;margin-bottom:6px;"></div>
+      <div class="skeleton" style="height:48px;border-radius:10px;"></div>
+    </div>
+
+    <div id="realContent" style="display:none;">
+
+      <!-- 筛选 -->
+      <form method="GET" class="filter-row fade-in">
+        <select name="student_id" onchange="this.form.submit()">
+          <option value="">全部学生</option>
+          {% for s in students %}
+          <option value="{{ s.id }}" {% if selected_student_id == s.id %}selected{% endif %}>{{ s.avatar or '😊' }} {{ s.name }}</option>
+          {% endfor %}
+        </select>
+        <input type="date" name="date_from" value="{{ request.args.get('date_from', '') }}" placeholder="开始">
+        <input type="date" name="date_to" value="{{ request.args.get('date_to', '') }}" placeholder="结束">
+        <button type="submit" class="filter-btn">筛选</button>
+        <a href="{{ url_for('parent.coin_records') }}" class="reset-btn">重置</a>
+      </form>
+
+      <!-- 流水列表 -->
+      <div class="tx-list fade-in" style="animation-delay:0.04s;">
+        {% if records %}
+          {% for r in records %}
+          <div class="tx-item">
+            <div class="tx-icon {% if r.amount > 0 %}earn{% else %}spend{% endif %}">
+              {% if r.amount > 0 %}⭐{% else %}💸{% endif %}
+            </div>
+            <div class="tx-info">
+              <div class="desc">{{ r.reason }}</div>
+              <div class="time">
+                {{ r.created_at[:16] if r.created_at else '-' }}
+                · {% set student = students|selectattr('id', 'equalto', r.student_id)|first %}
+                {% if student %}{{ student.name }}{% else %}ID:{{ r.student_id }}{% endif %}
+              </div>
+            </div>
+            {% if r.amount > 0 %}
+            <div class="tx-amount positive">+{{ '%.0f' % r.amount }}</div>
+            {% else %}
+            <div class="tx-amount negative">{{ '%.0f' % r.amount }}</div>
+            {% endif %}
+            {% if r.balance_after is defined and r.balance_after is not none %}
+            <div class="tx-balance">{{ r.balance_after }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">💰</div>
+            <p>暂无积分记录</p>
+            <p style="font-size:10px;color:#94a3b8;">完成练习后，这里将显示积分流水</p>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+  <div class="pf-label">积分流水 · 全部记录</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    var skel = document.getElementById('skeletonLoader');
+    var real = document.getElementById('realContent');
+    if (skel) skel.style.display = 'none';
+    if (real) real.style.display = 'block';
+  }, 500);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,182 @@
+{% extends 'pad_base.html' %}
+{% block title %}选择模式 - AI家庭教师{% endblock %}
+{% block page_id %}mode{% endblock %}
+
+{% block content %}
+{% set subject_names = {'math':'数学','english':'英语','chinese':'语文'} %}
+{% set subject_emojis = {'math':'🧮','english':'📖','chinese':'📝'} %}
+{% set subject_colors = {'math':'subj-math','english':'subj-english','chinese':'subj-chinese'} %}
+
+
+
+      <p style="font-size:0.9rem;color:#888;margin-bottom:16px;">
+        选择练习模式，开始{{ subject_names[subject] }}学习之旅
+      </p>
+
+      <!-- Mode Cards (Phone: vertical) -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+
+        <!-- Daily Practice -->
+        <a href="{{ url_for('student.start_practice_route', subject=subject, mode='daily') }}"
+           class="pg-card" style="display:block;text-decoration:none;cursor:pointer;border-left:4px solid #4f7cff;">
+          <div class="pg-flex between">
+            <div>
+              <div style="font-size:1.8rem;margin-bottom:4px;">📝</div>
+              <div class="pg-card-title" style="margin-bottom:2px;">每日练习</div>
+              <div style="font-size:0.85rem;color:#888;">10 道基础题 · 轻松入门</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.2rem;font-weight:700;color:#4f7cff;">10题</div>
+              <div style="font-size:0.75rem;color:#aaa;">无时间限制</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="pill pill-green">✅ 基础难度</span>
+            <span class="pill pill-blue">⏱️ 自由时间</span>
+          </div>
+        </a>
+
+        <!-- Challenge -->
+        <a href="{{ url_for('student.start_practice_route', subject=subject, mode='challenge') }}"
+           class="pg-card" style="display:block;text-decoration:none;cursor:pointer;border-left:4px solid #f39c12;">
+          <div class="pg-flex between">
+            <div>
+              <div style="font-size:1.8rem;margin-bottom:4px;">⚡</div>
+              <div class="pg-card-title" style="margin-bottom:2px;">大挑战</div>
+              <div style="font-size:0.85rem;color:#888;">20 道进阶题 · 限时30分钟</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.2rem;font-weight:700;color:#f39c12;">20题</div>
+              <div style="font-size:0.75rem;color:#aaa;">⏱️ 30分钟</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="pill pill-amber">🔥 进阶难度</span>
+            <span class="pill pill-purple">🎁 更多金币</span>
+          </div>
+        </a>
+
+        <!-- Exam Mode -->
+        <a href="{{ url_for('student.start_practice_route', subject=subject, mode='exam') }}"
+           class="pg-card" style="display:block;text-decoration:none;cursor:pointer;border-left:4px solid #c0392b;">
+          <div class="pg-flex between">
+            <div>
+              <div style="font-size:1.8rem;margin-bottom:4px;">📋</div>
+              <div class="pg-card-title" style="margin-bottom:2px;">试卷模式</div>
+              <div style="font-size:0.85rem;color:#888;">15 道综合题 · 模拟考试</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.2rem;font-weight:700;color:#c0392b;">15题</div>
+              <div style="font-size:0.75rem;color:#aaa;">⏱️ 45分钟</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="pill pill-red">🎯 综合难度</span>
+            <span class="pill pill-gray">🏆 检测水平</span>
+          </div>
+        </a>
+
+      </div>
+
+    </div>
+  </div>
+
+    <!-- PAD VIEW (600px)                                             -->
+    <div class="frame-label" style="margin-top:32px;">📱 平板视图 · 600px</div>
+
+      <!-- Top Bar -->
+      <div class="pg-top">
+        <div class="pg-top-left">
+          <a href="{{ url_for('student.subject') }}" class="pg-btn secondary small">‹ 返回</a>
+          <span class="pg-top-title">{{ subject_emojis[subject] }} {{ subject_names[subject] }}</span>
+        </div>
+        <div class="pg-top-right">
+          <span class="pg-badge primary">{{ student.grade or '三年级' }}</span>
+          <span class="pill pill-purple">{{ student.name }}</span>
+        </div>
+      </div>
+
+      <p style="font-size:0.95rem;color:#888;margin-bottom:20px;">
+        {{ student.name }}同学，选择一种练习模式开始挑战吧！
+      </p>
+
+      <!-- Mode Cards (Pad: 3-column grid) -->
+      <div class="pg-grid c3">
+
+        <!-- Daily -->
+        <a href="{{ url_for('student.start_practice_route', subject=subject, mode='daily') }}"
+           class="pg-card" style="display:block;text-decoration:none;cursor:pointer;text-align:center;padding:24px 16px;border-top:4px solid #4f7cff;">
+          <div style="font-size:2.5rem;margin-bottom:8px;">📝</div>
+          <div class="pg-card-title" style="margin-bottom:4px;">每日练习</div>
+          <div style="font-size:2rem;font-weight:800;color:#4f7cff;margin-bottom:4px;">10</div>
+          <div style="font-size:0.85rem;color:#888;margin-bottom:8px;">道基础题</div>
+          <div style="font-size:0.8rem;color:#aaa;">无时间限制 · 轻松入门</div>
+          <div style="margin-top:12px;">
+            <span class="pill pill-green">✅ 基础</span>
+          </div>
+        </a>
+
+        <!-- Challenge -->
+        <a href="{{ url_for('student.start_practice_route', subject=subject, mode='challenge') }}"
+           class="pg-card" style="display:block;text-decoration:none;cursor:pointer;text-align:center;padding:24px 16px;border-top:4px solid #f39c12;">
+          <div style="font-size:2.5rem;margin-bottom:8px;">⚡</div>
+          <div class="pg-card-title" style="margin-bottom:4px;">大挑战</div>
+          <div style="font-size:2rem;font-weight:800;color:#f39c12;margin-bottom:4px;">20</div>
+          <div style="font-size:0.85rem;color:#888;margin-bottom:8px;">道进阶题</div>
+          <div style="font-size:0.8rem;color:#aaa;">限时30分钟 · 更多金币</div>
+          <div style="margin-top:12px;">
+            <span class="pill pill-amber">🔥 进阶</span>
+          </div>
+        </a>
+
+        <!-- Exam -->
+        <a href="{{ url_for('student.start_practice_route', subject=subject, mode='exam') }}"
+           class="pg-card" style="display:block;text-decoration:none;cursor:pointer;text-align:center;padding:24px 16px;border-top:4px solid #c0392b;">
+          <div style="font-size:2.5rem;margin-bottom:8px;">📋</div>
+          <div class="pg-card-title" style="margin-bottom:4px;">试卷模式</div>
+          <div style="font-size:2rem;font-weight:800;color:#c0392b;margin-bottom:4px;">15</div>
+          <div style="font-size:0.85rem;color:#888;margin-bottom:8px;">道综合题</div>
+          <div style="font-size:0.8rem;color:#aaa;">限时45分钟 · 模拟考试</div>
+          <div style="margin-top:12px;">
+            <span class="pill pill-red">🎯 综合</span>
+          </div>
+        </a>
+
+      </div>
+
+      <!-- Mode comparison hint -->
+      <div class="pg-card" style="margin-top:16px;background:#f8f6ff;">
+        <div class="pg-card-title">💡 模式说明</div>
+        <table style="width:100%;font-size:0.85rem;border-collapse:collapse;">
+          <tr>
+            <th style="text-align:left;padding:6px 8px;border-bottom:1px solid #eee;">模式</th>
+            <th style="text-align:center;padding:6px 8px;border-bottom:1px solid #eee;">题量</th>
+            <th style="text-align:center;padding:6px 8px;border-bottom:1px solid #eee;">时间</th>
+            <th style="text-align:center;padding:6px 8px;border-bottom:1px solid #eee;">难度</th>
+            <th style="text-align:center;padding:6px 8px;border-bottom:1px solid #eee;">金币</th>
+          </tr>
+          <tr>
+            <td style="padding:6px 8px;border-bottom:1px solid #eee;">📝 每日练习</td>
+            <td style="text-align:center;padding:6px 8px;border-bottom:1px solid #eee;">10</td>
+            <td style="text-align:center;padding:6px 8px;border-bottom:1px solid #eee;">不限</td>
+            <td style="text-align:center;padding:6px 8px;border-bottom:1px solid #eee;">⭐</td>
+            <td style="text-align:center;padding:6px 8px;border-bottom:1px solid #eee;">+2/题</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 8px;border-bottom:1px solid #eee;">⚡ 大挑战</td>
+            <td style="text-align:center;padding:6px 8px;border-bottom:1px solid #eee;">20</td>
+            <td style="text-align:center;padding:6px 8px;border-bottom:1px solid #eee;">30分</td>
+            <td style="text-align:center;padding:6px 8px;border-bottom:1px solid #eee;">⭐⭐</td>
+            <td style="text-align:center;padding:6px 8px;border-bottom:1px solid #eee;">+3/题</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 8px;">📋 试卷模式</td>
+            <td style="text-align:center;padding:6px 8px;">15</td>
+            <td style="text-align:center;padding:6px 8px;">45分</td>
+            <td style="text-align:center;padding:6px 8px;">⭐⭐⭐</td>
+            <td style="text-align:center;padding:6px 8px;">+5/题</td>
+          </tr>
+        </table>
+      </div>
+
+{% endblock %}

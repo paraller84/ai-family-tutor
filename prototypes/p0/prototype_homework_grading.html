@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P0 · 拍照批改作业</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0e1a;font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#e2e8f0;display:flex;justify-content:center;min-height:100vh;padding:20px}
+.phone{width:390px;background:#111827;border-radius:32px;padding:20px 16px 28px;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative}
+.status-bar{display:flex;justify-content:space-between;padding:0 4px 12px;font-size:12px;color:#6b7280}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:#94a3b8;cursor:pointer;font-size:14px;margin-bottom:12px;padding:6px 10px;border-radius:8px;transition:.2s}
+.back-btn:hover{background:#1f2937;color:#e2e8f0}
+.header h2{font-size:18px;font-weight:600;margin-bottom:16px}
+
+/* 步骤指示 */
+.steps{display:flex;justify-content:space-between;margin-bottom:20px;position:relative}
+.steps::before{content:'';position:absolute;top:10px;left:40px;right:40px;height:2px;background:#2a3148;z-index:0}
+.step{display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1}
+.step-circle{width:22px;height:22px;border-radius:50%;background:#1e2538;border:2px solid #2a3148;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6b7280;font-weight:600}
+.step.active .step-circle{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.step.done .step-circle{background:#22c55e;border-color:#22c55e;color:#fff}
+.step-label{font-size:10px;color:#6b7280}
+.step.active .step-label{color:#60a5fa}
+.step.done .step-label{color:#22c55e}
+
+/* 上传区 */
+.upload-area{background:#1a1f2e;border:2px dashed #2a3148;border-radius:14px;padding:40px 20px;text-align:center;cursor:pointer;transition:.2s;margin-bottom:16px}
+.upload-area:hover{border-color:#3b82f6;background:#1f2937}
+.upload-area .up-icon{font-size:40px;color:#6b7280;margin-bottom:8px;display:block}
+.upload-area .up-text{font-size:15px;color:#6b7280}
+.upload-area .up-hint{font-size:11px;color:#4b5563;margin-top:6px}
+.upload-area.with-images{padding:20px;display:flex;gap:12px;flex-wrap:wrap}
+.upload-area.with-images .preview{width:80px;height:100px;background:#1e2538;border:1px solid #2a3148;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:#6b7280;position:relative;gap:6px}
+.upload-area.with-images .preview .del{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;cursor:pointer}
+
+/* 分析结果 */
+.result-section{display:none;animation:fadeIn .35s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.result-card{background:#1a1f2e;border:1px solid #2a3148;border-radius:14px;padding:16px;margin-bottom:12px}
+.result-card .rc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.result-card .rc-title{font-size:14px;font-weight:600;color:#f1f5f9}
+.result-card .rc-badge{font-size:10px;padding:2px 8px;border-radius:6px}
+.rc-badge.wrong{background:rgba(239,68,68,.12);color:#ef4444}
+.rc-badge.correct{background:rgba(34,197,94,.12);color:#22c55e}
+.rc-badge.pending{background:rgba(245,158,11,.12);color:#f59e0b}
+
+/* 题目行 */
+.question-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #1e2538}
+.question-row:last-child{border-bottom:none}
+.question-row .q-num{font-size:12px;color:#6b7280;min-width:28px;text-align:right}
+.question-row .q-info{flex:1}
+.question-row .q-stem{font-size:12px;color:#c8d6e5;line-height:1.5}
+.question-row .q-stem .blurred{background:#2a3148;color:#2a3148;border-radius:3px;cursor:pointer;transition:.2s}
+.question-row .q-stem .blurred:hover{color:#f1f5f9;background:transparent}
+.question-row .q-answer{font-size:11px;color:#22c55e;margin-top:2px}
+.question-row .q-wrong-answer{font-size:11px;color:#ef4444;margin-top:1px}
+.question-row .q-mark{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.q-mark.correct{background:rgba(34,197,94,.12);color:#22c55e}
+.q-mark.incorrect{background:rgba(239,68,68,.12);color:#ef4444}
+
+/* 统计 */
+.stats-bar{display:flex;gap:10px;margin-bottom:14px}
+.stats-item{flex:1;text-align:center;padding:10px;background:#0f1422;border-radius:10px}
+.stats-item .s-num{font-size:18px;font-weight:700}
+.stats-item .s-label{font-size:10px;color:#6b7280;margin-top:2px}
+
+/* 按钮 */
+.action-btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;margin-bottom:8px}
+.primary-btn{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff}
+.primary-btn:hover{box-shadow:0 4px 16px rgba(59,130,246,.3)}
+.warning-btn{background:linear-gradient(135deg,#f59e0b,#eab308);color:#fff}
+.warning-btn:hover{box-shadow:0 4px 16px rgba(245,158,11,.3)}
+.danger-btn{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+.danger-btn:hover{box-shadow:0 4px 16px rgba(239,68,68,.3)}
+.gray-btn{background:#1e2538;border:1px solid #2a3148;color:#94a3b8}
+.gray-btn:hover{background:#1f2937}
+
+.version-tag{text-align:center;font-size:10px;color:#374151;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+  <div class="back-btn" onclick="window.location.href='prototype_chinese.html'">← 语文管理</div>
+  <div class="header"><h2>📸 拍照批改作业</h2></div>
+
+  <!-- 步骤指示 -->
+  <div class="steps" id="stepIndicator">
+    <div class="step active" id="step1"><div class="step-circle">1</div><span class="step-label">拍照上传</span></div>
+    <div class="step" id="step2"><div class="step-circle">2</div><span class="step-label">AI批改</span></div>
+    <div class="step" id="step3"><div class="step-circle">3</div><span class="step-label">确认入库</span></div>
+  </div>
+
+  <!-- 拍照上传区 -->
+  <div class="upload-area" id="uploadArea" onclick="startAnalysis()">
+    <span class="up-icon">📷</span>
+    <div class="up-text">点击拍照或选择作业图片</div>
+    <div class="up-hint">支持多张图片，系统将按顺序逐道批改</div>
+  </div>
+
+  <!-- 分析结果 -->
+  <div class="result-section" id="resultSection">
+
+    <!-- 统计 -->
+    <div class="stats-bar">
+      <div class="stats-item"><div class="s-num" style="color:#f1f5f9">15</div><div class="s-label">总题数</div></div>
+      <div class="stats-item"><div class="s-num" style="color:#22c55e">11</div><div class="s-label">正确</div></div>
+      <div class="stats-item"><div class="s-num" style="color:#ef4444">4</div><div class="s-label">错题</div></div>
+      <div class="stats-item"><div class="s-num" style="color:#60a5fa">73%</div><div class="s-label">正确率</div></div>
+    </div>
+
+    <!-- 错题列表 -->
+    <div class="result-card" style="border-color:rgba(239,68,68,.3)">
+      <div class="rc-header">
+        <div class="rc-title">❌ 错题（4题）</div>
+        <span class="rc-badge wrong">已提取</span>
+      </div>
+      <div class="question-row">
+        <span class="q-num">3.</span>
+        <div class="q-info">
+          <div class="q-stem">看拼音写词语：kàn pīn yīn xiě cí yǔ → <span style="color:#fbbf24;font-weight:500">diào gān</span></div>
+          <div class="q-wrong-answer">✕ 你的答案：钓竿</div>
+          <div class="q-answer">✓ 正确答案：钓竿 ✓</div>
+        </div>
+        <div class="q-mark correct">✓</div>
+      </div>
+      <div class="question-row">
+        <span class="q-num">8.</span>
+        <div class="q-info">
+          <div class="q-stem">选读音：匀称"称"应选？</div>
+          <div class="q-wrong-answer">✕ 你的答案：A. chēng</div>
+          <div class="q-answer">✓ 正确答案：C. chèn</div>
+        </div>
+        <div class="q-mark incorrect">✕</div>
+      </div>
+      <div class="question-row">
+        <span class="q-num">12.</span>
+        <div class="q-info">
+          <div class="q-stem">默写《清明》后两句</div>
+          <div class="q-wrong-answer">✕ 你的答案：借问酒家何处有，遥看杏花村</div>
+          <div class="q-answer">✓ 正确答案：借问酒家何处有，牧童遥指杏花村</div>
+        </div>
+        <div class="q-mark incorrect">✕</div>
+      </div>
+      <div class="question-row">
+        <span class="q-num">14.</span>
+        <div class="q-info">
+          <div class="q-stem">用"夺门而逃"造句</div>
+          <div class="q-wrong-answer">✕ 你的答案：他赶紧夺门离开。</div>
+          <div class="q-answer">✓ 正确答案（参考）：他吓得夺门而逃，头也不回地跑出了房间。</div>
+        </div>
+        <div class="q-mark incorrect">✕</div>
+      </div>
+    </div>
+
+    <!-- 正确题（可展开） -->
+    <div class="result-card" style="margin-bottom:14px">
+      <div class="rc-header" onclick="toggleCorrect(this)" style="cursor:pointer">
+        <div class="rc-title">✅ 正确题（11题） <span style="font-size:10px;color:#6b7280">点击展开</span></div>
+        <span class="rc-badge correct">全对</span>
+      </div>
+      <div id="correctList" style="display:none">
+        <div class="question-row"><span class="q-num">1.</span><div class="q-info"><div class="q-stem">看拼音写词语：mó gu</div><div class="q-answer">✓ 蘑菇</div></div><div class="q-mark correct">✓</div></div>
+        <div class="question-row"><span class="q-num">2.</span><div class="q-info"><div class="q-stem">看拼音写词语：wēn dù</div><div class="q-answer">✓ 温度</div></div><div class="q-mark correct">✓</div></div>
+        <div class="question-row"><span class="q-num">4.</span><div class="q-info"><div class="q-stem">看拼音写词语：sū xǐng</div><div class="q-answer">✓ 苏醒</div></div><div class="q-mark correct">✓</div></div>
+        <div class="question-row"><span class="q-num">5.</span><div class="q-info"><div class="q-stem">看拼音写词语：shuì lián</div><div class="q-answer">✓ 睡莲</div></div><div class="q-mark correct">✓</div></div>
+        <div class="question-row"><span class="q-num">6.</span><div class="q-info"><div class="q-stem">看拼音写词语：shí yàn</div><div class="q-answer">✓ 实验</div></div><div class="q-mark correct">✓</div></div>
+        <div class="question-row"><span class="q-num">7.</span><div class="q-info"><div class="q-stem">组词：栋（ ）</div><div class="q-answer">✓ 栋梁</div></div><div class="q-mark correct">✓</div></div>
+        <div class="question-row"><span class="q-num">9.</span><div class="q-info"><div class="q-stem">选读音：旗杆"杆"？</div><div class="q-answer">✓ A. gān</div></div><div class="q-mark correct">✓</div></div>
+        <div class="question-row"><span class="q-num">10.</span><div class="q-info"><div class="q-stem">默写《元日》前两句</div><div class="q-answer">✓ 爆竹声中一岁除，春风送暖入屠苏</div></div><div class="q-mark correct">✓</div></div>
+        <div class="question-row"><span class="q-num">11.</span><div class="q-info"><div class="q-stem">造句：用"虽然…但是…"</div><div class="q-answer">✓ 虽然外面下雨了，但是我还是要去上学。</div></div><div class="q-mark correct">✓</div></div>
+        <div class="question-row"><span class="q-num">13.</span><div class="q-info"><div class="q-stem">填空：______________,春来江水绿如蓝。</div><div class="q-answer">✓ 日出江花红胜火</div></div><div class="q-mark correct">✓</div></div>
+        <div class="question-row"><span class="q-num">15.</span><div class="q-info"><div class="q-stem">阅读理解：第三段用了什么修辞手法？</div><div class="q-answer">✓ 比喻</div></div><div class="q-mark correct">✓</div></div>
+      </div>
+    </div>
+
+    <!-- 所有答案（可展开）-->
+    <div class="result-card" style="margin-bottom:14px">
+      <div class="rc-header" onclick="toggleCorrect(this)" style="cursor:pointer">
+        <div class="rc-title">📄 所有题答案 <span style="font-size:10px;color:#6b7280">点击展开</span></div>
+        <span class="rc-badge pending">可查看</span>
+      </div>
+      <div class="all-answers" style="display:none;">
+        <div style="font-size:11px;color:#6b7280;line-height:1.8;padding:8px;background:#0f1422;border-radius:8px">
+          1. 蘑菇 ✓<br>
+          2. 温度 ✓<br>
+          3. 钓竿 ✕（错）<br>
+          4. 苏醒 ✓<br>
+          5. 睡莲 ✓<br>
+          6. 实验 ✓<br>
+          7. 栋梁 ✓<br>
+          8. C. chèn ✕（错）<br>
+          9. A. gān ✓<br>
+          10. 爆竹声中一岁除，春风送暖入屠苏 ✓<br>
+          11. 虽然外面下雨了，但是我还是要去上学 ✓<br>
+          12. 借问酒家何处有，牧童遥指杏花村 ✕（错）<br>
+          13. 日出江花红胜火 ✓<br>
+          14. 他吓得夺门而逃，头也不回地跑出了房间 ✕（错）<br>
+          15. 比喻 ✓<br>
+          <br>
+          <span style="color:#f59e0b">📊 统计：15题，正确11题，错误4题，正确率73%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 确认入库按钮 -->
+    <button class="action-btn primary-btn" onclick="confirmSave()">📥 确认入库 · 自动计入试卷库和错题本</button>
+    <button class="action-btn gray-btn" onclick="resetPage()">🔄 重新批改另一份作业</button>
+  </div>
+
+  <div class="version-tag">P0 原型 · 拍照→AI批改→确认入库</div>
+</div>
+
+<script>
+let step = 1;
+
+function startAnalysis() {
+  // Simulate photo upload → switch to analysis state
+  const ua = document.getElementById('uploadArea');
+  ua.innerHTML = `
+    <div class="preview" style="width:auto;flex:1;padding:20px">
+      <span style="font-size:32px">📄</span>
+      <span style="font-size:12px;color:#6b7280">作业_20260518.jpg</span>
+      <span style="font-size:10px;color:#22c55e">已上传 · 等待AI分析...</span>
+    </div>
+  `;
+  ua.classList.add('with-images');
+
+  setTimeout(() => {
+    document.getElementById('uploadArea').innerHTML = `
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div class="preview"><span style="font-size:24px">📄</span><span>第1页</span><span class="del">✕</span></div>
+        <div class="preview"><span style="font-size:24px">📄</span><span>第2页</span><span class="del">✕</span></div>
+      </div>
+      <div style="font-size:11px;color:#22c55e;margin-top:8px">✅ AI分析完成</div>
+    `;
+    ua.classList.add('with-images');
+
+    // 更新步骤
+    document.getElementById('step1').classList.remove('active');
+    document.getElementById('step1').classList.add('done');
+    document.getElementById('step2').classList.add('done');
+    document.getElementById('step3').classList.add('active');
+
+    // 显示结果
+    document.getElementById('resultSection').style.display = 'block';
+    document.getElementById('resultSection').scrollIntoView({behavior:'smooth'});
+  }, 1500);
+}
+
+function toggleCorrect(el) {
+  const parent = el.closest('.result-card');
+  const list = parent.querySelector('#correctList') || parent.querySelector('.all-answers');
+  if (list) {
+    list.style.display = list.style.display === 'none' ? 'block' : 'none';
+    el.querySelector('.rc-title span').textContent = list.style.display === 'none' ? '点击展开' : '点击收起';
+  }
+}
+
+function confirmSave() {
+  alert(`✅ 已确认入库\n\n📦 自动执行了以下操作：\n1. 试卷「作业_20260518」已计入试卷库\n2. 4道错题已同步至错题本\n3. 错题将作为下次出题的薄弱知识点优先级`);
+}
+
+function resetPage() {
+  document.getElementById('resultSection').style.display = 'none';
+  document.getElementById('uploadArea').innerHTML = `
+    <span class="up-icon">📷</span>
+    <div class="up-text">点击拍照或选择作业图片</div>
+    <div class="up-hint">支持多张图片，系统将按顺序逐道批改</div>
+  `;
+  document.getElementById('uploadArea').classList.remove('with-images');
+  document.getElementById('step1').classList.add('active');
+  document.getElementById('step1').classList.remove('done');
+  document.getElementById('step2').classList.remove('done');
+  document.getElementById('step3').classList.remove('active');
+  document.getElementById('step3').classList.remove('done');
+}
+</script>
+</body>
+</html>

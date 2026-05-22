@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>配色方案对比 · AI家庭教师</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0e1a;font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#e2e8f0;padding:20px}
+h1{font-size:20px;font-weight:600;margin-bottom:6px;text-align:center}
+.subtitle{text-align:center;color:#6b7280;font-size:13px;margin-bottom:20px}
+
+/* 三列对比 */
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;max-width:1260px;margin:0 auto}
+
+.phone{background:#111827;border-radius:24px;padding:16px;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.phone .status{display:flex;justify-content:space-between;font-size:11px;color:#6b7280;padding:0 2px 10px}
+.phone .label{text-align:center;font-size:13px;font-weight:600;padding:8px 0;margin:-8px -16px 10px;border-radius:24px 24px 0 0}
+
+/* ===== 方案A：宇宙深蓝 ===== */
+.theme-a .label{background:linear-gradient(135deg,#0f2942,#1a1a3e);color:#60a5fa}
+.theme-a .hero{background:linear-gradient(135deg,#0f2942,#1a1a3e);border:1px solid rgba(59,130,246,.25);border-radius:14px;padding:16px;text-align:center;margin-bottom:16px}
+.theme-a .hero .name{font-size:16px;font-weight:600;color:#e0f2fe;margin-bottom:4px}
+.theme-a .hero .grade{font-size:12px;color:#64748b}
+.theme-a .hero .grade strong{color:#38bdf8}
+
+.theme-a .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.theme-a .st{background:#0f1a2e;border:1px solid #1a2d4a;border-radius:10px;padding:12px 6px;text-align:center}
+.theme-a .st .icon{font-size:18px}
+.theme-a .st .num{font-size:20px;font-weight:700;color:#e0f2fe;margin:2px 0}
+.theme-a .st .lbl{font-size:10px;color:#64748b}
+.theme-a .st.c1 .num{color:#38bdf8}
+.theme-a .st.c2 .num{color:#34d399}
+.theme-a .st.c3 .num{color:#fbbf24}
+.theme-a .st.c4 .num{color:#a78bfa}
+.theme-a .st.c5 .num{color:#f472b6}
+.theme-a .st.c6 .num{color:#fb923c}
+
+.theme-a .lib{display:flex;align-items:center;gap:10px;background:#0f1a2e;border:1px solid #1a2d4a;border-radius:10px;padding:12px;margin-bottom:10px}
+.theme-a .lib .num{font-size:20px;font-weight:700;color:#38bdf8;line-height:1.2}
+.theme-a .lib .lbl{font-size:10px;color:#64748b}
+.theme-a .lib .desc{flex:1;text-align:center;font-size:11px;color:#64748b}
+
+.theme-a .btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:8px}
+.theme-a .btn.photo{background:linear-gradient(135deg,#1e293b,#312e81);border:1px solid rgba(99,102,241,.2);color:#e2e8f0}
+.theme-a .btn.mgmt{background:linear-gradient(135deg,#0f2942,#1a1a3e);border:1px solid rgba(59,130,246,.2);color:#e2e8f0}
+
+/* ===== 方案B：翠绿森林 ===== */
+.theme-b .label{background:linear-gradient(135deg,#0d2818,#1a2e1a);color:#4ade80}
+.theme-b .hero{background:linear-gradient(135deg,#0d2818,#1a2e1a);border:1px solid rgba(74,222,128,.2);border-radius:14px;padding:16px;text-align:center;margin-bottom:16px}
+.theme-b .hero .name{font-size:16px;font-weight:600;color:#dcfce7;margin-bottom:4px}
+.theme-b .hero .grade{font-size:12px;color:#6b7280}
+.theme-b .hero .grade strong{color:#4ade80}
+
+.theme-b .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.theme-b .st{background:#0f1f14;border:1px solid #1a3a24;border-radius:10px;padding:12px 6px;text-align:center}
+.theme-b .st .icon{font-size:18px}
+.theme-b .st .num{font-size:20px;font-weight:700;color:#dcfce7;margin:2px 0}
+.theme-b .st .lbl{font-size:10px;color:#6b7280}
+.theme-b .st.c1 .num{color:#22c55e}
+.theme-b .st.c2 .num{color:#2dd4bf}
+.theme-b .st.c3 .num{color:#facc15}
+.theme-b .st.c4 .num{color:#e879f9}
+.theme-b .st.c5 .num{color:#fb7185}
+.theme-b .st.c6 .num{color:#fb923c}
+
+.theme-b .lib{display:flex;align-items:center;gap:10px;background:#0f1f14;border:1px solid #1a3a24;border-radius:10px;padding:12px;margin-bottom:10px}
+.theme-b .lib .num{font-size:20px;font-weight:700;color:#22c55e;line-height:1.2}
+.theme-b .lib .lbl{font-size:10px;color:#6b7280}
+.theme-b .lib .desc{flex:1;text-align:center;font-size:11px;color:#6b7280}
+
+.theme-b .btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:8px}
+.theme-b .btn.photo{background:linear-gradient(135deg,#0f1f14,#1a2e1a);border:1px solid rgba(74,222,128,.15);color:#e2e8f0}
+.theme-b .btn.mgmt{background:linear-gradient(135deg,#0d2818,#1a2e1a);border:1px solid rgba(74,222,128,.15);color:#e2e8f0}
+
+/* ===== 方案C：暖橙活力 ===== */
+.theme-c .label{background:linear-gradient(135deg,#2d1b0e,#3a1f0e);color:#fbbf24}
+.theme-c .hero{background:linear-gradient(135deg,#2d1b0e,#3a1f0e);border:1px solid rgba(251,191,36,.2);border-radius:14px;padding:16px;text-align:center;margin-bottom:16px}
+.theme-c .hero .name{font-size:16px;font-weight:600;color:#fef3c7;margin-bottom:4px}
+.theme-c .hero .grade{font-size:12px;color:#6b7280}
+.theme-c .hero .grade strong{color:#fbbf24}
+
+.theme-c .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.theme-c .st{background:#1f140e;border:1px solid #3a2818;border-radius:10px;padding:12px 6px;text-align:center}
+.theme-c .st .icon{font-size:18px}
+.theme-c .st .num{font-size:20px;font-weight:700;color:#fef3c7;margin:2px 0}
+.theme-c .st .lbl{font-size:10px;color:#6b7280}
+.theme-c .st.c1 .num{color:#38bdf8}
+.theme-c .st.c2 .num{color:#34d399}
+.theme-c .st.c3 .num{color:#fbbf24}
+.theme-c .st.c4 .num{color:#a78bfa}
+.theme-c .st.c5 .num{color:#fb7185}
+.theme-c .st.c6 .num{color:#f97316}
+
+.theme-c .lib{display:flex;align-items:center;gap:10px;background:#1f140e;border:1px solid #3a2818;border-radius:10px;padding:12px;margin-bottom:10px}
+.theme-c .lib .num{font-size:20px;font-weight:700;color:#fbbf24;line-height:1.2}
+.theme-c .lib .lbl{font-size:10px;color:#6b7280}
+.theme-c .lib .desc{flex:1;text-align:center;font-size:11px;color:#6b7280}
+
+.theme-c .btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:8px}
+.theme-c .btn.photo{background:linear-gradient(135deg,#1f140e,#3a1f0e);border:1px solid rgba(251,191,36,.12);color:#e2e8f0}
+.theme-c .btn.mgmt{background:linear-gradient(135deg,#2d1b0e,#3a1f0e);border:1px solid rgba(251,191,36,.12);color:#e2e8f0}
+
+/* 标签 */
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:6px;margin-bottom:10px}
+.tag.a{background:rgba(56,189,248,.12);color:#38bdf8}
+.tag.b{background:rgba(74,222,128,.12);color:#4ade80}
+.tag.c{background:rgba(251,191,36,.12);color:#fbbf24}
+
+/* 特性表 */
+.features{margin-top:24px;max-width:1260px;margin-left:auto;margin-right:auto}
+.features table{width:100%;border-collapse:collapse;font-size:12px}
+.features th{text-align:left;padding:8px 10px;border-bottom:2px solid #2a3148;color:#6b7280;font-weight:600;font-size:11px}
+.features td{padding:8px 10px;border-bottom:1px solid #1e2538;color:#c8d6e5}
+.features .feat-name{color:#94a3b8;font-weight:500}
+.features .yes{color:#22c55e}
+.features .no{color:#ef4444}
+.features .eye-icon{font-size:14px}
+</style>
+</head>
+<body>
+
+<h1>🎨 语文管理 · 配色方案对比</h1>
+<p class="subtitle">基于当前深色布局微调配色，保留完整布局结构，仅替换色值</p>
+
+<div class="row-3">
+
+<!-- ====== 方案A：宇宙深蓝 ====== -->
+<div class="phone theme-a">
+  <div class="label">🌌 方案A · 宇宙深蓝</div>
+  <div class="status"><span>适合热爱太空/科技的男孩</span><span>低蓝光护眼</span></div>
+  <span class="tag a">✓ 中性偏冷 · 游戏感</span>
+  <div class="hero">
+    <div class="name">🚀 叶宇凡</div>
+    <div class="grade"><strong>3下</strong> · 第6单元 · 奇妙的世界</div>
+  </div>
+  <div class="grid">
+    <div class="st c1">🆎<div class="num">169</div><div class="lbl">字</div></div>
+    <div class="st c2">📝<div class="num">171</div><div class="lbl">词语</div></div>
+    <div class="st c3">🎋<div class="num">4</div><div class="lbl">古诗</div></div>
+    <div class="st c4">📖<div class="num">28</div><div class="lbl">课文</div></div>
+  </div>
+  <div class="lib"><div>📦</div><div><div class="num">12</div><div class="lbl">练习卷</div></div><div class="desc">日常4 · 课程3 · 单元3 · 挑战2</div></div>
+  <div class="btn photo">📸 拍照批改作业</div>
+  <div class="btn mgmt">📥 内容管理</div>
+</div>
+
+<!-- ====== 方案B：翠绿森林 ====== -->
+<div class="phone theme-b">
+  <div class="label">🌿 方案B · 翠绿森林</div>
+  <div class="status"><span>自然柔和 · 最佳护眼</span><span>长期用不疲劳</span></div>
+  <span class="tag b">✓ 暖色调 · 护眼首选</span>
+  <div class="hero">
+    <div class="name">🌱 叶宇凡</div>
+    <div class="grade"><strong>3下</strong> · 第6单元 · 奇妙的世界</div>
+  </div>
+  <div class="grid">
+    <div class="st c1">🆎<div class="num">169</div><div class="lbl">字</div></div>
+    <div class="st c2">📝<div class="num">171</div><div class="lbl">词语</div></div>
+    <div class="st c3">🎋<div class="num">4</div><div class="lbl">古诗</div></div>
+    <div class="st c4">📖<div class="num">28</div><div class="lbl">课文</div></div>
+  </div>
+  <div class="lib"><div>📦</div><div><div class="num">12</div><div class="lbl">练习卷</div></div><div class="desc">日常4 · 课程3 · 单元3 · 挑战2</div></div>
+  <div class="btn photo">📸 拍照批改作业</div>
+  <div class="btn mgmt">📥 内容管理</div>
+</div>
+
+<!-- ====== 方案C：暖橙活力 ====== -->
+<div class="phone theme-c">
+  <div class="label">🔥 方案C · 暖橙活力</div>
+  <div class="status"><span>温暖明亮 · 活力感</span><span>低刺激 · 护眼</span></div>
+  <span class="tag c">✓ 暖色系 · 温馨积极</span>
+  <div class="hero">
+    <div class="name">⭐ 叶宇凡</div>
+    <div class="grade"><strong>3下</strong> · 第6单元 · 奇妙的世界</div>
+  </div>
+  <div class="grid">
+    <div class="st c1">🆎<div class="num">169</div><div class="lbl">字</div></div>
+    <div class="st c2">📝<div class="num">171</div><div class="lbl">词语</div></div>
+    <div class="st c3">🎋<div class="num">4</div><div class="lbl">古诗</div></div>
+    <div class="st c4">📖<div class="num">28</div><div class="lbl">课文</div></div>
+  </div>
+  <div class="lib"><div>📦</div><div><div class="num">12</div><div class="lbl">练习卷</div></div><div class="desc">日常4 · 课程3 · 单元3 · 挑战2</div></div>
+  <div class="btn photo">📸 拍照批改作业</div>
+  <div class="btn mgmt">📥 内容管理</div>
+</div>
+
+</div>
+
+<!-- 特性和色值表 -->
+<div class="features">
+  <table>
+    <thead><tr><th>特征</th><th>当前 · 暗色科技</th><th>🌌 方案A · 宇宙深蓝</th><th>🌿 方案B · 翠绿森林</th><th>🔥 方案C · 暖橙活力</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="feat-name">🎯 风格定位</td>
+        <td>专业/沉稳</td>
+        <td>太空探索 · 科技游戏感</td>
+        <td>自然护眼 · 森林成长感</td>
+        <td>温暖积极 · 阳光活力感</td>
+      </tr>
+      <tr>
+        <td class="feat-name">👦 小学男生接受度</td>
+        <td>⭐⭐</td>
+        <td>⭐⭐⭐⭐⭐</td>
+        <td>⭐⭐⭐⭐</td>
+        <td>⭐⭐⭐⭐⭐</td>
+      </tr>
+      <tr>
+        <td class="feat-name">🛡️ 护眼指数</td>
+        <td>中 (蓝紫高对比)</td>
+        <td>中高 (低蓝光冷色)</td>
+        <td>⭐⭐⭐⭐⭐ 最高</td>
+        <td>高 (暖色低刺激)</td>
+      </tr>
+      <tr>
+        <td class="feat-name">🎨 背景色</td>
+        <td><code>#0a0e1a</code></td>
+        <td><code>#070d1a</code></td>
+        <td><code>#070f0a</code></td>
+        <td><code>#0a0705</code></td>
+      </tr>
+      <tr>
+        <td class="feat-name">🎨 卡片底色</td>
+        <td><code>#1a1f2e</code></td>
+        <td><code>#0f1a2e</code></td>
+        <td><code>#0f1f14</code></td>
+        <td><code>#1f140e</code></td>
+      </tr>
+      <tr>
+        <td class="feat-name">🎨 头部渐变</td>
+        <td><code>#1e3a5f→#2d1b4e</code></td>
+        <td><code>#0f2942→#1a1a3e</code></td>
+        <td><code>#0d2818→#1a2e1a</code></td>
+        <td><code>#2d1b0e→#3a1f0e</code></td>
+      </tr>
+      <tr>
+        <td class="feat-name">🎨 主(强调)色</td>
+        <td><code>#3b82f6</code> 蓝</td>
+        <td><code>#38bdf8</code> 亮蓝</td>
+        <td><code>#4ade80</code> 翠绿</td>
+        <td><code>#fbbf24</code> 暖金</td>
+      </tr>
+      <tr>
+        <td class="feat-name">🎨 辅助色</td>
+        <td>绿/紫/粉/橙</td>
+        <td>青/绿/黄/紫/粉/橙</td>
+        <td>绿/青/黄/紫/粉/橙</td>
+        <td>蓝/绿/黄/紫/粉/橙</td>
+      </tr>
+      <tr>
+        <td class="feat-name">🎨 卡片边框</td>
+        <td><code>#2a3148</code></td>
+        <td><code>#1a2d4a</code></td>
+        <td><code>#1a3a24</code></td>
+        <td><code>#3a2818</code></td>
+      </tr>
+      <tr>
+        <td class="feat-name">🎨 文字色</td>
+        <td><code>#e2e8f0</code></td>
+        <td><code>#e2e8f0</code></td>
+        <td><code>#dcfce7</code> (偏绿白)</td>
+        <td><code>#fef3c7</code> (偏暖白)</td>
+      </tr>
+      <tr>
+        <td class="feat-name">✨ 氛围关键词</td>
+        <td>冷峻 · 专业</td>
+        <td>深邃 · 探索 · 科技感</td>
+        <td>清新 · 生长 · 舒适</td>
+        <td>温暖 · 活力 · 亲切</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}拍照批改 — {{ student_name }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  /* ====== 手机框架 ====== */
+  .phone-frame {
+    width: 100%; max-width: 400px; margin: 0 auto;
+    background: linear-gradient(180deg, #f0f7ff, #e8f1fa);
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid #dce8f5;
+    box-shadow: 0 8px 32px rgba(2,132,199,.12);
+  }
+  .pf-status {
+    display: flex; justify-content: space-between;
+    padding: 10px 16px 0; font-size: 10px; color: #94a3b8;
+  }
+  .pf-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 16px; border-bottom: 1px solid #e8f1fa;
+  }
+  .pf-header h3 { font-size: 15px; font-weight: 600; color: #0f172a; margin: 0; }
+  .pf-body { padding: 10px 16px 16px; }
+  .pf-label {
+    font-size: 10px; color: #94a3b8; text-align: center;
+    padding: 4px 0 6px; border-top: 1px solid #e8f1fa;
+  }
+
+  /* ====== 顶部栏 ====== */
+  .pi-top-actions { display: flex; gap: 6px; }
+  .pi-btn-header {
+    padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 500;
+    cursor: pointer; border: 1px solid #dce8f5; background: #fff; color: #64748b;
+    text-decoration: none; transition: .2s; display: inline-flex; align-items: center; gap: 3px;
+  }
+  .pi-btn-header:hover { border-color: #0284c7; color: #0284c7; background: #f0f7ff; }
+
+  /* ====== 拍照区 ====== */
+  .camera-area {
+    text-align: center; padding: 32px 16px; margin-bottom: 16px;
+    background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%);
+    border: 2px dashed #93c5fd; border-radius: 20px;
+    position: relative; overflow: hidden; cursor: pointer; transition: .2s;
+  }
+  .camera-area:hover { border-color: #0284c7; background: linear-gradient(135deg, #bfdbfe, #c7ddfa); }
+  .camera-area input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .camera-area .ca-icon {
+    font-size: 56px; margin-bottom: 8px; display: inline-block;
+    animation: camPulse 2s ease-in-out infinite;
+  }
+  @keyframes camPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.08); opacity: .85; }
+  }
+  .camera-area .ca-title { font-size: 16px; font-weight: 600; color: #1e40af; margin-bottom: 4px; }
+  .camera-area .ca-sub { font-size: 11px; color: #6b7280; }
+
+  /* ====== 操作按钮 ====== */
+  .pi-actions { display: flex; gap: 10px; margin-bottom: 20px; }
+  .pi-action-btn {
+    flex: 1; padding: 14px 10px; border-radius: 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: .2s; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    text-decoration: none;
+  }
+  .pi-action-btn .pab-icon { font-size: 22px; }
+  .pi-action-btn.album { background: #ffffff; border: 1px solid #dce8f5; color: #1e293b; }
+  .pi-action-btn.album:hover { border-color: #0284c7; background: #f8fbff; }
+  .pi-action-btn.history { background: linear-gradient(135deg, #dbeafe, #e0f2fe); border: 1px solid #b9d9f7; color: #1e40af; }
+  .pi-action-btn.history:hover { background: linear-gradient(135deg, #bfdbfe, #c7ddfa); }
+
+  /* ====== 最近批改 ====== */
+  .recent-section { margin-bottom: 4px; }
+  .recent-section .rs-title {
+    font-size: 12px; font-weight: 600; color: #64748b;
+    margin-bottom: 8px; display: flex; justify-content: space-between;
+  }
+  .recent-section .rs-title .more { font-size: 10px; color: #0284c7; cursor: pointer; }
+  .rc-list { display: flex; flex-direction: column; gap: 8px; }
+  .rc-item {
+    display: flex; align-items: center; gap: 10px;
+    background: #ffffff; border: 1px solid #dce8f5; border-radius: 12px;
+    padding: 12px; cursor: pointer; transition: .2s;
+  }
+  .rc-item:hover { border-color: #93c5fd; background: #f8fbff; }
+  .rc-item .rc-icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; background: #f0f7ff; flex-shrink: 0;
+  }
+  .rc-item .rc-icon.done { background: rgba(34,197,94,.12); }
+  .rc-item .rc-info { flex: 1; min-width: 0; }
+  .rc-item .rc-info .rc-name { font-size: 12px; color: #1e293b; font-weight: 500; }
+  .rc-item .rc-info .rc-meta { font-size: 10px; color: #94a3b8; margin-top: 2px; display: flex; gap: 8px; }
+  .rc-item .rc-score {
+    font-size: 15px; font-weight: 700; flex-shrink: 0;
+  }
+
+  /* ====== 空状态 ====== */
+  .empty-state {
+    text-align: center; padding: 30px 20px; color: #64748b; font-size: 12px;
+  }
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 8px; }
+
+  /* ====== 服务选择弹窗 ====== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.35);
+    z-index: 1000; display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-sheet {
+    background: #ffffff; border-radius: 18px 18px 0 0;
+    width: 100%; max-width: 400px; padding: 20px 16px 30px;
+    animation: slideUp .3s ease-out;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-sheet .ms-handle {
+    width: 36px; height: 4px; background: #dce8f5; border-radius: 4px;
+    margin: 0 auto 14px;
+  }
+  .modal-sheet .ms-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; text-align: center; }
+  .modal-sheet .ms-option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 12px; border-radius: 12px; border: 1px solid #dce8f5; margin-bottom: 8px;
+    cursor: pointer; transition: .2s;
+  }
+  .modal-sheet .ms-option:hover { border-color: #0284c7; background: #f8fbff; }
+  .modal-sheet .ms-option .ms-icon { font-size: 24px; }
+  .modal-sheet .ms-option .ms-text { flex: 1; }
+  .modal-sheet .ms-option .ms-text .ms-name { font-size: 13px; font-weight: 600; color: #1e293b; }
+  .modal-sheet .ms-option .ms-text .ms-desc { font-size: 10px; color: #94a3b8; }
+  .modal-sheet .ms-cancel {
+    display: block; width: 100%; padding: 12px; border-radius: 12px;
+    font-size: 13px; font-weight: 500; background: #f0f7ff; color: #64748b;
+    border: none; cursor: pointer; margin-top: 4px; transition: .2s; text-align: center;
+  }
+  .modal-sheet .ms-cancel:hover { background: #e0edf8; }
+
+  /* ====== 骨架屏 ====== */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .skeleton {
+    background: linear-gradient(90deg, #e8f1fa 25%, #f0f7ff 50%, #e8f1fa 75%);
+    background-size: 200% 100%; animation: shimmer 1.5s infinite;
+    border-radius: 4px; display: inline-block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn .35s ease-out both; }
+</style>
+
+<div class="phone-frame">
+  <div class="pf-status"><span>9:41</span><span>📶 🔋</span></div>
+
+  <div class="pf-header">
+    <a href="{{ url_for('chinese.content', student_id=student_id) }}" style="font-size:12px;text-decoration:none;color:#64748b;">←</a>
+    <h3>拍照批改</h3>
+    <div class="pi-top-actions">
+      <a href="{{ url_for('chinese.papers', student_id=student_id) }}" class="pi-btn-header">📂 历史</a>
+    </div>
+  </div>
+
+  <div class="pf-body">
+
+    <!-- 骨架屏 -->
+    <div id="skeletonLoader" class="fade-in">
+      <div class="skeleton" style="height:180px;border-radius:20px;margin-bottom:16px;"></div>
+      <div class="skeleton" style="height:44px;border-radius:14px;margin-bottom:20px;"></div>
+      <div class="skeleton" style="height:16px;width:40%;border-radius:4px;margin-bottom:8px;"></div>
+      <div class="skeleton" style="height:60px;border-radius:12px;margin-bottom:8px;"></div>
+    </div>
+
+    <div id="realContent" style="display:none;">
+
+      <!-- 📷 拍照区 -->
+      <div class="camera-area fade-in" onclick="document.getElementById('photoInput').click()">
+        <input type="file" accept="image/*" capture="environment" id="photoInput">
+        <div class="ca-icon">📷</div>
+        <div class="ca-title">拍照批改</div>
+        <div class="ca-sub">拍摄作业 · AI自动批改评分</div>
+      </div>
+
+      <!-- 操作按钮 -->
+      <div class="pi-actions fade-in" style="animation-delay:0.04s;">
+        <div class="pi-action-btn album" onclick="document.getElementById('photoInput').click()">
+          <span class="pab-icon">🖼️</span>
+          <span>从相册选择</span>
+        </div>
+        <a href="{{ url_for('chinese.papers', student_id=student_id) }}" class="pi-action-btn history">
+          <span class="pab-icon">📋</span>
+          <span>批改记录</span>
+        </a>
+      </div>
+
+      <!-- 最近批改 -->
+      <div class="recent-section fade-in" style="animation-delay:0.07s;">
+        <div class="rs-title">
+          <span>📋 最近批改</span>
+          <span class="more" onclick="location.href='{{ url_for('chinese.papers', student_id=student_id) }}'">全部 →</span>
+        </div>
+        <div class="rc-list">
+          {% set corrections = [
+            {'icon': '📝', 'name': '第3课 · 荷花', 'date': '今天 14:30', 'subject': '语文', 'score': 95, 'status': 'done'},
+            {'icon': '📝', 'name': '第2课 · 燕子', 'date': '昨天 19:00', 'subject': '语文', 'score': 82, 'status': 'done'},
+            {'icon': '📝', 'name': '第1课 · 古诗两首', 'date': '前天 20:15', 'subject': '语文', 'score': 68, 'status': 'done'},
+          ] %}
+          {% if corrections %}
+            {% for c in corrections %}
+            <div class="rc-item" onclick="alert('📄 查看批改详情')">
+              <div class="rc-icon {{ c.status }}">{{ c.icon }}</div>
+              <div class="rc-info">
+                <div class="rc-name">{{ c.name }}</div>
+                <div class="rc-meta">
+                  <span>{{ c.subject }}</span>
+                  <span>{{ c.date }}</span>
+                </div>
+              </div>
+              <div class="rc-score" style="color:{% if c.score >= 85 %}#16a34a{% elif c.score >= 70 %}#d97706{% else %}#dc2626{% endif %};">
+                {{ c.score }}分
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-state">
+              <div class="empty-icon">📸</div>
+              <p>还没有批改记录</p>
+              <p style="font-size:10px;color:#94a3b8;">拍照上传后，AI自动批改并生成评分</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div><!-- /realContent -->
+  </div><!-- /pf-body -->
+
+  <div class="pf-label">拍照批改 · {{ student_name }}</div>
+</div><!-- /phone-frame -->
+
+<script>
+// ===== 骨架屏切换 =====
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    var skel = document.getElementById('skeletonLoader');
+    var real = document.getElementById('realContent');
+    if (skel) skel.style.display = 'none';
+    if (real) real.style.display = 'block';
+  }, 500);
+});
+
+// ===== 拍照选择 =====
+document.getElementById('photoInput').addEventListener('change', function() {
+  var file = this.files[0];
+  if (!file) return;
+  // 模拟跳转到批改流程
+  alert('📸 已选择图片，即将进入AI批改流程');
+  // 实际使用中此处可上传文件并调用OCR批改API
+  this.value = '';
+});
+</script>
+{% endblock %}

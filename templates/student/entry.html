@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>AI家庭教师 — 系统入口</title>
+  <link rel='stylesheet' href='{{ url_for("static", filename="css/style.css") }}'>
+  <link rel='stylesheet' href='{{ url_for("static", filename="css/pad.css") }}'>
+  <style>
+    .student-form-area {
+      margin-top: 16px;
+      border-top: 1px solid #eee;
+      padding-top: 16px;
+    }
+    .student-form-area.hidden { display: none; }
+    .student-list { list-style: none; }
+    .student-list .student-list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      border: 1px solid #eee;
+      margin-bottom: 8px;
+    }
+    .student-list .student-list-item:hover {
+      background: #f8f6ff;
+      border-color: #4f7cff;
+    }
+    .student-list .student-list-item .student-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #4f7cff;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .student-list .student-list-item .student-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .student-list .student-list-item .student-grade {
+      font-size: 0.78rem;
+      color: #888;
+    }
+    .pin-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .pin-input-row .pg-input {
+      flex: 1;
+      text-align: center;
+      font-size: 1.5rem;
+      letter-spacing: 6px;
+      font-weight: 700;
+    }
+    .pin-input-row .pg-btn {
+      flex-shrink: 0;
+    }
+    .entry-error {
+      background: #fde8e8;
+      color: #c0392b;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .entry-link {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #4f7cff;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .entry-link:hover { text-decoration: underline; }
+    /* Role card grid */
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 374px) {
+      .role-grid { grid-template-columns: 1fr; }
+    }
+    /* ===== PIN 圆点显示 ===== */
+    .pin-section {
+      text-align: center;
+      margin: 16px 0;
+    }
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2.5px solid #374151;
+      background: transparent;
+      transition: all 0.3s ease;
+    }
+    .pin-dot.filled {
+      background: #6c72cb;
+      border-color: #6c72cb;
+      box-shadow: 0 0 12px rgba(108, 114, 203, 0.35);
+    }
+    .pin-dot.active {
+      transform: scale(1.15);
+      border-color: #8b92e0;
+    }
+    /* ===== 数字键盘 ===== */
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+    .numkey {
+      background: #f0f0f0;
+      border: none;
+      border-radius: 14px;
+      height: 56px;
+      min-width: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 600;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .numkey:hover {
+      background: #e4e4e4;
+    }
+    .numkey:active {
+      transform: scale(0.95);
+      background: #d0d0d0;
+    }
+    .numkey.key-0 {
+      grid-column: 2;
+    }
+    .numkey.key-backspace {
+      font-size: 20px;
+    }
+    .numkey.key-clear {
+      font-size: 14px;
+      background: #e8e0d0;
+      grid-column: 1;
+    }
+    .numkey.key-clear:hover {
+      background: #ddd0b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ============================================================ -->
+    <!-- PHONE VIEW (375px frame)                                     -->
+    <!-- ============================================================ -->
+    <div class="frame-label">📱 手机视图 · 375px</div>
+    <div class="phone-frame fade-in" style="animation-delay: 0.1s;">
+      <div class="phone-inner">
+
+        <!-- Logo & Title -->
+        <div class="entry-logo">🤖</div>
+        <h1 class="entry-title">AI 家庭教师</h1>
+        <p class="entry-subtitle">智慧学习 · 陪伴成长</p>
+
+        <!-- Role selection -->
+        <div class="role-grid">
+          <!-- 我是学生 card -->
+          <div class="role-card student" onclick="showStudentForm()">
+            <div class="role-card-icon">👩‍🎓</div>
+            <div class="role-card-name">我是学生</div>
+            <div class="role-card-desc">开始今日学习</div>
+          </div>
+
+          <!-- 我是家长 card (locked) -->
+          <div class="role-card parent" onclick="location.href='{{ url_for("auth.parent_login") }}'">
+            <div class="role-card-icon">👨‍👩‍👧‍👦</div>
+            <div class="role-card-name">我是家长</div>
+            <div class="role-card-desc">查看学习报告</div>
+            <div class="lock-icon">🔒</div>
+          </div>
+        </div>
+
+        <!-- Error message area (flash messages) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="entry-error">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Student login form -->
+        <div id="studentForm" class="student-form-area {% if not show_student_form %}hidden{% endif %}">
+          <form method="POST" action="{{ url_for("auth.entry") }}">
+            <input type="hidden" name="action" value="student">
+            {% if students and students|length > 0 %}
+              <!-- Student list selection -->
+              <p style="font-size:0.85rem;font-weight:600;margin-bottom:8px;color:#666;">选择学生账号</p>
+              <div class="student-list">
+                {% for student in students %}
+                <label class="student-list-item" style="display:flex;">
+                  <input type="radio" name="student_id" value="{{ student.id }}" style="display:none;" onchange="this.closest('form').querySelector('.selected-name').textContent='{{ student.name }}'">
+                  <div class="student-avatar">{{ student.name[0] }}</div>
+                  <div>
+                    <div class="student-name">{{ student.name }}</div>
+                    <div class="student-grade">{{ student.grade or '未设置年级' }}</div>
+                  </div>
+                </label>
+                {% endfor %}
+              </div>
+              <input type="hidden" name="selected_name" class="selected-name" value="">
+              <div style="margin-top:12px;">
+                <p style="font-size:0.8rem;color:#aaa;text-align:center;">— 或输入 PIN 码 —</p>
+              </div>
+            {% else %}
+              <p style="font-size:0.85rem;color:#888;margin-bottom:8px;">暂无学生账号，请输入 PIN 码</p>
+            {% endif %}
+
+            <!-- PIN dots + numpad -->
+            <div class="pin-section" id="pinSectionPhone">
+              <div class="pin-dots" id="pinDotsPhone">
+                <div class="pin-dot active"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+              </div>
+              <input type="hidden" name="pin" id="pinInputPhone" value="">
+            </div>
+            <div class="numpad" id="numpadPhone">
+              <div class="numkey" data-key="1">1</div>
+              <div class="numkey" data-key="2">2</div>
+              <div class="numkey" data-key="3">3</div>
+              <div class="numkey" data-key="4">4</div>
+              <div class="numkey" data-key="5">5</div>
+              <div class="numkey" data-key="6">6</div>
+              <div class="numkey" data-key="7">7</div>
+              <div class="numkey" data-key="8">8</div>
+              <div class="numkey" data-key="9">9</div>
+              <div class="numkey key-clear" data-key="clear">清除</div>
+              <div class="numkey key-0" data-key="0">0</div>
+              <div class="numkey key-backspace" data-key="back">⌫</div>
+            </div>
+          </form>
+          <div class="entry-link" onclick="location.href='{{ url_for("auth.entry") }}'">还没有账号？注册新学生</div>
+        </div>
+
+        <!-- Quick tap hint -->
+        <p style="text-align:center;font-size:0.75rem;color:#ccc;margin-top:12px;">
+          点击「我是学生」开始学习
+        </p>
+
+      </div><!-- /phone-inner -->
+    </div><!-- /phone-frame -->
+
+    <!-- ============================================================ -->
+    <!-- PAD VIEW (600px frame)                                       -->
+    <!-- ============================================================ -->
+    <div class="frame-label" style="margin-top:32px;">📱 平板视图 · 600px</div>
+    <div class="pad-frame slide-up" style="animation-delay: 0.2s;">
+      <div class="pad-inner">
+
+        <!-- Top bar -->
+        <div class="pg-top">
+          <div class="pg-top-left">
+            <span style="font-size:1.5rem;">🤖</span>
+            <span class="pg-top-title">AI 家庭教师</span>
+          </div>
+          <div class="pg-top-right">
+            <span class="pg-badge primary">v1.0</span>
+          </div>
+        </div>
+
+        <!-- Welcome section -->
+        <div class="pg-card" style="text-align:center;padding:32px 24px;">
+          <div style="font-size:4rem;margin-bottom:12px;">🤖</div>
+          <h1 style="font-size:1.8rem;font-weight:800;color:#2c2c2c;margin-bottom:6px;">AI 家庭教师</h1>
+          <p style="font-size:1rem;color:#aaa;margin-bottom:24px;">智慧学习 · 陪伴成长</p>
+
+          <!-- Role cards (side by side, larger) -->
+          <div class="pg-grid c2" style="max-width:400px;margin:0 auto;">
+            <div class="role-card student" onclick="showStudentFormPad()">
+              <div class="role-card-icon">👩‍🎓</div>
+              <div class="role-card-name">我是学生</div>
+              <div class="role-card-desc">开始今日学习</div>
+            </div>
+            <div class="role-card parent" onclick="location.href='{{ url_for("auth.parent_login") }}'">
+              <div class="role-card-icon">👨‍👩‍👧‍👦</div>
+              <div class="role-card-name">我是家长</div>
+              <div class="role-card-desc">查看学习报告</div>
+              <div class="lock-icon">🔒</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flash messages (pad) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="entry-error">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Student login form (pad version) -->
+        <div id="studentFormPad" class="student-form-area {% if not show_student_form %}hidden{% endif %}">
+          <div class="pg-card">
+            <div class="pg-card-title">👩‍🎓 学生登录</div>
+
+            <form method="POST" action="{{ url_for("auth.entry") }}">
+              <input type="hidden" name="action" value="student">
+              {% if students and students|length > 0 %}
+                <p style="font-size:0.9rem;font-weight:600;margin-bottom:12px;color:#666;">选择学生账号：</p>
+                <div class="student-list">
+                  {% for student in students %}
+                  <label class="student-list-item" style="display:flex;cursor:pointer;">
+                    <input type="radio" name="student_id" value="{{ student.id }}" style="display:none;" onchange="document.getElementById('padSelectedName').textContent='已选择: {{ student.name }}'">
+                    <div class="student-avatar">{{ student.name[0] }}</div>
+                    <div>
+                      <div class="student-name">{{ student.name }}</div>
+                      <div class="student-grade">{{ student.grade or '未设置年级' }}</div>
+                    </div>
+                  </label>
+                  {% endfor %}
+                </div>
+                <p style="font-size:0.85rem;color:#aaa;text-align:center;margin:12px 0;">— 或 —</p>
+              {% endif %}
+
+              <!-- PIN dots + numpad -->
+              <div class="pin-section" id="pinSectionPad">
+                <div class="pin-dots" id="pinDotsPad">
+                  <div class="pin-dot active"></div>
+                  <div class="pin-dot"></div>
+                  <div class="pin-dot"></div>
+                  <div class="pin-dot"></div>
+                  <div class="pin-dot"></div>
+                  <div class="pin-dot"></div>
+                </div>
+                <input type="hidden" name="pin" id="pinInputPad" value="">
+              </div>
+              <div class="numpad" id="numpadPad">
+                <div class="numkey" data-key="1">1</div>
+                <div class="numkey" data-key="2">2</div>
+                <div class="numkey" data-key="3">3</div>
+                <div class="numkey" data-key="4">4</div>
+                <div class="numkey" data-key="5">5</div>
+                <div class="numkey" data-key="6">6</div>
+                <div class="numkey" data-key="7">7</div>
+                <div class="numkey" data-key="8">8</div>
+                <div class="numkey" data-key="9">9</div>
+                <div class="numkey key-clear" data-key="clear">清除</div>
+                <div class="numkey key-0" data-key="0">0</div>
+                <div class="numkey key-backspace" data-key="back">⌫</div>
+              </div>
+            </form>
+
+            <div class="entry-link" onclick="location.href='{{ url_for("auth.entry") }}'" style="margin-top:12px;">还没有账号？注册新学生</div>
+          </div>
+        </div>
+
+        <!-- Features hint -->
+        <div class="pg-flex wrap center" style="gap:8px;margin-top:16px;">
+          <span class="pill pill-purple">📚 多学科</span>
+          <span class="pill pill-blue">🎯 智能练习</span>
+          <span class="pill pill-green">🏆 荣誉体系</span>
+          <span class="pill pill-amber">🪙 金币奖励</span>
+        </div>
+
+      </div><!-- /pad-inner -->
+    </div><!-- /pad-frame -->
+
+  </div><!-- /app-container -->
+
+  <script>
+    // ===== Form show/hide =====
+    function showStudentForm() {
+      document.getElementById('studentForm').classList.remove('hidden');
+      document.getElementById('studentForm').classList.add('fade-in');
+    }
+    function showStudentFormPad() {
+      const form = document.getElementById('studentFormPad');
+      form.classList.remove('hidden');
+      form.classList.add('fade-in');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Click on student list items to select radio
+    document.querySelectorAll('.student-list-item').forEach(function(item) {
+      item.addEventListener('click', function(e) {
+        if (e.target.tagName === 'INPUT') return;
+        const radio = this.querySelector('input[type="radio"]');
+        if (radio) {
+          radio.checked = true;
+          const event = new Event('change', { bubbles: true });
+          radio.dispatchEvent(event);
+        }
+      });
+    });
+
+    // ===== PIN keypad (shared) =====
+    var pinPhone = '';
+    var pinPad = '';
+
+    function getActivePinData() {
+      // Determine which form is visible
+      var phoneForm = document.getElementById('studentForm');
+      var padForm = document.getElementById('studentFormPad');
+      if (phoneForm && !phoneForm.classList.contains('hidden')) {
+        return { pin: pinPhone, setPin: function(v) { pinPhone = v; }, dotsId: 'pinDotsPhone', inputId: 'pinInputPhone', form: phoneForm.querySelector('form') };
+      }
+      if (padForm && !padForm.classList.contains('hidden')) {
+        return { pin: pinPad, setPin: function(v) { pinPad = v; }, dotsId: 'pinDotsPad', inputId: 'pinInputPad', form: padForm.querySelector('form') };
+      }
+      return null;
+    }
+
+    function updateDots(data) {
+      var dots = document.getElementById(data.dotsId);
+      if (!dots) return;
+      var dotEls = dots.querySelectorAll('.pin-dot');
+      for (var i = 0; i < dotEls.length; i++) {
+        dotEls[i].classList.toggle('filled', i < data.pin.length);
+        dotEls[i].classList.toggle('active', i === data.pin.length);
+      }
+      document.getElementById(data.inputId).value = data.pin;
+    }
+
+    document.querySelectorAll('.numkey').forEach(function(k) {
+      k.addEventListener('click', function(e) {
+        var data = getActivePinData();
+        if (!data) return;
+        var key = this.getAttribute('data-key');
+        if (key === 'clear') {
+          data.setPin('');
+          updateDots(data);
+          return;
+        }
+        if (key === 'back') {
+          data.setPin(data.pin.slice(0, -1));
+          updateDots(data);
+          return;
+        }
+        if (data.pin.length >= 6) return;
+        data.setPin(data.pin + key);
+        updateDots(data);
+        // Auto-submit on 4 digits
+        if (data.pin.length === 4) {
+          data.form.submit();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {% extends 'pad_base.html' %}
 {% block title %}学习日历 — {{ student.name }}{% endblock %}
-{% block page_id %}wrong_book{% endblock %}
+{% block page_id %}calendar{% endblock %}
 {% block head_extra %}
 <style>
 :root {
@@ -23,7 +23,7 @@ body{
   min-height: 100vh;
   color: var(--text);
 }
-.container{max-width:480px;margin:0 auto;padding:16px}
+.container{max-width:100%;margin:0 auto;padding:20px 24px}
 
 /* ── Top Bar ── */
 .top-bar{
@@ -80,7 +80,7 @@ body{
 .cal-day.future{background:#f3f4f6;color:#bdbdbd;cursor:default}
 .cal-day.checked{background:#dcfce7;color:#166534}
 .cal-day.missed{background:#fee2e2;color:#991b1b}
-.cal-day.today{border:2px solid #3b82f6;font-weight:700}
+.cal-day.today{border:2px solid #4f7cff;font-weight:700}
 .cal-day .dot{
   width:4px;height:4px;border-radius:50%;margin-top:2px;
 }
@@ -113,6 +113,14 @@ body{
 }
 .day-detail .dd-status.done{background:#e8f5e9;color:#43a047}
 .day-detail .dd-status.pending{background:var(--primary-light);color:var(--primary)}
+
+/* ── iPad Responsive ── */
+@media (min-width: 768px) {
+  .container{max-width:780px;padding:28px 32px}
+  .top-bar{padding:16px 0 20px}
+  .page-title{font-size:24px}
+}
+@media (min-width:768px){.back-btn{display:none}}
 </style>
 {% endblock %}
 {% block content %}

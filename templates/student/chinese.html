@@ -1,6 +1,6 @@
 {% extends 'pad_base.html' %}
 {% block title %}语文 — {{ student.name }}{% endblock %}
-{% block page_id %}wrong_book{% endblock %}
+{% block page_id %}chinese{% endblock %}
 {% block head_extra %}
 <style>
 :root {
@@ -23,7 +23,7 @@ body{
   min-height: 100vh;
   color: var(--text);
 }
-.container{max-width:480px;margin:0 auto;padding:16px}
+.container{max-width:100%;margin:0 auto;padding:20px 24px}
 
 /* ── Top Bar ── */
 .top-bar{
@@ -68,6 +68,14 @@ body{
 .sub-card.card-course::after{background:#66bb6a}
 .sub-card.card-unit::after{background:#ff8a65}
 .sub-card.card-wrong::after{background:#ba68c8}
+
+/* ── iPad Responsive ── */
+@media (min-width: 768px) {
+  .container{max-width:780px;padding:28px 32px}
+  .top-bar{padding:16px 0 20px}
+  .page-title{font-size:24px}
+}
+@media (min-width:768px){.back-btn{display:none}}
 </style>
 {% endblock %}
 {% block content %}

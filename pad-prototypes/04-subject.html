@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pad选学科原型 — AI家庭教师</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  background:#f5f0e8;color:#2c2c2c;line-height:1.6;
+}
+:root{
+  --sidebar-w:240px;--btn-h:56px;--btn-h-lg:64px;--btn-pad:16px 36px;--btn-pad-lg:20px 48px;
+  --gap-xs:8px;--gap-sm:12px;--gap-md:16px;--gap-lg:24px;--gap-xl:32px;
+  --pad-sm:16px;--pad-md:24px;--pad-lg:32px;
+  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:20px;
+  --fs-xl:1.5rem;--fs-lg:1.3rem;--fs-md:1.1rem;--fs-body:1.05rem;--fs-sm:0.9rem;--fs-xs:0.8rem;
+  --accent:#6c63ff;--bg-sidebar:#1a1a2e;
+  --text-sidebar:rgba(255,255,255,0.85);--text-sidebar-muted:rgba(255,255,255,0.45);
+}
+.pg-layout{display:flex;gap:var(--gap-lg);max-width:1200px;margin:0 auto;padding:var(--pad-md);min-height:100vh;}
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;background:var(--bg-sidebar);
+  border-radius:var(--radius-xl);padding:var(--pad-lg);display:flex;
+  flex-direction:column;gap:var(--gap-lg);position:sticky;top:16px;
+  max-height:calc(100vh - 32px);
+}
+.sidebar-avatar{text-align:center;}
+.avatar-circle{width:72px;height:72px;border-radius:50%;margin:0 auto;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;}
+.sidebar-avatar .name{font-size:var(--fs-lg);font-weight:700;color:var(--text-sidebar);margin-top:8px;}
+.sidebar-avatar .grade{font-size:var(--fs-sm);color:var(--text-sidebar-muted);}
+.sidebar-nav{display:flex;flex-direction:column;gap:2px;}
+.sidebar-nav-item{
+  display:flex;align-items:center;gap:var(--gap-sm);padding:14px 16px;border-radius:var(--radius-md);
+  color:var(--text-sidebar);font-size:var(--fs-md);font-weight:600;cursor:pointer;transition:all 0.15s;
+}
+.sidebar-nav-item:hover{background:rgba(255,255,255,0.06);}
+.sidebar-nav-item.active{background:var(--accent);color:#fff;}
+.sidebar-nav-item .emoji{font-size:1.3rem;width:28px;text-align:center;}
+.main-area{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--gap-lg);}
+.pg-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:var(--pad-md);background:#fff;border-radius:var(--radius-lg);box-shadow:0 2px 8px rgba(108,99,255,0.06);
+}
+.pg-top-left{display:flex;align-items:center;gap:var(--gap-sm);}
+.pg-top-title{font-size:var(--fs-lg);font-weight:700;}
+.pg-card{background:#fff;border-radius:var(--radius-lg);padding:var(--pad-md);box-shadow:0 2px 12px rgba(108,99,255,0.06);}
+.pg-card-title{font-size:var(--fs-lg);font-weight:700;margin-bottom:var(--gap-md);}
+.pg-grid{display:grid;gap:var(--gap-lg);}
+.pg-grid.c3{grid-template-columns:repeat(3,1fr);}
+.pg-grid.c4{grid-template-columns:repeat(4,1fr);}
+.subj-card{
+  border-radius:var(--radius-xl);padding:var(--pad-lg);color:#fff;
+  cursor:pointer;text-decoration:none;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;min-height:240px;
+  transition:transform 0.2s,box-shadow 0.2s;text-align:center;
+}
+.subj-card:active{transform:scale(0.97);}
+.subj-card .icon{font-size:3.5rem;margin-bottom:var(--gap-sm);}
+.subj-card .name{font-size:var(--fs-xl);font-weight:700;}
+.subj-card .desc{font-size:var(--fs-body);opacity:0.85;margin-top:6px;}
+.subj-card .count{font-size:var(--fs-sm);opacity:0.7;margin-top:var(--gap-sm);}
+.subj-math{background:linear-gradient(135deg,#f6ad55,#ed8936);}
+.subj-english{background:linear-gradient(135deg,#63b3ed,#4299e1);}
+.subj-chinese{background:linear-gradient(135deg,#e74c3c,#e67e22);}
+.stats-mini{
+  display:flex;align-items:center;gap:var(--gap-md);padding:8px 0;
+  border-bottom:1px solid #f0ece4;
+}
+.stats-mini:last-child{border-bottom:none;}
+.stats-mini .emoji{font-size:1.8rem;width:40px;text-align:center;}
+.stats-mini .info{flex:1;}
+.stats-mini .info .label{font-size:var(--fs-sm);color:#888;}
+.stats-mini .info .value{font-size:var(--fs-md);font-weight:700;}
+.stats-mini .rate{font-size:var(--fs-lg);font-weight:800;color:var(--accent);}
+.fade-in{animation:fadeIn .3s ease forwards;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="pg-layout">
+  <!-- ═══════ SIDEBAR ═══════ -->
+  <div class="sidebar fade-in">
+    <div class="sidebar-avatar">
+      <div class="avatar-circle">😊</div>
+      <div class="name">小明同学</div>
+      <div class="grade">三年级</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-nav-item"><span class="emoji">🏠</span> 首页</div>
+      <div class="sidebar-nav-item active"><span class="emoji">📝</span> 选择科目</div>
+      <div class="sidebar-nav-item"><span class="emoji">📕</span> 错题本</div>
+      <div class="sidebar-nav-item"><span class="emoji">🏆</span> 荣誉墙</div>
+      <div class="sidebar-nav-item"><span class="emoji">🪙</span> 金币商城</div>
+      <div class="sidebar-nav-item"><span class="emoji">👤</span> 个人中心</div>
+    </div>
+    <div class="sidebar-stats" style="margin-top:auto;padding:16px;background:rgba(255,255,255,0.04);border-radius:var(--radius-md);">
+      <div style="color:var(--text-sidebar-muted);font-size:var(--fs-xs);">🔥 连续学习</div>
+      <div style="color:var(--text-sidebar);font-size:1.5rem;font-weight:800;">7 天</div>
+    </div>
+  </div>
+
+  <!-- ═══════ MAIN CONTENT ═══════ -->
+  <div class="main-area">
+    <!-- Top Bar -->
+    <div class="pg-top fade-in">
+      <div class="pg-top-left">
+        <a style="font-size:1.5rem;text-decoration:none;color:#888;margin-right:4px;cursor:pointer;">‹</a>
+        <span class="pg-top-title">选择科目</span>
+      </div>
+      <div class="pg-top-right">
+        <span class="pg-badge" style="background:var(--accent);color:#fff;">🧑 小明</span>
+      </div>
+    </div>
+
+    <!-- Greeting -->
+    <div class="pg-card fade-in" style="padding:var(--pad-lg);background:linear-gradient(135deg,#f0eeff,#f8f6ff);border:1px solid #ddd9ff;">
+      <div style="font-size:var(--fs-lg);font-weight:700;color:var(--accent);">
+        🎯 小明同学，今天想练习什么科目呢？
+      </div>
+      <div style="font-size:var(--fs-body);color:#888;margin-top:6px;">
+        选择一门科目，开始你的学习之旅吧！
+      </div>
+    </div>
+
+    <!-- 3 Subject Cards -->
+    <div class="pg-grid c3 fade-in">
+      <!-- Math -->
+      <a class="subj-card subj-math">
+        <div class="icon">🧮</div>
+        <div class="name">数学</div>
+        <div class="desc">算术 · 几何 · 逻辑推理</div>
+        <div class="count">今日已答 8 题 · 正确率 75%</div>
+      </a>
+      <!-- English -->
+      <a class="subj-card subj-english">
+        <div class="icon">📖</div>
+        <div class="name">英语</div>
+        <div class="desc">单词 · 语法 · 阅读理解</div>
+        <div class="count">今日已答 5 题 · 正确率 80%</div>
+      </a>
+      <!-- Chinese -->
+      <a class="subj-card subj-chinese">
+        <div class="icon">📝</div>
+        <div class="name">语文</div>
+        <div class="desc">识字 · 诗词 · 阅读理解</div>
+        <div class="count">今日已答 6 题 · 正确率 67%</div>
+      </a>
+    </div>
+
+    <!-- Today's Learning Overview -->
+    <div class="pg-card fade-in">
+      <div class="pg-card-title">📊 今日学习概况</div>
+      <div class="pg-grid c3" style="gap:var(--gap-md);">
+        <div class="stats-mini">
+          <span class="emoji">🧮</span>
+          <div class="info">
+            <div class="label">数学</div>
+            <div class="value">8 题完成</div>
+          </div>
+          <span class="rate" style="color:#ed8936;">75%</span>
+        </div>
+        <div class="stats-mini">
+          <span class="emoji">📖</span>
+          <div class="info">
+            <div class="label">英语</div>
+            <div class="value">5 题完成</div>
+          </div>
+          <span class="rate" style="color:#4299e1;">80%</span>
+        </div>
+        <div class="stats-mini">
+          <span class="emoji">📝</span>
+          <div class="info">
+            <div class="label">语文</div>
+            <div class="value">6 题完成</div>
+          </div>
+          <span class="rate" style="color:#e74c3c;">67%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

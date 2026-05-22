@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--green:#3fb950;--red:#f85149;--orange:#ffa657;--yellow:#d29922;--blue:#58a6ff;--gray:#8b949e;--pink:#db61a2;--fg:#e6edf3;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Noto Sans SC,sans-serif;padding:24px;max-width:1100px;margin:0 auto}
+h1{font-size:26px;margin-bottom:8px;border-bottom:2px solid var(--border);padding-bottom:12px}
+.meta{color:var(--gray);font-size:14px;margin-bottom:28px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px}
+.card h2{font-size:17px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.card h3{font-size:15px;color:var(--blue);margin:16px 0 8px}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;margin-right:4px}
+.tag-red{background:#3d1114;color:var(--red)}.tag-orange{background:#3d1f00;color:var(--orange)}.tag-green{background:#0d2818;color:var(--green)}.tag-blue{background:#0c2d48;color:var(--blue)}.tag-yellow{background:#3d3100;color:var(--yellow)}.tag-gray{background:#1f2429;color:var(--gray)}
+.metric{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:12px 0}
+.m-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center}
+.m-num{font-size:22px;font-weight:700}.m-lbl{font-size:11px;color:var(--gray);margin-top:3px}
+.green .m-num{color:var(--green)}.red .m-num{color:var(--red)}.orange .m-num{color:var(--orange)}.blue .m-num{color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+th,td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--gray);font-weight:600;font-size:11px;text-transform:uppercase}
+tr:hover{background:rgba(255,255,255,0.02)}
+.code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--bg);padding:2px 5px;border-radius:3px;color:var(--orange)}
+.rating{display:flex;gap:4px}
+.star{color:var(--yellow)}.star-o{color:var(--border)}
+.role-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600}
+.role-parent{background:#1a2d48;color:var(--blue);border:1px solid var(--blue)}
+.role-student{background:#1d3520;color:var(--green);border:1px solid var(--green)}
+.role-edu{background:#3d2800;color:var(--yellow);border:1px solid var(--yellow)}
+ul{padding-left:18px}
+ul li{padding:3px 0;color:var(--fg)}
+</style>
+</head>
+<body>
+
+<h1>🧐 Phase 2 — 三视角检视报告：语文模块</h1>
+<div class="meta">AI家庭教师 · 叶宇凡(三年级) · 2026-05-17 · [DeepSeek V4 Flash]</div>
+
+<!-- 评分总览 -->
+<div class="metric">
+  <div class="m-box blue"><div class="m-num">6.5/10</div><div class="m-lbl">📋 家长视角</div></div>
+  <div class="m-box orange"><div class="m-num">5.0/10</div><div class="m-lbl">🎒 学生（小学生）视角</div></div>
+  <div class="m-box green"><div class="m-num">4.5/10</div><div class="m-lbl">🎓 教育者视角</div></div>
+  <div class="m-box red"><div class="m-num">5.3/10</div><div class="m-lbl">📊 综合评分</div></div>
+</div>
+
+<!-- ============ 家长视角 ============ -->
+<div class="card">
+<div class="role-badge role-parent">👪 家长视角</div>
+<h2>功能完备性 · 可管理性 · 透明度</h2>
+
+<h3>✅ 已做到的功能</h3>
+<table>
+<tr><th>模块</th><th>功能点</th><th>评价</th></tr>
+<tr><td>仪表盘</td><td>6入口导航（内容/题库/练习卷/计划/报告/设置）</td><td><span class="tag tag-green">完备</span> 一口进入该学生的所有管理</td></tr>
+<tr><td>内容管理</td><td>字词概览+拍照导入+手动录入</td><td><span class="tag tag-green">好</span> 拍照OCR管线已跑通</td></tr>
+<tr><td>题库审查</td><td>4维筛选(题型/课号/难度/状态)+删除</td><td><span class="tag tag-green">好</span> 可查看每道题的详细信息</td></tr>
+<tr><td>练习卷管理</td><td>按课列出练习卷及其状态/题量</td><td><span class="tag tag-green">好</span> 清晰展示11份练习卷</td></tr>
+<tr><td>练习计划</td><td>日历视图+添加/删除计划</td><td><span class="tag tag-green">好</span> 42格网格日历，日期导航</td></tr>
+<tr><td>学习报告</td><td>累计练习量/正确率/近7天统计</td><td><span class="tag tag-green">基础</span> 数据可看，但缺趋势线图</td></tr>
+<tr><td>设置</td><td>当前课号/难度偏好/学期</td><td><span class="tag tag-green">好</span> 关键出题参数可调</td></tr>
+</table>
+
+<h3>⚠️ 家长视角问题</h3>
+<table>
+<tr><th>#</th><th>问题</th><th>严重度</th></tr>
+<tr><td>P1</td><td><strong>无错题总览</strong> — 家长看不到孩子在哪些字/词上反复出错</td><td><span class="tag tag-orange">重要</span></td></tr>
+<tr><td>P1</td><td><strong>无多学生切换</strong> — 家长有多个孩子时，需返回首页再选</td><td><span class="tag tag-orange">重要</span></td></tr>
+<tr><td>P1</td><td><strong>练习计划手动安排</strong> — 每个计划需手动创建，无自动排课</td><td><span class="tag tag-orange">重要</span></td></tr>
+<tr><td>P2</td><td><strong>报告不含题型维度</strong> — 只看总量，不知道哪种题型孩子薄弱</td><td><span class="tag tag-gray">优化</span></td></tr>
+<tr><td>P2</td><td><strong>无作文/阅读进度</strong> — 家长完全看不到这两块</td><td><span class="tag tag-gray">优化</span></td></tr>
+<tr><td>P2</td><td><strong>无消息通知</strong> — 练习完成后无提醒，需主动查看</td><td><span class="tag tag-gray">优化</span></td></tr>
+</table>
+</div>
+
+<!-- ============ 学生（小学生）视角 ============ -->
+<div class="card">
+<div class="role-badge role-student">🎒 学生（小学生）视角</div>
+<h2>适龄性 · 趣味性 · 易用性</h2>
+
+<h3>✅ 已做到的</h3>
+<table>
+<tr><th>功能</th><th>体验</th></tr>
+<tr><td>卡通风格首页</td><td>圆角卡片+渐变色+emoji图标，适合儿童审美</td></tr>
+<tr><td>手写输入</td><td>Canvas米字格手写板，模拟真实考试场景</td></tr>
+<tr><td>进度条</td><td>练习时实时显示进度，有成就感</td></tr>
+<tr><td>积分系统</td><td>做练习赚金币+商店兑换，有游戏化激励</td></tr>
+<tr><td>错题本</td><td>按学科分类，可重做错题</td></tr>
+<tr><td>荣誉墙</td><td>称号收集机制，激励持续练习</td></tr>
+<tr><td>学习报告</td><td>每课掌握进度条+高频错误排行榜，可视化清晰</td></tr>
+</table>
+
+<h3>⚠️ 学生视角问题</h3>
+<table>
+<tr><th>#</th><th>问题</th><th>严重度</th></tr>
+<tr><td><strong>P0</strong></td><td><strong>题型单调乏味</strong> — 从头到尾都是拼音→写字/选读音，三年级学生会厌倦。缺组词、造句、古诗填空等</td><td><span class="tag tag-red">严重</span></td></tr>
+<tr><td><strong>P0</strong></td><td><strong>看拼音写词语注音显示不全</strong> — 多字词语只显示第一个字的拼音（用户已反馈）</td><td><span class="tag tag-red">严重</span></td></tr>
+<tr><td><strong>P1</strong></td><td><strong>手写识别对三年级学生难度高</strong> — 小学生的笔画结构不稳定，部分字难以正确识别</td><td><span class="tag tag-orange">重要</span></td></tr>
+<tr><td><strong>P1</strong></td><td><strong>无语音读题</strong> — 三年级部分学生仍需语音辅助</td><td><span class="tag tag-orange">重要</span></td></tr>
+<tr><td><strong>P1</strong></td><td><strong>无作文/写字练习</strong> — 三年级核心痛点"写作"，系统完全不涉及</td><td><span class="tag tag-orange">重要</span></td></tr>
+<tr><td><strong>P1</strong></td><td><strong>知识图谱数据为空</strong> — `knowledge_points` 表0行，页面空白</td><td><span class="tag tag-orange">重要</span></td></tr>
+<tr><td><strong>P2</strong></td><td><strong>无排行榜/竞争激励</strong> — 荣誉墙仅单人收集，缺同伴对比</td><td><span class="tag tag-gray">优化</span></td></tr>
+<tr><td><strong>P2</strong></td><td><strong>每日15题上限可否弹性</strong> — 想多练的学有余力生无法加练</td><td><span class="tag tag-gray">优化</span></td></tr>
+</table>
+</div>
+
+<!-- ============ 教育者视角 ============ -->
+<div class="card">
+<div class="role-badge role-edu">🎓 教育者视角</div>
+<h2>科学性 · 课标衔接 · 教学法</h2>
+
+<h3>✅ 已做到的</h3>
+<table>
+<tr><th>维度</th><th>现状</th></tr>
+<tr><td>课本匹配</td><td>部编版三下第5-7单元，9课内容已映射到教材页码</td></tr>
+<tr><td>生字/词分类</td><td>会认字(chinese_chars 169个) + 会写字(textbook_chars 183个) + 词语(chinese_words 171个 + textbook_words 100个)</td></tr>
+<tr><td>单元测评</td><td>有单元测验卷（第5/6/7单元），题量34-62题</td></tr>
+<tr><td>错题追踪</td><td>wrong_questions表记录23道错题，含错误次数</td></tr>
+<tr><td>手写输入评估</td><td>米字格+位置质量评估，模拟考试书写环境</td></tr>
+</table>
+
+<h3>⚠️ 教育者视角问题</h3>
+<table>
+<tr><th>#</th><th>问题</th><th>严重度</th></tr>
+<tr><td><strong>P0</strong></td><td><strong>缺作文辅导体系</strong> — 三年级语文核心"习作起步"，系统完全未覆盖。用户有作文辅导刚需</td><td><span class="tag tag-red">严重</span></td></tr>
+<tr><td><strong>P0</strong></td><td><strong>缺阅读理解训练</strong> — 三年级阅读能力培养的关键期，无任何阅读材料或题目</td><td><span class="tag tag-red">严重</span></td></tr>
+<tr><td><strong>P1</strong></td><td><strong>无SM-2间隔重复</strong> — 错题回到练习池无科学间隔策略</td><td><span class="tag tag-orange">重要</span></td></tr>
+<tr><td><strong>P1</strong></td><td><strong>题型与课标脱节</strong> — 部编版三下要求：识字写字、阅读、习作、口语交际、综合性学习。系统只覆盖了识字写字</td><td><span class="tag tag-orange">重要</span></td></tr>
+<tr><td><strong>P1</strong></td><td><strong>无自适应出题</strong> — difficulty_effective列存在但从未使用，所有题难度一致</td><td><span class="tag tag-orange">重要</span></td></tr>
+<tr><td><strong>P1</strong></td><td><strong>学习报告无教育者视角</strong> — 只统计对错，无知识点掌握诊断、无学习建议</td><td><span class="tag tag-orange">重要</span></td></tr>
+<tr><td><strong>P2</strong></td><td><strong>无纸笔练习导出</strong> — 不能生成纸质练习卷供离线使用</td><td><span class="tag tag-gray">优化</span></td></tr>
+<tr><td><strong>P2</strong></td><td><strong>无考试分析</strong> — exam_* 表存在但为空，试卷拍照分析功能未启用</td><td><span class="tag tag-gray">优化</span></td></tr>
+</table>
+</div>
+
+<!-- ============ 交叉问题汇总 ============ -->
+<div class="card">
+<h2>🔄 视角交叉问题汇总</h2>
+<table>
+<tr><th>问题</th><th>家长</th><th>学生</th><th>教育者</th></tr>
+<tr><td>题型单一(仅3种)</td><td><span class="tag tag-orange">受限于</span></td><td><span class="tag tag-red">核心痛点</span></td><td><span class="tag tag-red">课标缺口</span></td></tr>
+<tr><td>无作文/阅读</td><td><span class="tag tag-orange">无法监督</span></td><td><span class="tag tag-red">核心缺失</span></td><td><span class="tag tag-red">严重缺失</span></td></tr>
+<tr><td>无自适应难度</td><td><span class="tag tag-gray">不可见</span></td><td><span class="tag tag-orange">无挑战性</span></td><td><span class="tag tag-orange">无效教学</span></td></tr>
+<tr><td>错题无间隔重复</td><td><span class="tag tag-gray">不可见</span></td><td><span class="tag tag-orange">反复错</span></td><td><span class="tag tag-orange">记忆失效</span></td></tr>
+<tr><td>无语音读题</td><td><span class="tag tag-gray">不可见</span></td><td><span class="tag tag-orange">无障碍</span></td><td><span class="tag tag-gray">可选</span></td></tr>
+<tr><td>无纸笔导出</td><td><span class="tag tag-orange">期望线下</span></td><td><span class="tag tag-green">不敏感</span></td><td><span class="tag tag-orange">缺少场景</span></td></tr>
+</table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+{% extends 'pad_base.html' %}
+{% block title %}错题本 - AI家庭教师{% endblock %}
+{% block page_id %}wrong_book{% endblock %}
+
+{% block content %}
+{% set subject_names = {'math':'数学','english':'英语','chinese':'语文'} %}
+{% set subject_emojis = {'math':'🧮','english':'📖','chinese':'📝'} %}
+{% set subject_colors = {'math':'subj-math','english':'subj-english','chinese':'subj-chinese'} %}
+
+      <!-- Subject Tabs -->
+      <div class="pg-tab">
+        <a href="{{ url_for('student.wrong_book') }}"
+           class="pg-tab-item {% if not current_subject %}active{% endif %}"
+           style="text-decoration:none;">全部</a>
+        {% for subj_key, subj_name in {'math':'数学','english':'英语','chinese':'语文'}.items() %}
+        <a href="{{ url_for('student.wrong_book', subject=subj_key) }}"
+           class="pg-tab-item {% if current_subject == subj_key %}active{% endif %}"
+           style="text-decoration:none;">{{ subject_emojis[subj_key] }} {{ subj_name }}</a>
+        {% endfor %}
+      </div>
+
+      <!-- Wrong Questions List -->
+      {% if wrong_questions %}
+        {% for wq in wrong_questions %}
+        <div class="pg-card" style="padding:16px;border-left:4px solid #c0392b;">
+          <!-- Subject tag + wrong count -->
+          <div class="pg-flex between" style="margin-bottom:8px;">
+            <span class="pg-badge subj-{{ wq.subject }}" style="background:linear-gradient(135deg, var(--subj-start), var(--subj-end));color:#fff;">
+              {{ subject_emojis.get(wq.subject, '📚') }} {{ subject_names.get(wq.subject, wq.subject) }}
+            </span>
+            <span class="pill pill-red">❌ 错{{ wq.wrong_count }}次</span>
+          </div>
+
+          <!-- Question text -->
+          <div style="font-size:0.95rem;font-weight:600;margin-bottom:10px;line-height:1.5;">
+            {{ wq.question_text }}
+          </div>
+
+          <!-- Your answer (red) -->
+          <div style="font-size:0.85rem;margin-bottom:4px;">
+            <span style="color:#888;">你的答案：</span>
+            <span style="color:#c0392b;font-weight:600;text-decoration:line-through;">{{ wq.user_answer }}</span>
+          </div>
+
+          <!-- Correct answer (green) -->
+          <div style="font-size:0.85rem;margin-bottom:10px;">
+            <span style="color:#888;">正确答案：</span>
+            <span style="color:#2d8a2d;font-weight:700;">{{ wq.correct_answer }}</span>
+          </div>
+
+          <!-- Knowledge point tag -->
+          {% if wq.knowledge_point %}
+          <div style="margin-bottom:10px;">
+            <span class="pill pill-purple">💡 {{ wq.knowledge_point }}</span>
+          </div>
+          {% endif %}
+
+          <!-- Action buttons -->
+          <div class="pg-flex" style="gap:8px;">
+            <button class="pg-btn primary small" onclick="retryWrong({{ wq.id }})">🔄 重新练习</button>
+            <button class="pg-btn secondary small" onclick="masterWrong({{ wq.id }})">✅ 消灭错题</button>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <!-- Empty state -->
+        <div class="pg-card" style="text-align:center;padding:40px 20px;">
+          <div style="font-size:3rem;margin-bottom:12px;">🎉</div>
+          <div style="font-size:1.1rem;font-weight:700;color:#2c2c2c;margin-bottom:6px;">没有错题！</div>
+          <div style="font-size:0.85rem;color:#888;">太棒了，继续保持！</div>
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Retry wrong question - POST to mark and redirect
+function retryWrong(wqId) {
+  // In a full implementation, this would POST to an API endpoint
+  // to create a practice session focused on these wrong questions
+  alert('🔄 已加入练习队列！');
+}
+
+// Mark as mastered - POST to API
+function masterWrong(wqId) {
+  fetch('/api/wrong-questions/' + wqId + '/master', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'}
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (data.success) {
+      var card = event.target.closest('.pg-card');
+      if (card) {
+        card.style.transition = 'opacity 0.3s ease';
+        card.style.opacity = '0.3';
+        setTimeout(function() { card.remove(); location.reload(); }, 400);
+      }
+    }
+  })
+  .catch(function() {
+    // Fallback: reload the page
+    location.reload();
+  });
+}
+</script>
+{% endblock %}

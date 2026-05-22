@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}古诗 · 课文 — {{ student.name }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<div class="pf-header">
+  <div>
+    <a href="{{ url_for('chinese.dashboard', student_id=student.id) }}" style="font-size:1.2rem;text-decoration:none;color:#64748b;">&larr;</a>
+    <span style="margin-left:6px;font-size:15px;font-weight:600;color:#0f172a;">古诗 · 课文</span>
+  </div>
+  <span style="font-size:1.2rem;">🎋</span>
+</div>
+
+<div class="pf-body" style="padding-top:0;">
+
+  <!-- Step 1: Type Tabs (古诗 / 课文) -->
+  <div class="tab-bar" style="margin-bottom:10px;">
+    <div class="tab-item active" data-tab="poems" onclick="switchType('poems')">🎋 古诗 <span class="badge badge-gray" style="margin-left:3px;">{{ total_poems }}</span></div>
+    <div class="tab-item" data-tab="texts" onclick="switchType('texts')">📖 课文 <span class="badge badge-gray" style="margin-left:3px;">{{ total_texts }}</span></div>
+  </div>
+
+  <!-- Step 2: Semester / Unit Navigation -->
+  {% if lessons %}
+  <div class="p8-nav">
+    <select id="semesterSelect" onchange="filterBySemester()">
+      <option value="all">全部学期</option>
+      {% set sems = [] %}
+      {% for l in lessons %}
+        {% if l.semester and l.semester not in sems %}{% set _ = sems.append(l.semester) %}{% endif %}
+      {% endfor %}
+      {% for s in sems|sort %}
+      <option value="{{ s }}">{{ s }}</option>
+      {% endfor %}
+    </select>
+    <div class="unit-strip" id="unitStrip">
+      <div class="unit-btn active" data-unit="all" onclick="filterByUnit('all')">全部单元</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ===== 古诗列表 ===== -->
+  <div id="poemList">
+    {% if poems %}
+      {% for p in poems %}
+      <div class="p8-card poem-item" onclick="showDetail('poem', {{ loop.index0 }})"
+           data-semester="" data-unit="">
+        <div class="p8-title">{{ p.title }}</div>
+        <div class="p8-meta">{{ p.dynasty }} · {{ p.author }} · {{ p.lesson }}</div>
+        <div class="p8-footer">
+          <div class="p8-tags">
+            {% if p.keywords %}
+              {% for kw in p.keywords %}
+              <span class="tag">{{ kw }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+          <span class="badge {% if p.memorized %}badge-green{% else %}badge-yellow{% endif %}">
+            {% if p.memorized %}✅ 已背诵{% else %}⏳ 未背诵{% endif %}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="empty-box">
+      <span class="empty-icon">🎋</span>
+      <div class="empty-text">暂无古诗数据</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:4px;">请在内容管理中导入古诗</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ===== 课文列表 ===== -->
+  <div id="textList" style="display:none;">
+    {% if texts %}
+      {% for t in texts %}
+      <div class="p8-card text-item" onclick="showDetail('text', {{ loop.index0 }})"
+           data-semester="{{ t.semester|default('') }}" data-unit="{{ t.unit_number|default('') }}">
+        <div class="p8-title">{{ t.title }}</div>
+        <div class="p8-meta">第{{ t.lesson_number }}课{% if t.unit_name %} · {{ t.unit_name }}{% endif %}</div>
+        <div class="p8-footer">
+          <div class="p8-tags">
+            {% if t.keywords %}
+              {% for kw in t.keywords %}
+              <span class="tag">{{ kw }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+          <span class="badge {% if t.memorized %}badge-green{% else %}badge-yellow{% endif %}">
+            {% if t.memorized %}✅ 已背诵{% else %}⏳ 未背诵{% endif %}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="empty-box">
+      <span class="empty-icon">📖</span>
+      <div class="empty-text">暂无课文数据</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:4px;">请在内容管理中导入课文</div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- Modal 弹窗 -->
+<div class="pt-modal" id="modal" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;">
+  <div class="pt-modal-box" style="background:#fff;border:2px solid #0284c7;border-radius:16px;padding:24px;max-width:500px;width:100%;max-height:80vh;overflow-y:auto;">
+    <span class="close" onclick="closeModal()" style="float:right;cursor:pointer;color:#64748b;font-size:20px;padding:4px;">✕</span>
+    <div class="title" id="modalTitle" style="font-size:20px;font-weight:700;color:#1e293b;margin-bottom:4px;"></div>
+    <div class="author" id="modalAuthor" style="font-size:13px;color:#64748b;margin-bottom:12px;"></div>
+    <div class="content" id="modalContent" style="font-size:16px;line-height:2.2;color:#334155;padding:16px;background:#f0f7ff;border-radius:10px;white-space:pre-line;"></div>
+    <a class="lesson-link" id="modalLink" style="display:block;margin-top:12px;padding:10px;background:#f0f7ff;border-radius:8px;font-size:12px;color:#0284c7;text-decoration:none;">查看关联练习 →</a>
+  </div>
+</div>
+
+<script>
+// 数据
+const poems = {{ poems | tojson | safe }};
+const texts = {{ texts | tojson | safe }};
+
+// === 类型切换 ===
+function switchType(type) {
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab-item[data-tab="${type}"]`).classList.add('active');
+  document.getElementById('poemList').style.display = type === 'poems' ? 'block' : 'none';
+  document.getElementById('textList').style.display = type === 'texts' ? 'block' : 'none';
+}
+
+// === 单元提取（基于 lessons 数据）===
+{% if lessons %}
+const lessons = {{ lessons | tojson | safe }};
+var unitData = {};
+lessons.forEach(function(l) {
+  var sem = l.semester || '';
+  var key = l.unit_name || ('第' + (l.unit_number||'') + '单元');
+  if (!unitData[key]) unitData[key] = { name: key, semesters: [] };
+  if (sem && unitData[key].semesters.indexOf(sem) < 0) unitData[key].semesters.push(sem);
+});
+// 给 text items 赋予学期/单元属性
+document.querySelectorAll('.text-item').forEach(function(el) {
+  var idx = Array.from(document.querySelectorAll('.text-item')).indexOf(el);
+  var t = texts[idx];
+  if (t) {
+    el.dataset.semester = t.semester || '';
+    el.dataset.unit = t.unit_name || ('第' + (t.unit_number||'') + '单元');
+  }
+});
+{% endif %}
+
+function filterBySemester() {
+  var sem = document.getElementById('semesterSelect').value;
+  var items = document.querySelectorAll('.text-item');
+  items.forEach(function(el) {
+    if (sem === 'all' || el.dataset.semester === sem) {
+      el.style.display = '';
+    } else {
+      el.style.display = 'none';
+    }
+  });
+  renderUnitButtons();
+}
+
+function renderUnitButtons() {
+  var sem = document.getElementById('semesterSelect').value;
+  var seen = {};
+  var available = [];
+  document.querySelectorAll('.text-item').forEach(function(el) {
+    if (el.style.display !== 'none' && el.dataset.unit) {
+      if (!seen[el.dataset.unit]) {
+        seen[el.dataset.unit] = true;
+        available.push(el.dataset.unit);
+      }
+    }
+  });
+  var strip = document.getElementById('unitStrip');
+  var html = '<div class="unit-btn active" data-unit="all" onclick="filterByUnit(\'all\')">全部单元</div>';
+  available.forEach(function(u) {
+    html += '<div class="unit-btn" data-unit="' + u + '" onclick="filterByUnit(\'' + u + '\')">' + u + '</div>';
+  });
+  strip.innerHTML = html;
+}
+
+function filterByUnit(unit) {
+  document.querySelectorAll('.unit-btn').forEach(function(b) { b.classList.remove('active'); });
+  var target = document.querySelector('.unit-btn[data-unit="' + unit + '"]');
+  if (target) target.classList.add('active');
+  var items = document.querySelectorAll('.text-item');
+  items.forEach(function(el) {
+    if (unit === 'all' || el.dataset.unit === unit) {
+      if (el.style.display !== 'none') el.style.display = '';
+    } else {
+      el.style.display = 'none';
+    }
+  });
+}
+
+// === 详情弹窗 ===
+function showDetail(type, idx) {
+  var data = type === 'poem' ? poems : texts;
+  var item = data[idx];
+  if (!item) return;
+  document.getElementById('modalTitle').textContent = item.title || '';
+  if (type === 'poem') {
+    document.getElementById('modalAuthor').textContent = (item.dynasty || '') + ' · ' + (item.author || '');
+    document.getElementById('modalLink').innerHTML = '查看 ' + (item.lesson || '') + ' 关联练习 →';
+  } else {
+    document.getElementById('modalAuthor').textContent = '第' + (item.lesson_number || '') + '课';
+    document.getElementById('modalLink').innerHTML = '查看 第' + (item.lesson_number || '') + '课 关联练习 →';
+  }
+  document.getElementById('modalContent').textContent = item.content || (type === 'text' ? '暂无全文' : '');
+  document.getElementById('modalLink').href = '#';
+  document.getElementById('modal').style.display = 'flex';
+}
+
+function closeModal() { document.getElementById('modal').style.display = 'none'; }
+document.getElementById('modal').addEventListener('click', function(e) { if (e.target === e.currentTarget) closeModal(); });
+</script>
+
+<style>
+.pt-modal-box .close:hover { color:#dc2626; }
+</style>
+{% endblock %}

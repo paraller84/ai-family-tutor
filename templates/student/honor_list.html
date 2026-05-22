@@ -1,0 +1,132 @@
+{% extends "pad_base.html" %}
+{% block page_id %}honor_list{% endblock %}
+
+{% block title %}AI家庭教师 — 荣誉称号大全{% endblock %}
+{% block content %}
+
+    <!-- Category Tabs -->
+    <div class="pg-tab" id="honorTabsPhone">
+      <button class="pg-tab-item active" data-cat="学识" onclick="switchHonorTabPhone('学识')">学识🏆</button>
+      <button class="pg-tab-item" data-cat="坚持" onclick="switchHonorTabPhone('坚持')">坚持🔥</button>
+      <button class="pg-tab-item" data-cat="实力" onclick="switchHonorTabPhone('实力')">实力⚡</button>
+      <button class="pg-tab-item" data-cat="突破" onclick="switchHonorTabPhone('突破')">突破💪</button>
+    </div>
+
+    {% set categories = {'学识': [], '坚持': [], '实力': [], '突破': []} %}
+    {% if all_titles is mapping %}
+      {% for tid, info in all_titles.items() %}
+        {% set cat = info.get('category', '学识') %}
+        {% if cat in categories %}
+          {% set _ = categories[cat].append({'id': tid, 'info': info}) %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+
+    {% for cat_name, titles in categories.items() %}
+    <div class="honor-category" data-cat="{{ cat_name }}" {% if not loop.first %}style="display:none;"{% endif %}>
+      {% for item in titles %}
+      {% set tid = item.id %}
+      {% set info = item.info %}
+      {% set is_earned = tid in earned_ids if earned_ids is iterable and earned_ids is not string else false %}
+      <div class="honor-tier {{ 'current' if is_earned else 'locked' }}" style="margin-bottom:12px;border-radius:14px;border:1px solid #eee;background:#fff;">
+        <div class="tier-icon">{{ info.get('icon', '🏅') }}</div>
+        <div class="tier-name">{{ info.get('name', tid) }}</div>
+        <div class="tier-desc">{{ info.get('condition', '') }}</div>
+        {% if is_earned %}
+          <span class="pg-badge success" style="margin-top:4px;">✅ 已获得</span>
+        {% else %}
+          <span class="pg-badge gray" style="margin-top:4px;">🔒 未获得</span>
+        {% endif %}
+        <!-- First-time earn bonus for all titles -->
+        <span class="pg-badge warning" style="margin-top:4px;">🎁 首次获得 +20积分</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+    <!-- Summary -->
+    {% set earned_count = earned_ids|length if earned_ids is iterable and earned_ids is not string else 0 %}
+    {% set total_count = all_titles|length if all_titles is mapping else 0 %}
+    <div class="pg-card" style="text-align:center;background:#f8f6ff;">
+      <div style="font-size:0.85rem;color:#666;">
+        已获得 <strong style="color:#4f7cff;">{{ earned_count }}</strong> / {{ total_count }} 个称号
+      </div>
+    </div>
+
+
+
+<!-- PAD VIEW (600px)                                              -->
+<div class="frame-label" style="margin-top:32px;">📱 平板视图 · 600px</div>
+
+    <!-- Header -->
+    <div class="pg-top">
+      <div class="pg-top-left">
+        <a href="{{ url_for('student.home') }}" style="font-size:1.2rem;margin-right:8px;">‹</a>
+        <span class="pg-top-title">📋 荣誉称号大全</span>
+      </div>
+      <div class="pg-top-right">
+        <a href="{{ url_for('student.honor_wall') }}" class="pg-btn secondary small">🏆 我的荣誉</a>
+      </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="pg-tab" id="honorTabsPad">
+      <button class="pg-tab-item active" data-cat="学识" onclick="switchHonorTabPad('学识')">学识🏆</button>
+      <button class="pg-tab-item" data-cat="坚持" onclick="switchHonorTabPad('坚持')">坚持🔥</button>
+      <button class="pg-tab-item" data-cat="实力" onclick="switchHonorTabPad('实力')">实力⚡</button>
+      <button class="pg-tab-item" data-cat="突破" onclick="switchHonorTabPad('突破')">突破💪</button>
+    </div>
+
+    {% for cat_name, titles in categories.items() %}
+    <div class="honor-category pad-honor-cat" data-cat="{{ cat_name }}" {% if not loop.first %}style="display:none;"{% endif %}>
+      <div class="pg-grid c3">
+      {% for item in titles %}
+      {% set tid = item.id %}
+      {% set info = item.info %}
+      {% set is_earned = tid in earned_ids if earned_ids is iterable and earned_ids is not string else false %}
+      <div class="honor-tier {{ 'current' if is_earned else 'locked' }}" style="border-radius:14px;border:1px solid #eee;background:#fff;">
+        <div class="tier-icon">{{ info.get('icon', '🏅') }}</div>
+        <div class="tier-name">{{ info.get('name', tid) }}</div>
+        <div class="tier-desc">{{ info.get('condition', '') }}</div>
+        {% if is_earned %}
+          <span class="pg-badge success" style="margin-top:4px;">✅ 已获得</span>
+        {% else %}
+          <span class="pg-badge gray" style="margin-top:4px;">🔒 未获得</span>
+        {% endif %}
+        <span class="pg-badge warning" style="margin-top:4px;">🎁 +20积分</span>
+      </div>
+      {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="pg-card" style="text-align:center;background:#f8f6ff;">
+      <div style="font-size:0.9rem;color:#666;">
+        已获得 <strong style="color:#4f7cff;">{{ earned_count }}</strong> / {{ total_count }} 个称号
+      </div>
+    </div>
+
+
+
+<script>
+// Phone tab switching
+function switchHonorTabPhone(cat) {
+  document.querySelectorAll('#honorTabsPhone .pg-tab-item').forEach(function(t) {
+    t.classList.toggle('active', t.dataset.cat === cat);
+  });
+  document.querySelectorAll('.honor-category').forEach(function(c) {
+    c.style.display = c.dataset.cat === cat ? 'block' : 'none';
+  });
+}
+// Pad tab switching
+function switchHonorTabPad(cat) {
+  document.querySelectorAll('#honorTabsPad .pg-tab-item').forEach(function(t) {
+    t.classList.toggle('active', t.dataset.cat === cat);
+  });
+  document.querySelectorAll('.pad-inner .honor-category').forEach(function(c) {
+    c.style.display = c.dataset.cat === cat ? 'block' : 'none';
+  });
+}
+</script>
+
+{% endblock %}

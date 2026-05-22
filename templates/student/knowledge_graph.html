@@ -1,0 +1,169 @@
+{% extends "pad_base.html" %}
+{% block page_id %}knowledge_graph{% endblock %}
+
+{% block title %}AI家庭教师 — 知识图谱{% endblock %}
+{% block content %}
+
+    <!-- Subject Tabs -->
+    <div class="pg-tab" id="kpSubjectTabsPhone">
+      <button class="pg-tab-item {% if subject == 'math' %}active{% endif %}" data-subj="math" onclick="switchKPSubjectPhone('math')">数学</button>
+      <button class="pg-tab-item {% if subject == 'english' %}active{% endif %}" data-subj="english" onclick="switchKPSubjectPhone('english')">英语</button>
+      <button class="pg-tab-item {% if subject == 'chinese' %}active{% endif %}" data-subj="chinese" onclick="switchKPSubjectPhone('chinese')">语文</button>
+    </div>
+
+    {% set subj_labels = {'math': '数学', 'english': '英语', 'chinese': '语文'} %}
+    {% set subj_colors = {'math': ('#f6ad55','#ed8936'), 'english': ('#63b3ed','#4299e1'), 'chinese': ('#e74c3c','#e67e22')} %}
+
+    {% for subj_key, subj_name in subj_labels.items() %}
+    {% set subj_data = graph_data if subject == subj_key else [] %}
+    <div class="kp-subject-section" data-subj="{{ subj_key }}" {% if subject != subj_key %}style="display:none;"{% endif %}>
+
+      {% if subj_data and subj_data|length > 0 %}
+        {% set sorted_kps = subj_data|sort(attribute='mastery') %}
+        {% for kp in sorted_kps %}
+        {% set mastery = kp.mastery if kp.mastery is defined else (kp.correct_attempts / kp.total_attempts * 100)|round|int if kp.total_attempts and kp.total_attempts > 0 else 0 %}
+        {% set total = kp.total if kp.total is defined else kp.total_attempts %}
+        {% set correct = kp.correct if kp.correct is defined else kp.correct_attempts %}
+        {% set bar_color = 'green' if mastery >= 80 else ('blue' if mastery >= 60 else ('gold' if mastery >= 40 else '')) %}
+        {% set bar_width = mastery if mastery <= 100 else 100 %}
+
+        <div class="pg-card fade-in" style="animation-delay:{{ loop.index * 0.06 }}s;border-left:4px solid {{ subj_colors[subj_key][0] }};">
+          <div class="pg-flex between" style="margin-bottom:6px;">
+            <div>
+              <span style="font-weight:700;font-size:0.95rem;">{{ kp.kp_name }}</span>
+              <span class="pg-badge gray" style="margin-left:6px;font-size:0.7rem;">{{ subj_name }}</span>
+            </div>
+            <span style="font-weight:700;font-size:0.9rem;color:{% if mastery >= 80 %}#2d8a2d{% elif mastery >= 60 %}#4299e1{% elif mastery >= 40 %}#f39c12{% else %}#c0392b{% endif %};">{{ mastery }}%</span>
+          </div>
+          <div class="pg-progress">
+            <div class="pg-progress-bar {{ bar_color }}" style="width:{{ bar_width }}%;"></div>
+          </div>
+          <div style="font-size:0.72rem;color:#aaa;margin-top:4px;">
+            {{ correct }}/{{ total }} 题正确
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="pg-card" style="text-align:center;color:#aaa;padding:32px;">
+          <div style="font-size:3rem;margin-bottom:8px;">🧠</div>
+          <div>暂无{{ subj_name }}知识点数据</div>
+          <div style="font-size:0.8rem;">多做练习来生成知识图谱吧！</div>
+        </div>
+      {% endif %}
+
+    </div>
+    {% endfor %}
+
+    <!-- Legend -->
+    <div class="pg-card" style="padding:12px;">
+      <div style="font-size:0.8rem;font-weight:600;color:#666;margin-bottom:8px;">掌握度图例</div>
+      <div class="pg-flex wrap" style="gap:8px;">
+        <span class="pill pill-green" style="width:6px;height:6px;padding:0;border-radius:50%;display:inline-block;background:#2d8a2d;"></span>
+        <span style="font-size:0.75rem;color:#888;">≥80% 优秀</span>
+        <span class="pill pill-blue" style="width:6px;height:6px;padding:0;border-radius:50%;display:inline-block;background:#4299e1;"></span>
+        <span style="font-size:0.75rem;color:#888;">60-80% 良好</span>
+        <span class="pill pill-amber" style="width:6px;height:6px;padding:0;border-radius:50%;display:inline-block;background:#f39c12;"></span>
+        <span style="font-size:0.75rem;color:#888;">40-60% 一般</span>
+        <span class="pill pill-red" style="width:6px;height:6px;padding:0;border-radius:50%;display:inline-block;background:#c0392b;"></span>
+        <span style="font-size:0.75rem;color:#888;">&lt;40% 需加强</span>
+      </div>
+    </div>
+
+
+
+<!-- PAD VIEW (600px)                                              -->
+<div class="frame-label" style="margin-top:32px;">📱 平板视图 · 600px</div>
+
+    <!-- Header -->
+    <div class="pg-top">
+      <div class="pg-top-left">
+        <a href="{{ url_for('student.home') }}" style="font-size:1.2rem;margin-right:8px;">‹</a>
+        <span class="pg-top-title">🧠 知识图谱</span>
+      </div>
+    </div>
+
+    <!-- Subject Tabs -->
+    <div class="pg-tab" id="kpSubjectTabsPad">
+      <button class="pg-tab-item {% if subject == 'math' %}active{% endif %}" data-subj="math" onclick="switchKPSubjectPad('math')">数学</button>
+      <button class="pg-tab-item {% if subject == 'english' %}active{% endif %}" data-subj="english" onclick="switchKPSubjectPad('english')">英语</button>
+      <button class="pg-tab-item {% if subject == 'chinese' %}active{% endif %}" data-subj="chinese" onclick="switchKPSubjectPad('chinese')">语文</button>
+    </div>
+
+    {% for subj_key, subj_name in subj_labels.items() %}
+    {% set subj_data = graph_data if subject == subj_key else [] %}
+    <div class="kp-subject-section pad-kp-section" data-subj="{{ subj_key }}" {% if subject != subj_key %}style="display:none;"{% endif %}>
+
+      {% if subj_data and subj_data|length > 0 %}
+        {% set sorted_kps = subj_data|sort(attribute='mastery') %}
+        <div class="pg-grid c2">
+        {% for kp in sorted_kps %}
+        {% set mastery = kp.mastery if kp.mastery is defined else (kp.correct_attempts / kp.total_attempts * 100)|round|int if kp.total_attempts and kp.total_attempts > 0 else 0 %}
+        {% set total = kp.total if kp.total is defined else kp.total_attempts %}
+        {% set correct = kp.correct if kp.correct is defined else kp.correct_attempts %}
+        {% set bar_color = 'green' if mastery >= 80 else ('blue' if mastery >= 60 else ('gold' if mastery >= 40 else '')) %}
+        {% set bar_width = mastery if mastery <= 100 else 100 %}
+
+        <div class="pg-card fade-in" style="animation-delay:{{ loop.index * 0.06 }}s;border-left:4px solid {{ subj_colors[subj_key][0] }};">
+          <div class="pg-flex between" style="margin-bottom:6px;">
+            <span style="font-weight:700;font-size:0.95rem;">{{ kp.kp_name }}</span>
+            <span class="pg-badge gray" style="font-size:0.7rem;">{{ subj_name }}</span>
+          </div>
+          <div class="pg-flex between" style="margin-bottom:4px;">
+            <span style="font-size:0.8rem;color:#888;">掌握度</span>
+            <span style="font-weight:700;font-size:0.9rem;color:{% if mastery >= 80 %}#2d8a2d{% elif mastery >= 60 %}#4299e1{% elif mastery >= 40 %}#f39c12{% else %}#c0392b{% endif %};">{{ mastery }}%</span>
+          </div>
+          <div class="pg-progress">
+            <div class="pg-progress-bar {{ bar_color }}" style="width:{{ bar_width }}%;"></div>
+          </div>
+          <div style="font-size:0.72rem;color:#aaa;margin-top:4px;">
+            {{ correct }}/{{ total }} 题正确
+          </div>
+        </div>
+        {% endfor %}
+        </div>
+      {% else %}
+        <div class="pg-card" style="text-align:center;color:#aaa;padding:40px;">
+          <div style="font-size:3.5rem;margin-bottom:8px;">🧠</div>
+          <div style="font-size:1rem;">暂无{{ subj_name }}知识点数据</div>
+          <div style="font-size:0.85rem;margin-top:4px;">多做练习来生成知识图谱吧！</div>
+        </div>
+      {% endif %}
+
+    </div>
+    {% endfor %}
+
+    <!-- Legend -->
+    <div class="pg-card" style="padding:16px;">
+      <div style="font-size:0.85rem;font-weight:600;color:#666;margin-bottom:10px;">掌握度图例</div>
+      <div class="pg-flex wrap" style="gap:12px;">
+        <div class="pg-flex"><div style="width:12px;height:12px;border-radius:4px;background:#2d8a2d;"></div><span style="font-size:0.8rem;color:#888;">≥80% 优秀</span></div>
+        <div class="pg-flex"><div style="width:12px;height:12px;border-radius:4px;background:#4299e1;"></div><span style="font-size:0.8rem;color:#888;">60-80% 良好</span></div>
+        <div class="pg-flex"><div style="width:12px;height:12px;border-radius:4px;background:#f39c12;"></div><span style="font-size:0.8rem;color:#888;">40-60% 一般</span></div>
+        <div class="pg-flex"><div style="width:12px;height:12px;border-radius:4px;background:#c0392b;"></div><span style="font-size:0.8rem;color:#888;">&lt;40% 需加强</span></div>
+      </div>
+    </div>
+
+
+
+<script>
+// Phone subject switching
+function switchKPSubjectPhone(subj) {
+  document.querySelectorAll('#kpSubjectTabsPhone .pg-tab-item').forEach(function(t) {
+    t.classList.toggle('active', t.dataset.subj === subj);
+  });
+  document.querySelectorAll('.kp-subject-section').forEach(function(s) {
+    s.style.display = s.dataset.subj === subj ? 'block' : 'none';
+  });
+}
+// Pad subject switching
+function switchKPSubjectPad(subj) {
+  document.querySelectorAll('#kpSubjectTabsPad .pg-tab-item').forEach(function(t) {
+    t.classList.toggle('active', t.dataset.subj === subj);
+  });
+  document.querySelectorAll('.pad-inner .kp-subject-section').forEach(function(s) {
+    s.style.display = s.dataset.subj === subj ? 'block' : 'none';
+  });
+}
+</script>
+
+{% endblock %}

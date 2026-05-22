@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}AI家庭教师 — 生字词管理{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  .vocab-card { background:#fff; border:1px solid #dce8f5; border-radius:10px; padding:10px 12px; margin-bottom:6px; display:flex; align-items:center; gap:10px; }
+  .vocab-card:hover { border-color:#93c5fd; background:#f8fbff; }
+  .vc-checkbox { width:18px; height:18px; accent-color:#0284c7; flex-shrink:0; }
+  .vc-char { font-size:22px; font-weight:700; color:#1e293b; min-width:36px; text-align:center; line-height:1.2; }
+  .vc-info { flex:1; min-width:0; }
+  .vc-pinyin { font-size:12px; color:#64748b; }
+  .vc-meaning { font-size:11px; color:#94a3b8; }
+  .vc-badge { font-size:9px; padding:1px 6px; border-radius:4px; margin-left:6px; }
+  .filter-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .filter-row select { flex:1; min-width:80px; padding:6px 8px; border:1px solid #dce8f5; border-radius:8px; font-size:11px; color:#1e293b; background:#fff; outline:none; }
+  .filter-row select:focus { border-color:#0284c7; }
+  .bottom-bar { position:sticky; bottom:0; background:#fff; border-top:1px solid #dce8f5; padding:10px 14px; display:flex; gap:8px; justify-content:center; z-index:50; }
+  .bottom-bar .btn { flex:1; justify-content:center; }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+  .empty-msg { text-align:center; padding:32px 16px; color:#94a3b8; font-size:13px; }
+  .filter-section { background:#fff; border:1px solid #dce8f5; border-radius:10px; padding:10px; margin-bottom:10px; }
+  .filter-section .fs-title { font-size:11px; font-weight:600; color:#64748b; margin-bottom:8px; }
+</style>
+
+<div class="page-tabs">
+  <span class="page-tab active">📖 生字词管理</span>
+  <a href="{{ url_for('parent.vocab') }}" class="page-tab">← 词汇管理</a>
+</div>
+
+<!-- Tab bar -->
+<div class="tab-bar" id="vocabTabs">
+  <div class="tab-item {% if active_tab == 'write' %}active{% endif %}" onclick="switchTab('write')">✍️ 会写 ({{ write_chars|length }})</div>
+  <div class="tab-item {% if active_tab == 'recognize' %}active{% endif %}" onclick="switchTab('recognize')">👁️ 会认 ({{ recognize_chars|length }})</div>
+  <div class="tab-item {% if active_tab == 'words' %}active{% endif %}" onclick="switchTab('words')">📝 词语 ({{ words|length if words is defined else 0 }})</div>
+</div>
+
+<!-- Triple filter -->
+<div class="filter-section">
+  <div class="fs-title">🔍 筛选</div>
+  <div class="filter-row">
+    <select id="filterSemester" onchange="applyFilter()">
+      <option value="">全部学期</option>
+      {% for s in semesters or [] %}
+      <option value="{{ s }}">{{ s }}</option>
+      {% endfor %}
+    </select>
+    <select id="filterUnit" onchange="applyFilter()">
+      <option value="">全部单元</option>
+      {% for u in units or [] %}
+      <option value="{{ u }}">{{ u }}</option>
+      {% endfor %}
+    </select>
+    <select id="filterLesson" onchange="applyFilter()">
+      <option value="">全部课</option>
+      {% for l in lessons or [] %}
+      <option value="{{ l }}">第{{ l }}课</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<!-- Tab content: 会写 -->
+<div class="tab-content {% if active_tab == 'write' %}active{% endif %}" id="tabWrite">
+  {% if write_chars %}
+    {% for c in write_chars %}
+    <div class="vocab-card" data-semester="{{ c.semester or '' }}" data-unit="{{ c.unit or '' }}" data-lesson="{{ c.lesson_number or '' }}">
+      <input type="checkbox" class="vc-checkbox" value="{{ c.id }}">
+      <div class="vc-char">{{ c.char }}</div>
+      <div class="vc-info">
+        <div class="vc-pinyin">{{ c.pinyin or '' }}</div>
+        <div class="vc-meaning">{{ c.meaning or '' }}</div>
+      </div>
+      <span class="badge badge-blue">会写</span>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty-msg">暂无会写汉字，请导入</div>
+  {% endif %}
+</div>
+
+<!-- Tab content: 会认 -->
+<div class="tab-content {% if active_tab == 'recognize' %}active{% endif %}" id="tabRecognize">
+  {% if recognize_chars %}
+    {% for c in recognize_chars %}
+    <div class="vocab-card" data-semester="{{ c.semester or '' }}" data-unit="{{ c.unit or '' }}" data-lesson="{{ c.lesson_number or '' }}">
+      <input type="checkbox" class="vc-checkbox" value="{{ c.id }}">
+      <div class="vc-char">{{ c.char }}</div>
+      <div class="vc-info">
+        <div class="vc-pinyin">{{ c.pinyin or '' }}</div>
+        <div class="vc-meaning">{{ c.meaning or '' }}</div>
+      </div>
+      <span class="badge badge-green">会认</span>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty-msg">暂无会认汉字，请导入</div>
+  {% endif %}
+</div>
+
+<!-- Tab content: 词语 -->
+<div class="tab-content {% if active_tab == 'words' %}active{% endif %}" id="tabWords">
+  {% if words is defined and words %}
+    {% for w in words %}
+    <div class="vocab-card">
+      <input type="checkbox" class="vc-checkbox" value="{{ w.id }}">
+      <div class="vc-char">{{ w.word or w.char }}</div>
+      <div class="vc-info">
+        <div class="vc-pinyin">{{ w.pinyin or '' }}</div>
+        <div class="vc-meaning">{{ w.meaning or '' }}</div>
+      </div>
+      <span class="badge badge-gray">词语</span>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty-msg">暂无词语</div>
+  {% endif %}
+</div>
+
+<!-- Bottom action bar -->
+<div class="bottom-bar">
+  <button class="btn btn-outline btn-sm" onclick="batchEdit()">📝 批量编辑</button>
+  <button class="btn btn-outline btn-sm" onclick="clearSelection()">✕ 取消选择</button>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab-item').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.tab-content').forEach(function(tc) { tc.classList.remove('active'); });
+  document.querySelectorAll('.tab-item')[tab === 'write' ? 0 : tab === 'recognize' ? 1 : 2].classList.add('active');
+  document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+}
+
+function applyFilter() {
+  var semester = document.getElementById('filterSemester').value;
+  var unit = document.getElementById('filterUnit').value;
+  var lesson = document.getElementById('filterLesson').value;
+  document.querySelectorAll('.vocab-card').forEach(function(card) {
+    var s = card.dataset.semester || '';
+    var u = card.dataset.unit || '';
+    var l = card.dataset.lesson || '';
+    var match = true;
+    if (semester && s !== semester) match = false;
+    if (unit && u !== unit) match = false;
+    if (lesson && l !== lesson) match = false;
+    card.style.display = match ? 'flex' : 'none';
+  });
+}
+
+function batchEdit() {
+  var checked = document.querySelectorAll('.vc-checkbox:checked');
+  if (checked.length === 0) { alert('请先选择生字词'); return; }
+  var ids = Array.from(checked).map(function(cb) { return cb.value; });
+  alert('已选择 ' + ids.length + ' 项，批量编辑功能开发中');
+}
+
+function clearSelection() {
+  document.querySelectorAll('.vc-checkbox').forEach(function(cb) { cb.checked = false; });
+}
+</script>
+{% endblock %}

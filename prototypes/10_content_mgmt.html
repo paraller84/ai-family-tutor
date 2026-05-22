@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P0 · 内容管理</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0e1a;font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#e2e8f0;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px}
+.phone{width:390px;background:#111827;border-radius:32px;padding:20px 16px 28px;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative}
+.status-bar{display:flex;justify-content:space-between;padding:0 4px 12px;font-size:12px;color:#6b7280}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:#94a3b8;cursor:pointer;font-size:14px;margin-bottom:12px;padding:6px 10px;border-radius:8px;transition:.2s}
+.back-btn:hover{background:#1f2937;color:#e2e8f0}
+
+/* 学生信息 */
+.student-info{background:linear-gradient(135deg,#1e3a5f,#2d1b4e);border:1px solid rgba(59,130,246,.2);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.student-info .avatar{width:36px;height:36px;background:#3b82f6;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700}
+.student-info .info .name{font-size:15px;font-weight:600;color:#f1f5f9}
+.student-info .info .grade{font-size:11px;color:#6b7280}
+
+/* 5类入口 */
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.entry-btn{background:#1a1f2e;border:1px solid #2a3148;border-radius:14px;padding:20px 12px;text-align:center;cursor:pointer;transition:.2s;font-size:14px;font-weight:500;text-decoration:none;display:block;color:inherit}
+.entry-btn:hover{background:#1f2937;border-color:#3b82f6;transform:translateY(-2px)}
+.entry-btn .icon{font-size:28px;margin-bottom:6px;display:block}
+.entry-btn .desc{font-size:11px;color:#6b7280;margin-top:4px;font-weight:400}
+
+/* Tab内容区 */
+.tab-content{display:none;animation:fadeIn .25s}
+.tab-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.content-title{font-size:16px;font-weight:600;color:#f1f5f9;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.content-title .back-entry{font-size:12px;color:#3b82f6;cursor:pointer;font-weight:400}
+
+/* 提示词编辑 */
+.prompt-box{background:#1a1f2e;border:1px solid #2a3148;border-radius:12px;padding:14px;margin-bottom:14px}
+.prompt-box .label{font-size:11px;color:#94a3b8;margin-bottom:6px;display:flex;justify-content:space-between}
+.prompt-box .label .edit-hint{color:#3b82f6;cursor:pointer}
+.prompt-text{width:100%;min-height:60px;background:#1e2538;border:1px solid #2a3148;border-radius:8px;padding:10px;color:#c8d6e5;font-size:12px;outline:none;resize:vertical;font-family:inherit;line-height:1.6}
+.prompt-text:focus{border-color:#3b82f6}
+
+/* 选项行 */
+.option-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.option-group{flex:1;min-width:120px}
+.option-group label{font-size:11px;color:#94a3b8;display:block;margin-bottom:4px}
+.option-select{width:100%;padding:8px 10px;background:#1e2538;border:1px solid #2a3148;border-radius:8px;color:#e2e8f0;font-size:12px;outline:none}
+.option-select:focus{border-color:#3b82f6}
+
+/* 导入方式 */
+.import-methods{display:flex;gap:8px;margin-bottom:14px}
+.import-method{flex:1;padding:24px 12px;background:#1a1f2e;border:1px solid #2a3148;border-radius:12px;text-align:center;cursor:pointer;transition:.2s}
+.import-method:hover{background:#1f2937;border-color:#3b82f6}
+.import-method .method-icon{font-size:28px;display:block;margin-bottom:6px}
+.import-method .method-label{font-size:12px;color:#e2e8f0}
+.import-method .method-desc{font-size:10px;color:#6b7280;margin-top:2px}
+
+/* 文本输入区 */
+.text-area{width:100%;min-height:120px;background:#1e2538;border:1px solid #2a3148;border-radius:10px;padding:12px;color:#e2e8f0;font-size:13px;outline:none;resize:vertical;font-family:inherit;line-height:1.8;margin-bottom:14px}
+.text-area:focus{border-color:#3b82f6}
+
+/* 上传区 */
+.upload-area{background:#1a1f2e;border:2px dashed #2a3148;border-radius:12px;padding:28px;text-align:center;cursor:pointer;transition:.2s;margin-bottom:14px}
+.upload-area:hover{border-color:#3b82f6;background:#1f2937}
+.upload-area .up-icon{font-size:32px;color:#6b7280;margin-bottom:6px;display:block}
+.upload-area .up-text{font-size:13px;color:#6b7280}
+.upload-area .up-hint{font-size:10px;color:#4b5563;margin-top:4px}
+
+/* 已上传预览 */
+.upload-preview{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.up-pic{width:72px;height:72px;background:#1e2538;border:1px solid #2a3148;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;position:relative}
+.up-pic .del{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;cursor:pointer}
+
+/* 提交按钮 */
+.submit-btn{width:100%;padding:14px;background:linear-gradient(135deg,#3b82f6,#2563eb);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;margin-bottom:16px}
+.submit-btn:hover{box-shadow:0 4px 16px rgba(59,130,246,.3)}
+.submit-btn:active{transform:scale(.97)}
+.submit-btn.orange{background:linear-gradient(135deg,#f59e0b,#eab308)}
+.submit-btn.orange:hover{box-shadow:0 4px 16px rgba(245,158,11,.3)}
+
+/* 处理结果 */
+.result-box{background:#1a1f2e;border:1px solid #2a3148;border-radius:12px;padding:14px;margin-bottom:10px}
+.result-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.result-header .result-name{font-size:14px;font-weight:600}
+.result-header .result-status{font-size:11px;padding:3px 10px;border-radius:8px}
+.result-status.success{background:rgba(34,197,94,.12);color:#22c55e}
+.result-status.fail{background:rgba(239,68,68,.12);color:#ef4444}
+.result-status.partial{background:rgba(245,158,11,.12);color:#f59e0b}
+.result-detail{font-size:11px;color:#6b7280;line-height:1.6}
+.result-actions{margin-top:8px;display:flex;gap:8px}
+.result-btn{padding:6px 14px;border-radius:8px;border:none;font-size:11px;font-weight:500;cursor:pointer;transition:.2s}
+.result-btn.retry{background:#1e2538;border:1px solid #2a3148;color:#e2e8f0}
+.result-btn.retry:hover{border-color:#3b82f6}
+.result-btn.continue{background:rgba(34,197,94,.12);color:#22c55e}
+.result-btn.continue:hover{background:rgba(34,197,94,.2)}
+
+/* 古诗输入 */
+.poem-input-area{display:flex;gap:8px;margin-bottom:14px}
+.poem-input-area input{flex:1;padding:10px 12px;background:#1e2538;border:1px solid #2a3148;border-radius:10px;color:#e2e8f0;font-size:13px;outline:none}
+.poem-input-area input:focus{border-color:#3b82f6}
+.poem-input-area input::placeholder{color:#4b5563}
+.poem-input-area button{padding:10px 16px;background:#3b82f6;border:none;border-radius:10px;color:#fff;font-size:13px;cursor:pointer;white-space:nowrap}
+.poem-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.poem-tag{display:flex;align-items:center;gap:6px;padding:5px 10px;background:#1e2538;border:1px solid #2a3148;border-radius:8px;font-size:12px;color:#e2e8f0}
+.poem-tag .del-poem{cursor:pointer;color:#6b7280;font-size:14px}
+.poem-tag .del-poem:hover{color:#ef4444}
+
+/* 古诗预览 */
+.poem-preview{background:#1e2538;border:1px solid #2a3148;border-radius:10px;padding:14px;margin-bottom:14px}
+.poem-preview .pp-title{font-size:15px;font-weight:600;color:#f1f5f9;margin-bottom:2px}
+.poem-preview .pp-author{font-size:11px;color:#6b7280;margin-bottom:8px}
+.poem-preview .pp-content{font-size:14px;line-height:2;color:#c8d6e5;white-space:pre-line}
+
+.version-tag{text-align:center;font-size:10px;color:#374151;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+  <div class="back-btn" onclick="showEntryGrid()" id="backBtn">← 内容管理</div>
+
+  <!-- 学生信息 -->
+  <div class="student-info">
+    <div class="avatar">明</div>
+    <div class="info"><div class="name">小明</div><div class="grade">三年级 · 下册 · 当前第6单元</div></div>
+  </div>
+
+  <!-- 5类入口网格 -->
+  <div class="entry-grid" id="entryGrid">
+    <div class="entry-btn" onclick="showTab('chars')"><span class="icon">🆎</span>字<div class="desc">课本/教材 · 会认/会写 · 拍照/粘贴</div></div>
+    <div class="entry-btn" onclick="showTab('words')"><span class="icon">📝</span>词语<div class="desc">课本词语 · 拍照/粘贴导入</div></div>
+    <div class="entry-btn" onclick="showTab('poems')"><span class="icon">🎋</span>古诗<div class="desc">输入名称 → AI提取全文</div></div>
+    <div class="entry-btn" onclick="showTab('texts')"><span class="icon">📖</span>课文<div class="desc">拍照 → AI提取会写词语</div></div>
+    <div class="entry-btn" style="grid-column:1/3" onclick="showTab('exams')"><span class="icon">📄</span>试卷<div class="desc">拍照 → AI分析 → 题型归类</div></div>
+  </div>
+
+  <!-- ====== Tab: 字 ====== -->
+  <div class="tab-content" id="tabChars">
+    <div class="content-title">🆎 导入字 <span class="back-entry" onclick="showEntryGrid()">← 返回</span></div>
+    <div class="option-row">
+      <div class="option-group"><label>来源</label><select class="option-select"><option>课本：部编版三下</option><option>课本：人教版三下</option><option>教材：李川教材</option><option>其他</option></select></div>
+      <div class="option-group"><label>学习类型</label><select class="option-select" id="charLearnType"><option>会认</option><option>会写</option></select></div>
+    </div>
+    <div class="prompt-box">
+      <div class="label">提取提示词 <span class="edit-hint" onclick="alert('✅ 提示词已保存，下次将使用修改后的版本')">💾 可修改保存</span></div>
+      <textarea class="prompt-text" id="charPrompt">你是三年级语文老师，请从上传的课本生字页图片中，提取本课所有要求"会写"的生字。输出格式：每个字一行，带拼音（声调）。示例：墨 mò 染 rǎn 碎 suì</textarea>
+    </div>
+    <div class="import-methods">
+      <div class="import-method" onclick="showCharInput('paste')"><span class="method-icon">📋</span><span class="method-label">文本贴入</span><span class="method-desc">直接粘贴文字</span></div>
+      <div class="import-method" onclick="showCharInput('photo')"><span class="method-icon">📸</span><span class="method-label">拍照上传</span><span class="method-desc">多张图片</span></div>
+    </div>
+    <div id="charPasteArea" style="display:none">
+      <textarea class="text-area" placeholder="粘贴需要导入的字，每行一个或逗号分隔&#10;如：墨mò 染rǎn 碎suì 浪làng 钓diào"></textarea>
+    </div>
+    <div id="charPhotoArea" style="display:none">
+      <div class="upload-area" onclick="alert('📷 调起相机/相册选择')"><span class="up-icon">📷</span><span class="up-text">点击拍照或选择图片</span><span class="up-hint">支持多张图片</span></div>
+      <div class="upload-preview">
+        <div class="up-pic">📄<span class="del" onclick="this.parentElement.remove()">✕</span></div>
+        <div class="up-pic" style="border-style:dashed;font-size:14px;color:#6b7280">+添加</div>
+      </div>
+    </div>
+    <button class="submit-btn" onclick="submitImport('chars')">📤 提交 · AI识别</button>
+  </div>
+
+  <!-- ====== Tab: 词语 (同字的结构) ====== -->
+  <div class="tab-content" id="tabWords">
+    <div class="content-title">📝 导入词语 <span class="back-entry" onclick="showEntryGrid()">← 返回</span></div>
+    <div class="option-row">
+      <div class="option-group"><label>来源</label><select class="option-select"><option>课本：部编版三下</option><option>其他</option></select></div>
+    </div>
+    <div class="prompt-box">
+      <div class="label">提取提示词 <span class="edit-hint" onclick="alert('✅ 提示词已保存')">💾 可修改保存</span></div>
+      <textarea class="prompt-text">从上传的课本词语表中，提取本课所有要求掌握的词语。输出格式：词语+拼音。示例：水墨画 shuǐ mò huà</textarea>
+    </div>
+    <div class="import-methods">
+      <div class="import-method" onclick="alert('📋 切换文本贴入模式')"><span class="method-icon">📋</span><span class="method-label">文本贴入</span></div>
+      <div class="import-method" onclick="alert('📸 切换拍照上传模式')"><span class="method-icon">📸</span><span class="method-label">拍照上传</span></div>
+    </div>
+    <button class="submit-btn" onclick="submitImport('words')">📤 提交 · AI识别</button>
+  </div>
+
+  <!-- ====== Tab: 古诗 ====== -->
+  <div class="tab-content" id="tabPoems">
+    <div class="content-title">🎋 导入古诗 <span class="back-entry" onclick="showEntryGrid()">← 返回</span></div>
+    <div class="poem-input-area">
+      <input placeholder="输入古诗名称，如：元日" id="poemInput">
+      <button onclick="addPoem()">+ 添加</button>
+    </div>
+    <div class="poem-list" id="poemList">
+      <span class="poem-tag">元日 <span class="del-poem" onclick="this.parentElement.remove()">✕</span></span>
+      <span class="poem-tag">清明 <span class="del-poem" onclick="this.parentElement.remove()">✕</span></span>
+      <span class="poem-tag">九月九日忆山东兄弟 <span class="del-poem" onclick="this.parentElement.remove()">✕</span></span>
+    </div>
+    <button class="submit-btn orange" onclick="recognizePoems()">🤖 调用大模型获取全文</button>
+    <div id="poemResults" style="display:none">
+      <div class="poem-preview">
+        <div class="pp-title">元日</div>
+        <div class="pp-author">王安石 · 宋</div>
+        <div class="pp-content">爆竹声中一岁除\n春风送暖入屠苏\n千门万户曈曈日\n总把新桃换旧符</div>
+      </div>
+      <div class="poem-preview">
+        <div class="pp-title">清明</div>
+        <div class="pp-author">杜牧 · 唐</div>
+        <div class="pp-content">清明时节雨纷纷\n路上行人欲断魂\n借问酒家何处有\n牧童遥指杏花村</div>
+      </div>
+      <button class="submit-btn" onclick="alert('✅ 已提交入库')">📤 确认提交</button>
+    </div>
+  </div>
+
+  <!-- ====== Tab: 课文 ====== -->
+  <div class="tab-content" id="tabTexts">
+    <div class="content-title">📖 导入课文 <span class="back-entry" onclick="showEntryGrid()">← 返回</span></div>
+    <div class="prompt-box">
+      <div class="label">提取提示词 <span class="edit-hint" onclick="alert('✅ 已保存')">💾 可修改保存</span></div>
+      <textarea class="prompt-text">从上传的课文图片中，识别课文标题和内容，提取本课所有要求"会写"的词语。输出格式：课文标题、会写词语列表（含拼音）</textarea>
+    </div>
+    <div class="upload-area" onclick="alert('📷 调起相机/相册')"><span class="up-icon">📷</span><span class="up-text">点击拍照上传课文照片</span><span class="up-hint">支持多张图片，系统将按图片顺序识别</span></div>
+    <div class="upload-preview">
+      <div class="up-pic">📄<span class="del" onclick="this.parentElement.remove()">✕</span></div>
+      <div class="up-pic">📄<span class="del" onclick="this.parentElement.remove()">✕</span></div>
+      <div class="up-pic" style="border-style:dashed;font-size:14px;color:#6b7280">+添加</div>
+    </div>
+    <button class="submit-btn" onclick="submitImport('texts')">📤 提交 · AI识别</button>
+    <!-- 模拟结果 -->
+    <div id="textResult" style="display:none">
+      <div class="result-box">
+        <div class="result-header"><span class="result-name">童年的水墨画</span><span class="result-status success">✅ 成功</span></div>
+        <div class="result-detail">识别会写词语 6 个：水墨画、垂柳、梳妆、染绿、钓竿、蜻蜓</div>
+      </div>
+      <div class="result-box">
+        <div class="result-header"><span class="result-name">第18课 · 第2张图</span><span class="result-status partial">⚠️ 部分成功</span></div>
+        <div class="result-detail">识别到词语信息，但有1处模糊。建议重新上传清晰版本</div>
+        <div class="result-actions"><button class="result-btn retry">🔄 重新处理</button><button class="result-btn continue">✅ 确认提交（跳过模糊处）</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== Tab: 试卷 ====== -->
+  <div class="tab-content" id="tabExams">
+    <div class="content-title">📄 导入试卷 <span class="back-entry" onclick="showEntryGrid()">← 返回</span></div>
+    <div class="prompt-box">
+      <div class="label">分析提示词 <span class="edit-hint" onclick="alert('✅ 已保存')">💾 可修改保存</span></div>
+      <textarea class="prompt-text">从上传的试卷图片中识别题型和题目内容，按题型分类，输出结构化数据</textarea>
+    </div>
+    <div class="upload-area" onclick="alert('📷 调起相机/相册')"><span class="up-icon">📷</span><span class="up-text">点击拍照上传试卷</span><span class="up-hint">多页试卷请逐张上传</span></div>
+    <div class="upload-preview">
+      <div class="up-pic">1<span class="del" onclick="this.parentElement.remove()">✕</span></div>
+      <div class="up-pic">2<span class="del" onclick="this.parentElement.remove()">✕</span></div>
+      <div class="up-pic" style="border-style:dashed;font-size:14px;color:#6b7280">+添加</div>
+    </div>
+    <button class="submit-btn" onclick="submitImport('exams')">📤 提交 · AI分析</button>
+    <!-- 模拟结果 -->
+    <div id="examResult" style="display:none">
+      <div class="result-box">
+        <div class="result-header"><span class="result-name">第六单元测验</span><span class="result-status success">✅ 处理完成</span></div>
+        <div class="result-detail">
+          📝 看拼音写词语：6题<br>
+          🔊 会认字选读音：5题<br>
+          ✍️ 组词：4题<br>
+          📖 阅读理解：4题<br>
+          📊 总计：3种题型，19题
+        </div>
+        <div class="result-actions"><button class="result-btn continue">✅ 确认入库</button><button class="result-btn retry">🔄 重新处理</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="version-tag">P0 原型 · 5类导入 · 提示词可修改保存</div>
+</div>
+
+<script>
+function showEntryGrid() {
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('entryGrid').style.display = 'grid';
+  document.getElementById('backBtn').style.display = 'inline-flex';
+}
+document.getElementById('backBtn').style.display = 'none';
+
+function showTab(name) {
+  document.getElementById('entryGrid').style.display = 'none';
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+  document.getElementById('backBtn').style.display = 'inline-flex';
+  document.getElementById('backBtn').textContent = '← 内容管理';
+}
+
+function showCharInput(mode) {
+  document.getElementById('charPasteArea').style.display = mode === 'paste' ? 'block' : 'none';
+  document.getElementById('charPhotoArea').style.display = mode === 'photo' ? 'block' : 'none';
+}
+
+let poems = ['元日','清明','九月九日忆山东兄弟'];
+function addPoem() {
+  const v = document.getElementById('poemInput').value.trim();
+  if (!v) return;
+  poems.push(v);
+  document.getElementById('poemInput').value = '';
+  renderPoemTags();
+}
+
+function renderPoemTags() {
+  document.getElementById('poemList').innerHTML = poems.map(p => `<span class="poem-tag">${p}<span class="del-poem" onclick="this.parentElement.remove()">✕</span></span>`).join('');
+}
+
+function recognizePoems() {
+  document.getElementById('poemResults').style.display = 'block';
+  // 模拟滚动到结果区
+  document.getElementById('poemResults').scrollIntoView({behavior:'smooth'});
+}
+
+function submitImport(type) {
+  const labels = { chars:'字', words:'词语', texts:'课文', exams:'试卷' };
+  alert(`✅ 正在处理「${labels[type]}」导入...\n\nAI将根据上传内容+提示词进行分析\n处理完成后将在此处显示识别结果`);
+  if (type === 'texts') {
+    setTimeout(() => { document.getElementById('textResult').style.display = 'block'; }, 300);
+  }
+  if (type === 'exams') {
+    setTimeout(() => { document.getElementById('examResult').style.display = 'block'; }, 300);
+  }
+}
+
+renderPoemTags();
+</script>
+</body>
+</html>

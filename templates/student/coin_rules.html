@@ -1,0 +1,386 @@
+{% extends "pad_base.html" %}
+{% block page_id %}coin_rules{% endblock %}
+
+{% block title %}AI家庭教师 — 积分规则{% endblock %}
+{% block content %}
+
+{% set level = student.level_info if student and student.level_info is defined else {
+  'name': '青铜', 'icon': '🥉', 'min_exp': 0, 'max_exp': 300
+} %}
+{% set exp = student.exp if student else 0 %}
+{% set exp_pct = ((exp - level.min_exp) / (level.max_exp - level.min_exp) * 100)|round|int if level.max_exp > level.min_exp else 100 %}
+{% set exp_pct = exp_pct if exp_pct <= 100 else 100 %}
+
+    <!-- 区块① 等级体系 -->
+    <div class="pg-card">
+      <div class="pg-card-title">① 等级体系</div>
+      <div class="honor-tier current" style="border-radius:14px;padding:12px;">
+        <div style="font-size:2.5rem;">{{ level.icon }}</div>
+        <div class="tier-name">{{ level.name }}</div>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="pg-flex between" style="margin-bottom:4px;">
+          <span style="font-size:0.8rem;color:#888;">EXP {{ exp - level.min_exp }} / {{ level.max_exp - level.min_exp }}</span>
+          <span style="font-size:0.8rem;color:#888;">{{ exp_pct }}%</span>
+        </div>
+        <div class="pg-progress">
+          <div class="pg-progress-bar gold" style="width:{{ exp_pct }}%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 区块② 赚积分 -->
+    <div class="pg-card">
+      <div class="pg-card-title">② 赚积分</div>
+      <div class="pg-flex col gap-3">
+        <div class="coin-rule-card">
+          <div class="pg-flex between">
+            <div>
+              <div class="rule-icon">📝</div>
+              <div class="rule-label">基础题答对</div>
+            </div>
+            <div class="rule-value">+{{ coin_rewards.basic_correct if coin_rewards else 2 }}</div>
+          </div>
+        </div>
+        <div class="coin-rule-card">
+          <div class="pg-flex between">
+            <div>
+              <div class="rule-icon">📘</div>
+              <div class="rule-label">进阶题答对</div>
+            </div>
+            <div class="rule-value">+{{ coin_rewards.advanced_correct if coin_rewards else 3 }}</div>
+          </div>
+        </div>
+        <div class="coin-rule-card">
+          <div class="pg-flex between">
+            <div>
+              <div class="rule-icon">⚡</div>
+              <div class="rule-label">挑战题答对</div>
+            </div>
+            <div class="rule-value">+{{ coin_rewards.challenge_correct if coin_rewards else 5 }}</div>
+          </div>
+        </div>
+        <div class="coin-rule-card">
+          <div class="pg-flex between">
+            <div>
+              <div class="rule-icon">✅</div>
+              <div class="rule-label">每日打卡</div>
+            </div>
+            <div class="rule-value">+{{ coin_rewards.checkin if coin_rewards else 2 }}</div>
+          </div>
+        </div>
+        <div class="coin-rule-card">
+          <div class="pg-flex between">
+            <div>
+              <div class="rule-icon">💯</div>
+              <div class="rule-label">满分奖励</div>
+            </div>
+            <div class="rule-value">+{{ coin_rewards.perfect_score if coin_rewards else 5 }}</div>
+          </div>
+        </div>
+      </div>
+      <!-- 每日上限 -->
+      <div style="margin-top:12px;padding:10px 14px;background:#f8f6ff;border-radius:12px;">
+        <div style="font-size:0.82rem;font-weight:600;color:#4f7cff;margin-bottom:4px;">📊 每日积分上限</div>
+        <div style="font-size:0.78rem;color:#888;">
+          总分: <strong>{{ config.COIN_DAILY_LIMIT if config else 100 }}</strong> |
+          数学: <strong>{{ config.COIN_SUBJECT_LIMIT.math if config else 40 }}</strong> |
+          英语: <strong>{{ config.COIN_SUBJECT_LIMIT.english if config else 30 }}</strong> |
+          语文: <strong>{{ config.COIN_SUBJECT_LIMIT.chinese if config else 30 }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- 区块③ 连续打卡奖励 -->
+    <div class="pg-card">
+      <div class="pg-card-title">③ 连续打卡奖励</div>
+      <div class="pg-grid c2" style="gap:8px;">
+        <div class="coin-level-card" style="border:2px solid #f39c12;">
+          <span style="font-size:1.8rem;">🌱</span>
+          <div class="level-info">
+            <div class="level-name">连续3天</div>
+            <div class="level-progress">+{{ coin_rewards.streak_3days if coin_rewards else 5 }}积分</div>
+          </div>
+        </div>
+        <div class="coin-level-card" style="border:2px solid #4f7cff;">
+          <span style="font-size:1.8rem;">🌿</span>
+          <div class="level-info">
+            <div class="level-name">连续7天</div>
+            <div class="level-progress">+{{ coin_rewards.streak_7days if coin_rewards else 15 }}积分</div>
+          </div>
+        </div>
+        <div class="coin-level-card" style="border:2px solid #2d8a2d;">
+          <span style="font-size:1.8rem;">🌳</span>
+          <div class="level-info">
+            <div class="level-name">连续14天</div>
+            <div class="level-progress">+{{ coin_rewards.streak_14days if coin_rewards else 40 }}积分</div>
+          </div>
+        </div>
+        <div class="coin-level-card" style="border:2px solid #f39c12;background:linear-gradient(135deg,#fef3e0,#fff5e6);">
+          <span style="font-size:1.8rem;">🌟</span>
+          <div class="level-info">
+            <div class="level-name">连续30天</div>
+            <div class="level-progress">+{{ coin_rewards.streak_30days if coin_rewards else 100 }}积分</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 区块④ 等级列表 -->
+    <div class="pg-card">
+      <div class="pg-card-title">④ 等级列表</div>
+      {% set levels_data = config.LEVELS if config else [
+        {'name': '青铜', 'icon': '🥉', 'min_exp': 0, 'max_exp': 300},
+        {'name': '白银', 'icon': '🥈', 'min_exp': 301, 'max_exp': 600, 'bonus': 50},
+        {'name': '黄金', 'icon': '🥇', 'min_exp': 601, 'max_exp': 1200, 'bonus': 100},
+        {'name': '钻石', 'icon': '💎', 'min_exp': 1201, 'max_exp': 99999, 'bonus': 200},
+      ] %}
+      {% for lv in levels_data %}
+      {% set is_current = lv.name == level.name %}
+      <div class="coin-level-card" style="margin-bottom:8px;{{ 'border:2px solid #4f7cff;background:#e8eeff;' if is_current }}">
+        <span class="level-icon">{{ lv.icon }}</span>
+        <div class="level-info">
+          <div class="level-name">{{ lv.name }}{% if is_current %} 👈{% endif %}</div>
+          <div class="level-progress">EXP {{ lv.min_exp }} ~ {{ lv.max_exp if lv.max_exp != 99999 else '∞' }}</div>
+        </div>
+        {% if lv.bonus %}
+        <span class="pg-badge warning">🎁 +{{ lv.bonus }}</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- 区块⑤ 花积分 -->
+    <div class="pg-card">
+      <div class="pg-card-title">⑤ 花积分</div>
+      {% if coin_spend is mapping %}
+        {% for item_id, cost in coin_spend.items() %}
+        {% set names = {'game_30min': '游戏30分钟', 'homework_pass': '免作业卡'} %}
+        {% set icons = {'game_30min': '🎮', 'homework_pass': '📄'} %}
+        <div class="coin-item" style="margin-bottom:8px;">
+          <span style="font-size:1.5rem;">{{ icons.get(item_id, '🎁') }}</span>
+          <span class="coin-label" style="flex:1;">{{ names.get(item_id, item_id) }}</span>
+          <span class="coin-amount">🪙 {{ cost }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        {% for item in coin_spend %}
+        <div class="coin-item" style="margin-bottom:8px;">
+          <span style="font-size:1.5rem;">{{ item.icon }}</span>
+          <span class="coin-label" style="flex:1;">{{ item.name }}</span>
+          <span class="coin-amount">🪙 {{ item.cost }}</span>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <!-- 区块⑥ 扣分规则 -->
+    <div class="pg-card">
+      <div class="pg-card-title">⑥ 扣分规则</div>
+      <div class="coin-item" style="background:#fde8e8;border-color:#f5c6c6;">
+        <span style="font-size:1.5rem;">❌</span>
+        <span class="coin-label" style="flex:1;">忘记打卡</span>
+        <span class="coin-amount" style="color:#c0392b;">-2</span>
+      </div>
+      <div style="margin-top:10px;padding:10px 14px;background:#e6f7e6;border-radius:12px;border:1px solid #c8e6c8;">
+        <div style="font-size:0.82rem;font-weight:600;color:#2d8a2d;">🛡️ 保护机制</div>
+        <div style="font-size:0.78rem;color:#666;margin-top:4px;">
+          积分不会降至负数。连续打卡超过7天后，忘记打卡会触发保护机制，只扣1分。
+        </div>
+      </div>
+    </div>
+
+
+
+<!-- PAD VIEW (600px)                                              -->
+<div class="frame-label" style="margin-top:32px;">📱 平板视图 · 600px</div>
+
+    <!-- Header -->
+    <div class="pg-top">
+      <div class="pg-top-left">
+        <a href="{{ url_for('student.home') }}" style="font-size:1.2rem;margin-right:8px;">‹</a>
+        <span class="pg-top-title">📋 积分规则</span>
+      </div>
+      <div class="pg-top-right">
+        <a href="{{ url_for('student.coin_shop') }}" class="pg-btn secondary small">🪙 积分商城</a>
+      </div>
+    </div>
+
+    <!-- 区块① 等级体系 -->
+    <div class="pg-card">
+      <div class="pg-card-title">① 等级体系</div>
+      <div class="pg-flex" style="gap:20px;">
+        <div class="honor-tier current" style="border-radius:14px;padding:16px 24px;">
+          <div style="font-size:3rem;">{{ level.icon }}</div>
+          <div class="tier-name" style="font-size:1.1rem;">{{ level.name }}</div>
+        </div>
+        <div style="flex:1;">
+          <div class="pg-flex between" style="margin-bottom:4px;">
+            <span style="font-size:0.85rem;color:#888;">EXP {{ exp - level.min_exp }} / {{ level.max_exp - level.min_exp }}</span>
+            <span style="font-size:0.85rem;color:#888;">{{ exp_pct }}%</span>
+          </div>
+          <div class="pg-progress" style="height:12px;">
+            <div class="pg-progress-bar gold" style="width:{{ exp_pct }}%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pg-grid c2" style="gap:16px;">
+
+      <!-- 区块② 赚积分 -->
+      <div class="pg-card">
+        <div class="pg-card-title">② 赚积分</div>
+        <div class="pg-flex col gap-3">
+          <div class="coin-rule-card">
+            <div class="pg-flex between">
+              <div>
+                <div class="rule-icon">📝</div>
+                <div class="rule-label">基础题答对</div>
+              </div>
+              <div class="rule-value">+{{ coin_rewards.basic_correct if coin_rewards else 2 }}</div>
+            </div>
+          </div>
+          <div class="coin-rule-card">
+            <div class="pg-flex between">
+              <div>
+                <div class="rule-icon">📘</div>
+                <div class="rule-label">进阶题答对</div>
+              </div>
+              <div class="rule-value">+{{ coin_rewards.advanced_correct if coin_rewards else 3 }}</div>
+            </div>
+          </div>
+          <div class="coin-rule-card">
+            <div class="pg-flex between">
+              <div>
+                <div class="rule-icon">⚡</div>
+                <div class="rule-label">挑战题答对</div>
+              </div>
+              <div class="rule-value">+{{ coin_rewards.challenge_correct if coin_rewards else 5 }}</div>
+            </div>
+          </div>
+          <div class="coin-rule-card">
+            <div class="pg-flex between">
+              <div>
+                <div class="rule-icon">✅</div>
+                <div class="rule-label">每日打卡</div>
+              </div>
+              <div class="rule-value">+{{ coin_rewards.checkin if coin_rewards else 2 }}</div>
+            </div>
+          </div>
+          <div class="coin-rule-card">
+            <div class="pg-flex between">
+              <div>
+                <div class="rule-icon">💯</div>
+                <div class="rule-label">满分奖励</div>
+              </div>
+              <div class="rule-value">+{{ coin_rewards.perfect_score if coin_rewards else 5 }}</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding:10px 14px;background:#f8f6ff;border-radius:12px;">
+          <div style="font-size:0.82rem;font-weight:600;color:#4f7cff;">📊 每日上限</div>
+          <div style="font-size:0.78rem;color:#888;margin-top:4px;">
+            总上限 {{ config.COIN_DAILY_LIMIT if config else 100 }} |
+            数学 {{ config.COIN_SUBJECT_LIMIT.math if config else 40 }} |
+            英语 {{ config.COIN_SUBJECT_LIMIT.english if config else 30 }} |
+            语文 {{ config.COIN_SUBJECT_LIMIT.chinese if config else 30 }}
+          </div>
+        </div>
+      </div>
+
+      <!-- 区块③ 连续打卡奖励 -->
+      <div class="pg-card">
+        <div class="pg-card-title">③ 连续打卡奖励</div>
+        <div class="pg-flex col gap-2">
+          <div class="coin-level-card" style="border:2px solid #f39c12;">
+            <span style="font-size:1.8rem;">🌱</span>
+            <div class="level-info">
+              <div class="level-name">连续3天</div>
+              <div class="level-progress">+{{ coin_rewards.streak_3days if coin_rewards else 5 }}积分</div>
+            </div>
+          </div>
+          <div class="coin-level-card" style="border:2px solid #4f7cff;">
+            <span style="font-size:1.8rem;">🌿</span>
+            <div class="level-info">
+              <div class="level-name">连续7天</div>
+              <div class="level-progress">+{{ coin_rewards.streak_7days if coin_rewards else 15 }}积分</div>
+            </div>
+          </div>
+          <div class="coin-level-card" style="border:2px solid #2d8a2d;">
+            <span style="font-size:1.8rem;">🌳</span>
+            <div class="level-info">
+              <div class="level-name">连续14天</div>
+              <div class="level-progress">+{{ coin_rewards.streak_14days if coin_rewards else 40 }}积分</div>
+            </div>
+          </div>
+          <div class="coin-level-card" style="border:2px solid #f39c12;background:linear-gradient(135deg,#fef3e0,#fff5e6);">
+            <span style="font-size:1.8rem;">🌟</span>
+            <div class="level-info">
+              <div class="level-name">连续30天</div>
+              <div class="level-progress">+{{ coin_rewards.streak_30days if coin_rewards else 100 }}积分</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /pg-grid c2 -->
+
+    <div class="pg-grid c2" style="gap:16px;">
+
+      <!-- 区块④ 等级列表 -->
+      <div class="pg-card">
+        <div class="pg-card-title">④ 等级列表</div>
+        {% for lv in levels_data %}
+        {% set is_current = lv.name == level.name %}
+        <div class="coin-level-card" style="margin-bottom:8px;{{ 'border:2px solid #4f7cff;background:#e8eeff;' if is_current }}">
+          <span class="level-icon">{{ lv.icon }}</span>
+          <div class="level-info">
+            <div class="level-name">{{ lv.name }}{% if is_current %} 👈 当前{% endif %}</div>
+            <div class="level-progress">EXP {{ lv.min_exp }} ~ {{ lv.max_exp if lv.max_exp != 99999 else '∞' }}</div>
+          </div>
+          {% if lv.bonus %}
+          <span class="pg-badge warning">🎁 +{{ lv.bonus }}</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- 区块⑤+⑥ 花积分 + 扣分 -->
+      <div>
+        <div class="pg-card">
+          <div class="pg-card-title">⑤ 花积分</div>
+          {% if coin_spend is mapping %}
+            {% for item_id, cost in coin_spend.items() %}
+            {% set names = {'game_30min': '游戏30分钟', 'homework_pass': '免作业卡'} %}
+            {% set icons = {'game_30min': '🎮', 'homework_pass': '📄'} %}
+            <div class="coin-item" style="margin-bottom:8px;">
+              <span style="font-size:1.5rem;">{{ icons.get(item_id, '🎁') }}</span>
+              <span class="coin-label" style="flex:1;">{{ names.get(item_id, item_id) }}</span>
+              <span class="coin-amount">🪙 {{ cost }}</span>
+            </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <div class="pg-card">
+          <div class="pg-card-title">⑥ 扣分规则</div>
+          <div class="coin-item" style="background:#fde8e8;border-color:#f5c6c6;">
+            <span style="font-size:1.5rem;">❌</span>
+            <span class="coin-label" style="flex:1;">忘记打卡</span>
+            <span class="coin-amount" style="color:#c0392b;">-2</span>
+          </div>
+          <div style="margin-top:10px;padding:10px 14px;background:#e6f7e6;border-radius:12px;border:1px solid #c8e6c8;">
+            <div style="font-size:0.82rem;font-weight:600;color:#2d8a2d;">🛡️ 保护机制</div>
+            <div style="font-size:0.78rem;color:#666;margin-top:4px;">
+              积分不会降至负数。连续打卡超过7天后，忘记打卡触发保护只扣1分。
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /pg-grid c2 -->
+
+
+
+{% endblock %}

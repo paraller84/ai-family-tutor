@@ -1,0 +1,95 @@
+{% extends 'pad_base.html' %}
+{% block title %}练习记录 - {{ student.name }} - AI家庭教师{% endblock %}
+{% block page_id %}history{% endblock %}
+
+{% block head_extra %}
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif; background: #f5f7fb; color: #2c2c2c; min-height: 100vh; }
+    .app { max-width: 520px; margin: 0 auto; padding: 20px 16px; }
+    .page-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .page-header h1 { font-size: 1.2rem; font-weight: 700; }
+    .stats-badge { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 1px 6px rgba(0,0,0,0.04); display: flex; gap: 20px; }
+    .stat-item { flex: 1; text-align: center; }
+    .stat-num { font-size: 1.5rem; font-weight: 700; color: #4f7cff; }
+    .stat-label { font-size: 0.75rem; color: #999; margin-top: 2px; }
+    .empty { text-align: center; padding: 40px 20px; color: #aaa; font-size: 0.9rem; }
+
+    .list-item {
+      background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04); cursor: pointer; transition: all 0.12s;
+      text-decoration: none; color: #2c2c2c;
+    }
+    .list-item:hover { background: #f8f7ff; box-shadow: 0 2px 8px rgba(108,99,255,0.08); }
+    .list-icon { font-size: 1.8rem; width: 40px; text-align: center; }
+    .list-body { flex: 1; min-width: 0; }
+    .list-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 2px; }
+    .list-meta { font-size: 0.75rem; color: #999; display: flex; gap: 10px; flex-wrap: wrap; }
+    .list-meta .tag { background: #e8eeff; color: #4f7cff; padding: 1px 6px; border-radius: 4px; font-weight: 500; }
+    .list-right { text-align: right; flex-shrink: 0; }
+    .list-score { font-size: 1.1rem; font-weight: 700; }
+    .list-score.good { color: #4caf50; }
+    .list-score.ok { color: #ff9800; }
+    .list-score.bad { color: #f44336; }
+    .list-date { font-size: 0.7rem; color: #bbb; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app">
+  <div class="page-header">
+    <h1>📋 练习记录</h1>
+  </div>
+
+  {% set total_schedules = histories|length %}
+  {% set completed_count = histories|selectattr('status', 'equalto', 'completed')|list|length %}
+  <div class="stats-badge">
+    <div class="stat-item">
+      <div class="stat-num">{{ total_schedules }}</div>
+      <div class="stat-label">共练习</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">{{ completed_count }}</div>
+      <div class="stat-label">已完成</div>
+    </div>
+  </div>
+
+  {% if histories %}
+    {% for s in histories %}
+    <a href="{{ url_for('student.schedule_report_v2', schedule_id=s.id) }}" class="list-item">
+      <div class="list-icon">
+        {% if s.subject == 'chinese' %}📝
+        {% elif s.subject == 'math' %}🔢
+        {% elif s.subject == 'english' %}🔤
+        {% else %}📚{% endif %}
+      </div>
+      <div class="list-body">
+        <div class="list-title">{{ s.title }}</div>
+        <div class="list-meta">
+          <span>{{ s.schedule_date }}</span>
+          <span class="tag">{{ s.practice_type or s.subject }}</span>
+          <span>{{ s.question_count }}题</span>
+        </div>
+      </div>
+      <div class="list-right">
+        {% if s.status == 'completed' and s._accuracy is not none %}
+          <div class="list-score {% if s._accuracy >= 80 %}good{% elif s._accuracy >= 60 %}ok{% else %}bad{% endif %}">
+            {{ '%.0f' % s._accuracy }}%
+          </div>
+          <div class="list-date">✅ 已完成</div>
+        {% elif s.status == 'in_progress' %}
+          <div class="list-score" style="color:#ff9800;">⋯</div>
+          <div class="list-date">⏳ 进行中</div>
+        {% else %}
+          <div class="list-score" style="color:#bbb;">—</div>
+          <div class="list-date">📅 未开始</div>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  {% else %}
+    <div class="empty">暂无练习记录<br>开始今天的练习吧！</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI家庭教师 · 学生端设计方案与实现对照 · 语文模块</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0e1a;color:#e2e8f0;font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;padding:30px}
+h1{color:#60a5fa;font-size:26px;border-bottom:1px solid #1e293b;padding-bottom:12px;margin-bottom:8px}
+h2{color:#60a5fa;font-size:20px;margin-top:36px;margin-bottom:16px}
+h3{color:#f59e0b;font-size:16px;margin-top:28px;border-left:3px solid #f59e0b;padding-left:10px}
+h4{color:#a78bfa;font-size:14px;margin-top:20px;margin-bottom:8px}
+.meta{color:#64748b;font-size:13px;margin-bottom:20px}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:13px}
+th{background:#111827;color:#60a5fa;text-align:left;padding:8px 12px;border:1px solid #1e293b;font-weight:600}
+td{padding:8px 12px;border:1px solid #1e293b;vertical-align:top}
+tr:nth-child(even){background:#0a0e1a}
+tr:nth-child(odd){background:#111827}
+.tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:600}
+.tag-ok{background:#14532d;color:#4ade80;border:1px solid #22c55e44}
+.tag-warn{background:#422006;color:#fbbf24;border:1px solid #f59e0b44}
+.tag-err{background:#450a0a;color:#f87171;border:1px solid #ef444444}
+.tag-new{background:#1e1b4b;color:#a78bfa;border:1px solid #818cf844}
+.highlight{background:#312e81;border-left:3px solid #818cf8;padding:12px 14px;margin:12px 0;font-size:13px;border-radius:0 6px 6px 0}
+.warn{background:#422006;border-left:3px solid #f59e0b;padding:12px 14px;margin:12px 0;font-size:13px;border-radius:0 6px 6px 0}
+.ok{background:#14532d;border-left:3px solid #4ade80;padding:12px 14px;margin:12px 0;font-size:13px;border-radius:0 6px 6px 0}
+pre{background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:12px;font-size:12px;color:#94a3b8;overflow-x:auto;margin:10px 0}
+.bar{display:flex;gap:6px;margin:10px 0}
+.bar-seg{flex:1;height:8px;border-radius:4px}
+.bar-seg.full{background:#4ade80}
+.bar-seg.part{background:#fbbf24}
+.bar-seg.empty{background:#1e293b}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:16px 0}
+.summary-card{background:#111827;border-radius:10px;padding:16px;border:1px solid #1e293b;text-align:center}
+.summary-card .num{font-size:28px;font-weight:800;display:block}
+.summary-card .label{font-size:11px;color:#64748b;margin-top:4px}
+</style>
+</head>
+<body>
+
+<h1>学生端 · 设计方案与实际实现对照分析</h1>
+<div class="meta">比较范围：v5.0数据架构 / practice-report-design / routes/student.py / templates/student/ · 2026-05-17</div>
+
+<!-- 概览卡片 -->
+<h2>一、对照总览</h2>
+
+<div class="summary-grid">
+  <div class="summary-card">
+    <span class="num" style="color:#4ade80;">15</span>
+    <span class="label">✅ 完全匹配</span>
+  </div>
+  <div class="summary-card">
+    <span class="num" style="color:#fbbf24;">8</span>
+    <span class="label">⚠️ 部分实现</span>
+  </div>
+  <div class="summary-card">
+    <span class="num" style="color:#f87171;">6</span>
+    <span class="label">❌ 缺失/偏差</span>
+  </div>
+</div>
+
+<h2>二、数据架构对照（v5.0设计 vs 实际）</h2>
+
+<table>
+<tr><th style="width:36%">设计项</th><th style="width:16%">设计考</th><th style="width:16%">实现</th><th style="width:32%">差异说明</th></tr>
+
+<tr>
+<td>L1: textbook_units</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-ok">✅ 3行</span></td>
+<td>完全匹配，3个单元已录入</td>
+</tr>
+<tr>
+<td>L1: textbook_lessons</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-ok">✅ 9行</span></td>
+<td>完全匹配，9课已录入</td>
+</tr>
+<tr>
+<td>L1: textbook_chars</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-ok">✅ 183行</span></td>
+<td>完全匹配，183个字</td>
+</tr>
+<tr>
+<td>L1: textbook_words</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-ok">✅ 100行</span></td>
+<td>完全匹配，100个词语</td>
+</tr>
+<tr>
+<td>L1: textbook_lesson_texts</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-ok">✅ 5行</span></td>
+<td>部分录入，仅5篇课文全文</td>
+</tr>
+<tr>
+<td>L1: exam_papers</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-err">❌ 0行</span></td>
+<td>试卷导入未执行，LLM出题原材料缺失</td>
+</tr>
+<tr>
+<td>L1: exam_analysis</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-err">❌ 0行</span></td>
+<td>同上，LLM出题上下文包缺少试卷分析</td>
+</tr>
+<tr>
+<td>L1: exam_questions</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-err">❌ 0行</span></td>
+<td>同上</td>
+</tr>
+<tr>
+<td>L1: training_materials/units/chars/words</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-err">❌ 未建表</span></td>
+<td>培训资料管道完全未实施</td>
+</tr>
+<tr>
+<td>L2: question_bank</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-ok">✅ 154行</span></td>
+<td>完全匹配，含双轨难度字段</td>
+</tr>
+<tr>
+<td>L2: knowledge_points</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-warn">⚠️ 表存在·0行</span></td>
+<td>知识点目录未录入 → 知识图谱页无数据</td>
+</tr>
+<tr>
+<td>L3: practice_library</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-ok">✅ 3行</span></td>
+<td>完全匹配，3个预制练习包</td>
+</tr>
+<tr>
+<td>L3: practice_library_questions</td>
+<td><span class="tag tag-ok">Agent写</span></td>
+<td><span class="tag tag-ok">✅ 表存在</span></td>
+<td>映射表，取代了设计中的 practice_schedule_questions</td>
+</tr>
+<tr>
+<td><strong>L3: practice_schedule_questions</strong></td>
+<td><span class="tag tag-ok">独立映射表</span></td>
+<td><span class="tag tag-new">❌ 未创建</span></td>
+<td>设计明确要求的存在表中缺失。实际改用 library_id + practice_library_questions 间接关联 —— 简化的合理方案，但需确认无设计原意遗漏</td>
+</tr>
+<tr>
+<td>L4: practice_schedule</td>
+<td><span class="tag tag-ok">App写入</span></td>
+<td><span class="tag tag-ok">✅ 3行</span></td>
+<td>完全匹配，含 agent_analysis/started_at/completed_at</td>
+</tr>
+<tr>
+<td>L4: practice_records</td>
+<td><span class="tag tag-ok">App写入</span></td>
+<td><span class="tag tag-ok">✅ 46行</span></td>
+<td>完全匹配，含 question_type/question_text</td>
+</tr>
+<tr>
+<td>daily_checkins</td>
+<td>未在架构设计中的新表</td>
+<td><span class="tag tag-ok">✅ 表存在</span></td>
+<td>home.html 引用但无数据（无触发接口）</td>
+</tr>
+<tr>
+<td>wrong_questions</td>
+<td>未在v5.0架构中的旧表</td>
+<td><span class="tag tag-warn">⚠️ 0行</span></td>
+<td>错题本入口存在但 never 被 schedule_answer 写入</td>
+</tr>
+<tr>
+<td>coin_approvals</td>
+<td>未在v5.0架构中的旧表</td>
+<td><span class="tag tag-ok">✅ 表存在</span></td>
+<td>积分商城使用，0行数据</td>
+</tr>
+</table>
+
+<div class="highlight"><strong>架构偏差总结：</strong>L1内容源层 exam_* 和 training_* 全部为空 → Agent出题管线的「7模块上下文包」中的「试卷分析」和「真题样例」模块实际无数据。当前 question_bank 的154题来源不明（非管道生成）。practice_schedule_questions 表被 library 间关联替代。</div>
+
+<h2>三、学生端页面对照</h2>
+
+<table>
+<tr><th>页面</th><th>路由</th><th>设计预期</th><th>实际实现</th><th>差异</th></tr>
+
+<tr>
+<td>学科选择</td>
+<td><code>/student/subject</code></td>
+<td>三科卡片，展示今日统计</td>
+<td>三科卡片，硬编码"今日 0 题"</td>
+<td><span class="tag tag-warn">⚠️</span> subject.html 第17/27/37行"今日 0 题"写死在模板中，不从 stats 服务读取</td>
+</tr>
+
+<tr>
+<td>练习模式</td>
+<td><code>/student/mode/&lt;subject&gt;</code></td>
+<td>三种模式卡片+对比表</td>
+<td>三种模式+对比表+平板视图</td>
+<td><span class="tag tag-ok">✅</span> 完全匹配</td>
+</tr>
+
+<tr>
+<td>学生首页</td>
+<td><code>/student/home</code></td>
+<td>四宫格+今日计划+最近练习</td>
+<td>四宫格+stats栏+计划列表+单元测验区+最近练习</td>
+<td><span class="tag tag-ok">✅</span> 功能完整，但部分入口使用旧路线（schedule vs session）</td>
+</tr>
+
+<tr>
+<td>练习题页</td>
+<td><code>/practice/&lt;session_id&gt;/question/&lt;index&gt;</code></td>
+<td>显示题目+作答</td>
+<td>旧路线，使用 practice_sessions 表</td>
+<td><span class="tag tag-warn">⚠️</span> 混合路线：起始页 mode 的链接走旧 session 路线（31行旧数据）；主页走新 schedule 路线（3行新数据）</td>
+</tr>
+
+<tr>
+<td>练习库题页</td>
+<td><code>/practice/schedule/&lt;id&gt;/q/&lt;index&gt;</code></td>
+<td>schedule路线新答题页</td>
+<td>schedule_practice.html</td>
+<td><span class="tag tag-ok">✅</span> 完全匹配</td>
+</tr>
+
+<tr>
+<td>练习结果</td>
+<td><code>/practice/schedule/&lt;id&gt;/result</code></td>
+<td>基础成绩+错题列表</td>
+<td>schedule_result.html 含圆环+统计+错题+操作按钮</td>
+<td><span class="tag tag-ok">✅</span> 完全匹配</td>
+</tr>
+
+<tr>
+<td>v2分析报告</td>
+<td><code>/schedule/&lt;id&gt;/v2/result</code></td>
+<td>4区域报告（概览+Agent+难度+操作）</td>
+<td>report_v2.html 含4区域：score ring + agent eval + diff bar + retry/skip</td>
+<td><span class="tag tag-warn">⚠️</span> 架构完整但 agent_analysis 使用硬编码规则（非DeepSeek），代码备注"Phase4升级为DeepSeek"</td>
+</tr>
+
+<tr>
+<td>练习历史</td>
+<td><code>/student/history</code></td>
+<td>练习列表+统计</td>
+<td>history.html 含统计条+列表+正确率/状态</td>
+<td><span class="tag tag-ok">✅</span> 已修复 _accuracy 计算Bug</td>
+</tr>
+
+<tr>
+<td>错题本</td>
+<td><code>/student/wrong-book</code></td>
+<td>错题列表</td>
+<td>wrong_book.html 入口存在，但 wrong_questions 表0行</td>
+<td><span class="tag tag-err">❌</span> schedule_answer 路由不写入 wrong_questions → 错题本永远为空</td>
+</tr>
+
+<tr>
+<td>知识图谱</td>
+<td><code>/student/knowledge-graph</code></td>
+<td>可视化知识点覆盖</td>
+<td>knowledge_graph.html + get_knowledge_graph 服务</td>
+<td><span class="tag tag-warn">⚠️</span> knowledge_points 表0行 → 图谱无数据渲染</td>
+</tr>
+
+<tr>
+<td>积分商城</td>
+<td><code>/student/coin-shop</code></td>
+<td>学生花积分换权限</td>
+<td>coin_shop.html 完整实现：兑换物品+家长审批</td>
+<td><span class="tag tag-ok">✅</span> 完全匹配，但 coin_approvals 0条使用记录</td>
+</tr>
+
+<tr>
+<td>积分规则</td>
+<td><code>/student/coin-rules</code></td>
+<td>展示规则</td>
+<td>coin_rules.html</td>
+<td><span class="tag tag-ok">✅</span> 完全匹配</td>
+</tr>
+
+<tr>
+<td>荣誉墙/荣誉列表</td>
+<td><code>/student/honor-wall</code> / <code>/student/honor-list</code></td>
+<td>展示成就</td>
+<td>入口存在，但无数据灌入机制</td>
+<td><span class="tag tag-warn">⚠️</span> 边缘功能，无数据来源</td>
+</tr>
+
+<tr>
+<td>手写演示</td>
+<td><code>/student/handwriting-demo</code></td>
+<td>手写输入原型</td>
+<td>handwriting_demo.html</td>
+<td><span class="tag tag-ok">✅</span> 原型页</td>
+</tr>
+</table>
+
+<h2>四、核心流程对照</h2>
+
+<h3>4.1 签到打卡流程</h3>
+<table>
+<tr><th>设计</th><th>实现</th></tr>
+<tr><td>学生每日首次进入显示打卡按钮</td><td><span class="tag tag-ok">✅</span> home 模板含 checked_in 状态判断</td></tr>
+<tr><td>打卡后累积连续天数和积分</td><td><span class="tag tag-err">❌</span> 无触发打卡的接口/按钮。home.html 的 "每日练习" 卡片跳转练习而非打卡。daily_checkins 表0行。</td></tr>
+</table>
+
+<h3>4.2 练习流程（主线）</h3>
+<table>
+<tr><th>步骤</th><th>设计</th><th>实现</th></tr>
+<tr><td>1. 查看今日计划</td><td>首页展示 schedule 列表</td><td><span class="tag tag-ok">✅</span></td></tr>
+<tr><td>2. 开始练习</td><td>点击 → schedule_practice</td><td><span class="tag tag-ok">✅</span></td></tr>
+<tr><td>3. 逐题作答</td><td>显示题目 → 提交 → 下一题</td><td><span class="tag tag-ok">✅</span> schedule_practice.html + schedule_answer 路由</td></tr>
+<tr><td>4. 提交后</td><td>更新 status + 触发 Agent 分析</td><td><span class="tag tag-warn">⚠️</span> Agent分析调用了但不使用DeepSeek; 仅 try/except 不中断</td></tr>
+<tr><td>5. 查看结果</td><td>schedule_result 或 report_v2</td><td><span class="tag tag-ok">✅</span> 两者均实现</td></tr>
+</table>
+
+<h3>4.3 练习出题流程（后端）</h3>
+<table>
+<tr><th>设计</th><th>实现</th></tr>
+<tr><td>Agent每周定期生成题库→打包→排程</td><td><span class="tag tag-err">❌</span> 无cron作业、无自动出题触发。当前154题 + 3 library + 3 schedule 均为手动创建。</td></tr>
+<tr><td>出题上下文包（7模块）</td><td><span class="tag tag-err">❌</span> exam_analysis 0行 → 缺试卷分析原材料</td></tr>
+<tr><td>难度自动调优（5档判定）</td><td><span class="tag tag-warn">⚠️</span> report_v2.html 显示难度条，但无实际的自动调节机制</td></tr>
+<tr><td>考点避重（7天内同字同题型不重复）</td><td><span class="tag tag-warn">⚠️</span> question_bank 含 last_used_at 字段，但无避重逻辑在出题端实现</td></tr>
+</table>
+
+<h2>五、关键缺陷汇总（按严重度排序）</h2>
+
+<table>
+<tr><th>#</th><th>缺陷</th><th>影响</th><th>难度</th></tr>
+<tr>
+<td>🔴 1</td>
+<td><strong>错题本无数据灌入</strong><br>schedule_answer 路由提交答案后不写入 wrong_questions 表</td>
+<td>错题本功能虚设，学生无法复习错题</td>
+<td>低（在 schedule_answer 路由补充 INSERT INTO wrong_questions）</td>
+</tr>
+<tr>
+<td>🔴 2</td>
+<td><strong>Agent分析非DeepSeek</strong><br>generate_agent_analysis() 用硬编码规则代替设计中的LLM分析</td>
+<td>报告Zone②为规则文本而非智能分析，缺少趋势/发现/薄弱点自然语言描述</td>
+<td>中（调用DeepSeek API替换规则）</td>
+</tr>
+<tr>
+<td>🟡 3</td>
+<td><strong>签到打卡无触发入口</strong><br>home.html 有 checked_in 判断但无打卡按钮/接口</td>
+<td>连续学习天数无增长，激励体系中断</td>
+<td>低（加POST路由 + home.html 打卡按钮）</td>
+</tr>
+<tr>
+<td>🟡 4</td>
+<td><strong>exam_* 数据全部为空</strong><br>exam_papers/exam_analysis/exam_questions 0行</td>
+<td>LLM出题上下文的「试卷分析」模块缺失，影响出题质量</td>
+<td>中（需OCR试卷→AI分析→入库 pipeline）</td>
+</tr>
+<tr>
+<td>🟡 5</td>
+<td><strong>两套练习路线混合运行</strong><br>mode.html 走旧 practice_sessions 路线；home.html 走新 schedule 路线</td>
+<td>练习类型不一致，统计口径分裂</td>
+<td>中（废弃旧路线，统一迁移到 schedule）</td>
+</tr>
+<tr>
+<td>🟡 6</td>
+<td><strong>无自动出题管线</strong><br>question_bank/ practice_library/ practice_schedule 均需手动创建</td>
+<td>系统无法独立运行，依赖每日手动维护</td>
+<td>高（需要完整Agent pipeline + cron编排）</td>
+</tr>
+<tr>
+<td>🟢 7</td>
+<td><strong>subject.html 硬编码统计</strong><br>"今日 0 题"不反映真实数据</td>
+<td>视觉效果差，降低可信度</td>
+<td>低（注入今日统计变量即可）</td>
+</tr>
+<tr>
+<td>🟢 8</td>
+<td><strong>knowledge_points 为空</strong><br>知识图谱页无数据渲染</td>
+<td>知识图谱功能虚设</td>
+<td>低（录入或自动从textbook推导）</td>
+</tr>
+<tr>
+<td>🟢 9</td>
+<td><strong>practice_schedule_questions 缺失</strong><br>设计中的 mapping 表未创建</td>
+<td>库-题关联为间接关联，无独立映射控制</td>
+<td>低（使用 library_id 关联虽简化但满足需求）</td>
+</tr>
+</table>
+
+<h2>六、偏离评估</h2>
+
+<div class="ok">
+<strong>总评估：实现达标度 68%</strong><br>
+- 功能入口完整度：14/15 页面入口实现 ✅（仅无独立打卡页）<br>
+- 数据架构完整度：12/18 设计表有数据 ✅（缺失 training* 系列）<br>
+- 数据流通完整度：10/16 设计阶段有数据 ✅（exam/analysis/kp 空置）<br>
+- 核心流程完整性：10/16 步骤可用（无自动出题管线+两套路线混合）
+</div>
+
+<div class="warn">
+<strong>建议优先修复（按影响面）：</strong><br>
+1. 🔴 错题本数据灌入 — 1小时，不影响现有 schema<br>
+2. 🔴 Agent分析升级 — 2小时，调DeepSeek替换规则分析<br>
+3. 🟡 签到打卡入口 — 0.5小时，加按钮+POST路由<br>
+4. 🟡 subject真实数据 — 0.5小时，注入 stats 变量<br>
+5. 🟡 路线统一 — 2小时，mode 链接改为 schedule 路线
+</div>
+
+</body>
+</html>

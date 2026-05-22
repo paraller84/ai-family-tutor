@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}练习卷管理 — {{ student.name }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  .paper-card {
+    background:#fff; border:1px solid #dce8f5; border-radius:12px; padding:14px;
+    margin-bottom:10px; transition:.2s; cursor:pointer; position:relative;
+  }
+  .paper-card:hover { background:#f8fbff; border-color:#93c5fd; }
+  .pc-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; }
+  .pc-title { font-size:14px; font-weight:600; color:#1e293b; }
+  .pc-meta { display:flex; gap:10px; font-size:11px; color:#64748b; flex-wrap:wrap; margin-bottom:6px; }
+  .pc-progress-row { display:flex; align-items:center; gap:8px; margin-top:4px; }
+  .pc-progress-row .progress-bar { flex:1; }
+  .pc-progress-row .pct { font-size:11px; color:#64748b; min-width:36px; text-align:right; }
+  .pc-actions { position:absolute; top:10px; right:10px; }
+  .pc-del-btn {
+    width:24px; height:24px; border-radius:6px; border:1px solid #dce8f5;
+    background:#fff; display:flex; align-items:center; justify-content:center;
+    font-size:10px; color:#94a3b8; cursor:pointer; transition:.15s;
+  }
+  .pc-del-btn:hover { background:#fee2e2; border-color:#dc2626; color:#dc2626; }
+  .btn-new {
+    padding:8px 18px; background:linear-gradient(135deg,#0284c7,#0369a1);
+    border:none; border-radius:8px; color:#fff; font-size:13px;
+    font-weight:600; cursor:pointer; transition:.2s;
+  }
+  .btn-new:hover { box-shadow:0 2px 10px rgba(2,132,199,.3); }
+  .empty-state { text-align:center; padding:40px 16px; color:#64748b; }
+  .empty-state .icon { font-size:48px; margin-bottom:10px; }
+
+  /* Modal */
+  .modal-overlay {
+    position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,.5);
+    display:none; z-index:100; align-items:flex-end; justify-content:center;
+  }
+  .modal-overlay.show { display:flex; }
+  .modal-box {
+    background:#fff; border-radius:16px 16px 0 0; padding:20px 20px 28px;
+    max-width:420px; width:100%; max-height:80vh; overflow-y:auto;
+  }
+  .modal-handle { width:36px; height:4px; background:#cbd5e1; border-radius:2px; margin:0 auto 14px; }
+  .modal-box h3 { font-size:14px; font-weight:600; margin-bottom:14px; display:flex; justify-content:space-between; }
+  .modal-box h3 .close-btn { cursor:pointer; color:#94a3b8; font-size:18px; }
+  .form-group { margin-bottom:12px; }
+  .form-group label { font-size:11px; color:#64748b; display:block; margin-bottom:4px; }
+</style>
+
+<div class="page-tabs">
+  <a href="{{ url_for('chinese.dashboard', student_id=student.id) }}" class="page-tab">← 语文管理</a>
+  <span class="page-tab active">📝 练习卷</span>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+  <span style="font-size:13px;color:#64748b;">共 <strong style="color:#0284c7;">{{ total }}</strong> 卷</span>
+  <button class="btn-new" onclick="showAddModal()">➕ 新建</button>
+</div>
+
+<!-- Category tabs -->
+<div class="tab-bar">
+  <div class="tab-item active" onclick="filterPapers(this,'all')">全部 ({{ total }})</div>
+  <div class="tab-item" onclick="filterPapers(this,'daily')">每日练习 ({{ type_counts.get('daily',0) }})</div>
+  <div class="tab-item" onclick="filterPapers(this,'lesson_test')">课程练习 ({{ type_counts.get('lesson_test',0) }})</div>
+  <div class="tab-item" onclick="filterPapers(this,'unit_test')">单元练习 ({{ type_counts.get('unit_test',0) }})</div>
+  <div class="tab-item" onclick="filterPapers(this,'challenge')">挑战 ({{ type_counts.get('challenge',0) }})</div>
+</div>
+
+<!-- Paper list -->
+<div id="paperList">
+{% if libraries %}
+  {% for lib in libraries %}
+  <div class="paper-card" data-type="{{ lib.practice_type }}" onclick="viewPaper({{ lib.id }})">
+    <div class="pc-actions">
+      <form method="POST" action="{{ url_for('chinese.papers_delete', student_id=student.id, lib_id=lib.id) }}" onsubmit="return confirm('删除「{{ lib.title }}」？')" onclick="event.stopPropagation()">
+        <button class="pc-del-btn">✕</button>
+      </form>
+    </div>
+    <div class="pc-top">
+      <div class="pc-title">{{ lib.title }}</div>
+      <span class="badge {% if lib.practice_type == 'daily' %}badge-green{% elif lib.practice_type == 'lesson_test' %}badge-blue{% elif lib.practice_type == 'unit_test' %}badge-gray{% else %}badge-yellow{% endif %}">
+        {{ {'daily':'每日练习','lesson_test':'课程练习','unit_test':'单元练习','challenge':'挑战'}.get(lib.practice_type, lib.practice_type) }}
+      </span>
+    </div>
+    <div class="pc-meta">
+      <span>📝 {{ lib.actual_questions }}/{{ lib.question_count }}题</span>
+      <span>📅 {{ lib.created_at[:10] }}</span>
+      {% if lib.total_sched > 0 %}
+      <span style="color:{% if lib.is_all_done %}#16a34a{% else %}#d97706{% endif %};">
+        {{ '✅ 已完成' if lib.is_all_done else '⏳ 进行中' }}
+      </span>
+      {% else %}
+      <span class="" style="color:#dc2626;">🔴 未开始</span>
+      {% endif %}
+    </div>
+    {% if lib.total_sched > 0 %}
+    <div class="pc-progress-row">
+      <div class="progress-bar">
+        <div class="progress-fill {% if lib.is_all_done %}green{% endif %}" style="width:{{ lib.progress_pct }}%"></div>
+      </div>
+      <span class="pct">{{ lib.done_sched }}/{{ lib.total_sched }}</span>
+    </div>
+    {% else %}
+    <div class="pc-progress-row">
+      <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+      <span class="pct">0/0</span>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+<div class="empty-state">
+  <div class="icon">📂</div>
+  <p style="font-size:14px;font-weight:600;color:#1e293b;margin-bottom:4px;">暂无练习卷</p>
+  <p style="font-size:11px;">点击「+ 新建」创建第一份练习卷</p>
+</div>
+{% endif %}
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <h3>📦 新建练习卷 <span class="close-btn" onclick="closeAddModal()">✕</span></h3>
+    <form method="POST" action="{{ url_for('chinese.plans_add', student_id=student.id) }}">
+      <div class="form-group">
+        <label>练习类型</label>
+        <select name="practice_type" class="form-input" id="addType">
+          <option value="daily">每日练习（15题，AI自动出题）</option>
+          <option value="lesson_test" selected>课程练习</option>
+          <option value="unit_test">单元练习</option>
+          <option value="challenge">挑战练习（薄弱知识点）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>计划日期</label>
+        <input type="date" name="schedule_date" class="form-input" value="{{ today }}">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;justify-content:center;margin-top:6px;">📦 创建练习卷</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function filterPapers(el, type) {
+  document.querySelectorAll('.tab-bar .tab-item').forEach(function(t) { t.classList.remove('active'); });
+  el.classList.add('active');
+  document.querySelectorAll('.paper-card').forEach(function(card) {
+    card.style.display = (type === 'all' || card.dataset.type === type) ? 'block' : 'none';
+  });
+}
+
+function showAddModal() {
+  document.getElementById('addModal').classList.add('show');
+}
+function closeAddModal() {
+  document.getElementById('addModal').classList.remove('show');
+}
+
+function viewPaper(libId) {
+  window.location.href = '/parent/chinese/{{ student.id }}/papers/' + libId;
+}
+</script>
+{% endblock %}

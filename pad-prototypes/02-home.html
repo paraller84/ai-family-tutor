@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pad首页原型 — AI家庭教师</title>
+<style>
+/* ── Base ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  background:#f5f0e8;color:#2c2c2c;line-height:1.6;
+}
+:root{
+  --sidebar-w:240px;--btn-h:56px;--btn-h-lg:64px;--btn-pad:16px 36px;
+  --btn-pad-lg:20px 48px;--input-h:56px;--list-min-h:56px;
+  --gap-xs:8px;--gap-sm:12px;--gap-md:16px;--gap-lg:24px;--gap-xl:32px;
+  --pad-sm:16px;--pad-md:24px;--pad-lg:32px;
+  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--radius-full:9999px;
+  --fs-xl:1.5rem;--fs-lg:1.3rem;--fs-md:1.1rem;--fs-body:1.05rem;--fs-sm:0.9rem;--fs-xs:0.8rem;
+  --accent:#6c63ff;--accent-hover:#5a52e0;--success:#4caf50;--warning:#f39c12;--danger:#e57373;
+  --bg-sidebar:#1a1a2e;--text-sidebar:rgba(255,255,255,0.85);--text-sidebar-muted:rgba(255,255,255,0.45);
+}
+.pg-layout{display:flex;gap:var(--gap-lg);max-width:1200px;margin:0 auto;padding:var(--pad-md);min-height:100vh;}
+/* Sidebar */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;background:var(--bg-sidebar);
+  border-radius:var(--radius-xl);padding:var(--pad-lg);display:flex;
+  flex-direction:column;gap:var(--gap-lg);
+  position:sticky;top:16px;max-height:calc(100vh - 32px);
+}
+.sidebar-avatar{text-align:center;}
+.avatar-circle{width:72px;height:72px;border-radius:50%;margin:0 auto;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;}
+.sidebar-avatar .name{font-size:var(--fs-lg);font-weight:700;color:var(--text-sidebar);margin-top:8px;}
+.sidebar-avatar .grade{font-size:var(--fs-sm);color:var(--text-sidebar-muted);}
+.sidebar-nav{display:flex;flex-direction:column;gap:2px;}
+.sidebar-nav-item{
+  display:flex;align-items:center;gap:var(--gap-sm);padding:14px 16px;border-radius:var(--radius-md);
+  color:var(--text-sidebar);font-size:var(--fs-md);font-weight:600;cursor:pointer;transition:all 0.15s;
+}
+.sidebar-nav-item:hover{background:rgba(255,255,255,0.06);}
+.sidebar-nav-item.active{background:var(--accent);color:#fff;}
+.sidebar-nav-item .emoji{font-size:1.3rem;width:28px;text-align:center;}
+.sidebar-stats{
+  margin-top:auto;padding:16px;background:rgba(255,255,255,0.04);border-radius:var(--radius-md);
+}
+.sidebar-stats .label{color:var(--text-sidebar-muted);font-size:var(--fs-xs);}
+.sidebar-stats .value{color:var(--text-sidebar);font-size:1.5rem;font-weight:800;}
+/* Main */
+.main-area{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--gap-lg);}
+.pg-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:var(--pad-md);background:#fff;border-radius:var(--radius-lg);box-shadow:0 2px 8px rgba(108,99,255,0.06);
+}
+.pg-top-left{display:flex;align-items:center;gap:var(--gap-sm);}
+.pg-top-title{font-size:var(--fs-lg);font-weight:700;}
+.pg-top-right{display:flex;align-items:center;gap:var(--gap-sm);}
+.pg-card{background:#fff;border-radius:var(--radius-lg);padding:var(--pad-md);box-shadow:0 2px 12px rgba(108,99,255,0.06);}
+.pg-card-title{font-size:var(--fs-lg);font-weight:700;margin-bottom:var(--gap-md);}
+.pg-grid{display:grid;gap:var(--gap-lg);}
+.pg-grid.c2{grid-template-columns:1fr 1fr;}
+.pg-grid.c3{grid-template-columns:repeat(3,1fr);}
+.pg-grid.c4{grid-template-columns:repeat(4,1fr);}
+.pg-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:var(--btn-h);padding:var(--btn-pad);border-radius:var(--radius-md);
+  border:none;font-size:var(--fs-md);font-weight:600;cursor:pointer;
+  transition:all 0.15s;line-height:1.4;text-decoration:none;
+}
+.pg-btn:active{transform:scale(0.96);}
+.pg-btn.primary{background:var(--accent);color:#fff;}
+.pg-btn.primary:hover{background:var(--accent-hover);}
+.pg-btn.secondary{background:#e8e6ff;color:var(--accent);}
+.pg-btn.large{min-height:var(--btn-h-lg);padding:var(--btn-pad-lg);font-size:var(--fs-lg);}
+.pg-badge{display:inline-flex;align-items:center;padding:6px 16px;border-radius:var(--radius-full);font-size:var(--fs-sm);font-weight:600;}
+.pg-badge.success{background:var(--success);color:#fff;}
+.pg-badge.warning{background:var(--warning);color:#fff;}
+.pg-badge.primary{background:var(--accent);color:#fff;}
+.pg-badge.gray{background:#e8e8e8;color:#666;}
+.coin-item{display:flex;align-items:center;gap:var(--gap-xs);padding:10px 16px;background:#fef9ee;border-radius:var(--radius-md);border:1px solid #f5e6c8;}
+.coin-item .amount{font-weight:700;font-size:var(--fs-md);color:var(--warning);}
+.subj-card{border-radius:var(--radius-lg);padding:var(--pad-lg);color:#fff;cursor:pointer;text-decoration:none;display:block;transition:transform 0.2s,box-shadow 0.2s;}
+.subj-card:active{transform:scale(0.97);}
+.subj-card .icon{font-size:2.5rem;margin-bottom:var(--gap-sm);}
+.subj-card .name{font-size:var(--fs-xl);font-weight:700;}
+.subj-card .desc{font-size:var(--fs-sm);opacity:0.85;margin-top:4px;}
+.subj-card .arrow{margin-left:auto;font-size:1.5rem;opacity:0.7;}
+.subj-math{background:linear-gradient(135deg,#f6ad55,#ed8936);}
+.subj-english{background:linear-gradient(135deg,#63b3ed,#4299e1);}
+.subj-chinese{background:linear-gradient(135deg,#e74c3c,#e67e22);}
+.section-title{font-size:var(--fs-lg);font-weight:700;color:var(--text-primary);padding:0 4px;margin-bottom:var(--gap-sm);}
+.fade-in{animation:fadeIn .3s ease forwards;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sub-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #f0ece4;}
+.sub-item:last-child{border-bottom:none;}
+.sub-item .emoji{font-size:1.5rem;}
+.sub-item .info{flex:1;}
+.sub-item .info .name{font-weight:600;font-size:var(--fs-body);}
+.sub-item .info .meta{font-size:var(--fs-xs);color:#888;}
+.sub-item .date{font-size:var(--fs-xs);color:#888;white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="pg-layout">
+  <!-- ═══════ SIDEBAR ═══════ -->
+  <div class="sidebar fade-in">
+    <div class="sidebar-avatar">
+      <div class="avatar-circle">😊</div>
+      <div class="name">小明同学</div>
+      <div class="grade">三年级</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-nav-item active"><span class="emoji">🏠</span> 首页</div>
+      <div class="sidebar-nav-item"><span class="emoji">📕</span> 错题本</div>
+      <div class="sidebar-nav-item"><span class="emoji">🏆</span> 荣誉墙</div>
+      <div class="sidebar-nav-item"><span class="emoji">🪙</span> 金币商城</div>
+      <div class="sidebar-nav-item"><span class="emoji">👤</span> 个人中心</div>
+    </div>
+    <div class="sidebar-stats">
+      <div class="label">🔥 连续学习</div>
+      <div class="value">7 天</div>
+      <div style="margin-top:8px;">
+        <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:100px;overflow:hidden;">
+          <div style="width:70%;height:100%;background:linear-gradient(90deg,#f39c12,#f1c40f);border-radius:100px;"></div>
+        </div>
+        <div class="label" style="margin-top:4px;">等级进度 70%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ MAIN CONTENT ═══════ -->
+  <div class="main-area">
+    <!-- Top Bar -->
+    <div class="pg-top fade-in">
+      <div class="pg-top-left">
+        <span style="font-size:1.5rem;">👋</span>
+        <span class="pg-top-title">早上好，小明！</span>
+        <span class="pg-badge success" style="margin-left:8px;">✅ 已打卡</span>
+      </div>
+      <div class="pg-top-right">
+        <div class="coin-item">
+          <span>🪙</span>
+          <span class="amount">128</span>
+        </div>
+        <span class="pg-badge primary" style="background:#2d8a2d;">🔥 7天</span>
+      </div>
+    </div>
+
+    <!-- Stats 4-card row -->
+    <div class="pg-grid c4 fade-in">
+      <div class="pg-card" style="text-align:center;padding:20px 12px;">
+        <div style="font-size:var(--fs-sm);color:#888;margin-bottom:6px;">今日答题</div>
+        <div style="font-size:2rem;font-weight:800;color:var(--accent);">12</div>
+        <div style="font-size:var(--fs-xs);color:#aaa;">正确 9</div>
+      </div>
+      <div class="pg-card" style="text-align:center;padding:20px 12px;">
+        <div style="font-size:var(--fs-sm);color:#888;margin-bottom:6px;">学习时间</div>
+        <div style="font-size:2rem;font-weight:800;color:var(--warning);">25</div>
+        <div style="font-size:var(--fs-xs);color:#aaa;">分钟</div>
+      </div>
+      <div class="pg-card" style="text-align:center;padding:20px 12px;">
+        <div style="font-size:var(--fs-sm);color:#888;margin-bottom:6px;">正确率</div>
+        <div style="font-size:2rem;font-weight:800;color:var(--success);">75%</div>
+        <div style="font-size:var(--fs-xs);color:#aaa;">今日表现</div>
+      </div>
+      <div class="pg-card" style="text-align:center;padding:20px 12px;">
+        <div style="font-size:var(--fs-sm);color:#888;margin-bottom:6px;">获得金币</div>
+        <div style="font-size:2rem;font-weight:800;color:#e67e22;">+18</div>
+        <div style="font-size:var(--fs-xs);color:#aaa;">🪙 今日收入</div>
+      </div>
+    </div>
+
+    <!-- Two-column: Quick Start + Info -->
+    <div class="pg-grid c2 fade-in" style="animation-delay:0.1s;">
+      <!-- Left: Quick Start -->
+      <div class="pg-card" style="padding:var(--pad-lg);">
+        <div class="pg-card-title">🚀 快速开始</div>
+        <div style="display:flex;flex-direction:column;gap:var(--gap-sm);">
+          <!-- Math -->
+          <a class="subj-card subj-math" style="display:flex;align-items:center;gap:var(--gap-md);padding:20px 24px;">
+            <span style="font-size:2rem;">🧮</span>
+            <div>
+              <div style="font-weight:700;font-size:var(--fs-lg);">数学练习</div>
+              <div style="font-size:var(--fs-sm);opacity:0.8;">算术 · 几何 · 逻辑</div>
+            </div>
+            <span class="arrow">›</span>
+          </a>
+          <!-- English -->
+          <a class="subj-card subj-english" style="display:flex;align-items:center;gap:var(--gap-md);padding:20px 24px;">
+            <span style="font-size:2rem;">📖</span>
+            <div>
+              <div style="font-weight:700;font-size:var(--fs-lg);">英语练习</div>
+              <div style="font-size:var(--fs-sm);opacity:0.8;">单词 · 语法 · 阅读</div>
+            </div>
+            <span class="arrow">›</span>
+          </a>
+          <!-- Chinese -->
+          <a class="subj-card subj-chinese" style="display:flex;align-items:center;gap:var(--gap-md);padding:20px 24px;">
+            <span style="font-size:2rem;">📝</span>
+            <div>
+              <div style="font-weight:700;font-size:var(--fs-lg);">语文练习</div>
+              <div style="font-size:var(--fs-sm);opacity:0.8;">识字 · 诗词 · 阅读</div>
+            </div>
+            <span class="arrow">›</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: Info panel -->
+      <div style="display:flex;flex-direction:column;gap:var(--gap-lg);">
+        <!-- Wrong Questions + Honor Grid -->
+        <div class="pg-grid c2">
+          <div class="pg-card" style="text-align:center;padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:inherit;cursor:pointer;">
+            <div style="font-size:2.5rem;">📕</div>
+            <div style="font-weight:700;font-size:var(--fs-lg);">错题本</div>
+            <div style="font-size:var(--fs-sm);color:var(--danger);font-weight:600;">5 道待复习</div>
+          </div>
+          <div class="pg-card" style="text-align:center;padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:inherit;cursor:pointer;">
+            <div style="font-size:2.5rem;">🏆</div>
+            <div style="font-weight:700;font-size:var(--fs-lg);">荣誉墙</div>
+            <div style="font-size:var(--fs-sm);color:var(--accent);font-weight:600;">已获 3 个称号</div>
+          </div>
+        </div>
+
+        <!-- Recent Sessions -->
+        <div class="pg-card">
+          <div class="pg-card-title">📋 最近练习</div>
+          <div class="sub-item">
+            <span class="emoji">🧮</span>
+            <div class="info">
+              <div class="name">数学 · 每日练习</div>
+              <div class="meta">8/10 正确</div>
+            </div>
+            <span class="date">今天 19:30</span>
+          </div>
+          <div class="sub-item">
+            <span class="emoji">📖</span>
+            <div class="info">
+              <div class="name">英语 · 大挑战</div>
+              <div class="meta">6/8 正确</div>
+            </div>
+            <span class="date">昨天 20:15</span>
+          </div>
+          <div class="sub-item">
+            <span class="emoji">📝</span>
+            <div class="info">
+              <div class="name">语文 · 每日练习</div>
+              <div class="meta">9/10 正确</div>
+            </div>
+            <span class="date">昨天 19:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="pg-card" style="display:flex;gap:var(--gap-sm);padding:var(--pad-sm);background:#f8f4ec;">
+      <a class="pg-btn secondary" style="flex:1;">📕 错题本</a>
+      <a class="pg-btn secondary" style="flex:1;">🏆 荣誉墙</a>
+      <a class="pg-btn secondary" style="flex:1;">🪙 商城</a>
+      <a class="pg-btn secondary" style="flex:1;">👤 个人中心</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

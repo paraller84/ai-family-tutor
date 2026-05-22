@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}练习计划 — {{ student.name }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  .week-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:16px; }
+  .week-header { text-align:center; font-size:10px; color:#64748b; font-weight:600; padding:4px 0; }
+  .week-day {
+    background:#fff; border:1px solid #dce8f5; border-radius:8px; padding:6px 4px;
+    text-align:center; min-height:64px; font-size:11px; transition:.15s;
+  }
+  .week-day.today { border-color:#0284c7; background:#f0f7ff; }
+  .week-day .day-num { font-weight:600; color:#1e293b; font-size:13px; margin-bottom:2px; }
+  .week-day.today .day-num { color:#0284c7; }
+  .week-day .status-icon { font-size:10px; margin-top:2px; }
+
+  .today-section { background:#fff; border:1px solid #dce8f5; border-radius:12px; padding:14px; margin-bottom:12px; }
+  .today-section h4 { font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+  .task-item { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #f1f5f9; font-size:12px; }
+  .task-item:last-child { border-bottom:none; }
+  .task-item .task-status { font-size:10px; padding:2px 6px; border-radius:4px; }
+  .task-item .task-status.done { background:#dcfce7; color:#16a34a; }
+  .task-item .task-status.pending { background:#fef3c7; color:#b45309; }
+
+  .progress-card { background:#fff; border:1px solid #dce8f5; border-radius:12px; padding:14px; margin-bottom:12px; }
+  .progress-card .pc-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .progress-card .pc-stats { display:flex; gap:16px; }
+  .progress-card .pc-stat { text-align:center; }
+  .progress-card .pc-stat .num { font-size:18px; font-weight:700; color:#0284c7; }
+  .progress-card .pc-stat .label { font-size:10px; color:#64748b; }
+
+  .action-link { display:flex; align-items:center; gap:6px; padding:10px 14px; border:1px dashed #0284c7; border-radius:10px; color:#0284c7; font-size:12px; font-weight:500; cursor:pointer; transition:.2s; justify-content:center; margin-bottom:10px; background:#f0f7ff; }
+  .action-link:hover { background:#dbeafe; }
+
+  .month-nav { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .month-nav .month-title { font-size:14px; font-weight:600; color:#1e293b; }
+  .month-nav .nav-btn { padding:4px 10px; border-radius:6px; border:1px solid #dce8f5; background:#fff; color:#64748b; font-size:12px; cursor:pointer; text-decoration:none; }
+  .month-nav .nav-btn:hover { border-color:#0284c7; color:#0284c7; }
+
+  .schedule-list { background:#fff; border:1px solid #dce8f5; border-radius:10px; overflow:hidden; margin-bottom:12px; }
+  .schedule-list .sl-item { display:flex; align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid #f1f5f9; font-size:12px; }
+  .schedule-list .sl-item:last-child { border-bottom:none; }
+</style>
+
+<div class="page-tabs">
+  <a href="{{ url_for('chinese.dashboard', student_id=student.id) }}" class="page-tab">← 语文管理</a>
+  <span class="page-tab active">📅 练习计划</span>
+  <a href="{{ url_for('chinese.plans', student_id=student.id) }}?action=new" class="page-tab" style="background:#0284c7;color:#fff;border-color:#0284c7;">+ 新建计划</a>
+</div>
+
+<!-- Month navigation -->
+<div class="month-nav">
+  <a href="?year={{ year-1 if month==1 else year }}&month={{ month-1 if month>1 else 12 }}" class="nav-btn">&lsaquo;</a>
+  <span class="month-title">{{ year }}年{{ month }}月</span>
+  <a href="?year={{ year+1 if month==12 else year }}&month={{ month+1 if month<12 else 1 }}" class="nav-btn">&rsaquo;</a>
+</div>
+
+<!-- Week schedule grid -->
+<div class="week-grid">
+  <div class="week-header">一</div>
+  <div class="week-header">二</div>
+  <div class="week-header">三</div>
+  <div class="week-header">四</div>
+  <div class="week-header">五</div>
+  <div class="week-header">六</div>
+  <div class="week-header">日</div>
+  {% for cell in calendar %}
+    {% if cell %}
+    <div class="week-day {% if cell.is_today %}today{% endif %}">
+      <div class="day-num">{{ cell.day }}</div>
+      {% if cell.count > 0 %}
+        <div class="status-icon">✅ {{ cell.count }}</div>
+      {% elif cell.is_today %}
+        <div class="status-icon">🕐</div>
+      {% elif cell.is_past %}
+        <div class="status-icon">—</div>
+      {% else %}
+        <div class="status-icon">📝</div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="week-day" style="background:#f8fafc;border-color:transparent;"></div>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<!-- Today plan detail -->
+<div class="today-section">
+  <h4>🕐 今日计划 ({{ today.isoformat() }})</h4>
+  {% set ts = schedules|selectattr('schedule_date', 'equalto', today.isoformat())|list %}
+  {% if ts %}
+    {% for s in ts %}
+    <div class="task-item">
+      <span class="task-status {% if s.status == 'completed' %}done{% else %}pending{% endif %}">
+        {{ '✅ 已完成' if s.status == 'completed' else '⏳ 待完成' }}
+      </span>
+      <span style="flex:1;">{{ s.title }}</span>
+      <span style="color:#94a3b8;font-size:11px;">{{ s.question_count }}题</span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div style="text-align:center;padding:12px;color:#94a3b8;font-size:12px;">今日暂无计划</div>
+  {% endif %}
+</div>
+
+<!-- Progress stats -->
+{% set total_plans = schedules|length %}
+{% set completed_plans = schedules|selectattr('status', 'equalto', 'completed')|list|length %}
+{% set remaining = total_plans - completed_plans %}
+{% set progress_pct = (completed_plans / total_plans * 100)|round if total_plans > 0 else 0 %}
+<div class="progress-card">
+  <div class="pc-row">
+    <span style="font-size:13px;font-weight:600;">📊 本月进度</span>
+    <span style="font-size:11px;color:#64748b;">{{ completed_plans }}/{{ total_plans }}</span>
+  </div>
+  <div class="progress-bar" style="margin-bottom:10px;">
+    <div class="progress-fill" style="width:{{ progress_pct }}%"></div>
+  </div>
+  <div class="pc-stats">
+    <div class="pc-stat">
+      <div class="num">{{ total_plans }}</div>
+      <div class="label">计划数</div>
+    </div>
+    <div class="pc-stat">
+      <div class="num" style="color:#16a34a;">{{ completed_plans }}</div>
+      <div class="label">已完成</div>
+    </div>
+    <div class="pc-stat">
+      <div class="num" style="color:#d97706;">{{ remaining }}</div>
+      <div class="label">剩余</div>
+    </div>
+  </div>
+</div>
+
+<!-- Auto-generate link -->
+<a href="?auto_generate=1" class="action-link">🤖 从薄弱点自动生成计划</a>
+
+<!-- Schedule list -->
+{% if schedules %}
+<div class="schedule-list">
+  {% for s in schedules %}
+  <div class="sl-item">
+    <span class="badge {% if s.status == 'completed' %}badge-green{% elif s.status == 'in_progress' %}badge-yellow{% else %}badge-gray{% endif %}">
+      {{ {'completed':'已完成','in_progress':'进行中','assigned':'未开始'}.get(s.status, s.status) }}
+    </span>
+    <span style="flex:1;">{{ s.title }}</span>
+    <span style="color:#94a3b8;font-size:11px;">{{ s.schedule_date[:5] }}</span>
+    <form method="POST" action="{{ url_for('chinese.plans_delete', student_id=student.id, sched_id=s.id) }}" onsubmit="return confirm('删除此计划？')" style="display:inline;">
+      <button type="submit" class="btn btn-sm btn-outline" style="padding:2px 8px;font-size:10px;" {% if s.status=='in_progress' or s.status=='completed' %}disabled{% endif %}>✕</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center;padding:20px;color:#94a3b8;font-size:12px;">本月暂无计划</div>
+{% endif %}
+
+<!-- Add plan form -->
+<div class="today-section" style="margin-top:12px;">
+  <h4>📝 添加练习计划</h4>
+  <form method="POST" action="{{ url_for('chinese.plans_add', student_id=student.id) }}" style="display:flex;gap:8px;flex-wrap:wrap;">
+    <select name="library_id" class="form-input" required style="flex:2;min-width:160px;">
+      <option value="">选择练习卷</option>
+      {% for lib in available_libs %}
+      <option value="{{ lib.id }}">{{ lib.title }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="schedule_date" class="form-input" required style="flex:1;min-width:120px;" value="{{ today.isoformat() }}">
+    <button type="submit" class="btn btn-primary" style="padding:8px 14px;">添加</button>
+  </form>
+  {% if not available_libs %}
+  <p style="font-size:11px;color:#94a3b8;margin-top:8px;">暂无可用练习卷，请先通过练习卷页创建</p>
+  {% endif %}
+</div>
+{% endblock %}

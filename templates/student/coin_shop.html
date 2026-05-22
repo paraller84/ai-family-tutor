@@ -1,0 +1,104 @@
+{% extends "pad_base.html" %}
+{% block page_id %}coin_shop{% endblock %}
+
+{% block title %}AI家庭教师 — 积分商城{% endblock %}
+{% block content %}
+
+    <!-- Header -->
+    <div class="pg-top">
+      <div class="pg-top-left">
+        <a href="{{ url_for('student.home') }}" style="font-size:1.2rem;margin-right:8px;">‹</a>
+        <span class="pg-top-title">🪙 积分商城</span>
+      </div>
+      <div class="pg-top-right">
+        <a href="{{ url_for('student.coin_rules') }}" class="pg-btn secondary small">📋 积分规则</a>
+      </div>
+    </div>
+
+    <!-- Balance + Pending -->
+    <div class="pg-card">
+      <div class="pg-flex between">
+        <div>
+          <div style="font-size:0.85rem;color:#888;">当前积分</div>
+          <div style="font-size:2.2rem;font-weight:800;color:#f59e0b;">🪙 {{ student.coins or 0 }}</div>
+          <div style="font-size:0.8rem;color:#aaa;">
+            今日获得: <span class="text-gold font-bold">+{{ stats.coins_earned_today if stats else 0 }}</span>
+          </div>
+        </div>
+        {% set pending_count = pending_approvals|length if pending_approvals is defined and pending_approvals is iterable else 0 %}
+        {% if pending_count > 0 %}
+        <div class="text-right">
+          <span class="pg-badge warning">⏳ {{ pending_count }} 待审批</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="pg-card-title">🎁 可用兑换</div>
+
+    {% if coin_spend is mapping %}
+      <div class="pg-grid c2">
+      {% for item_id, cost in coin_spend.items() %}
+      {% set descriptions = {
+        'game_30min': '获得30分钟游戏时间',
+        'homework_pass': '免除一次今日作业'
+      } %}
+      {% set icons = {
+        'game_30min': '🎮',
+        'homework_pass': '📄'
+      } %}
+      {% set names = {
+        'game_30min': '游戏30分钟',
+        'homework_pass': '免作业卡'
+      } %}
+      {% set can_afford = (student.coins or 0) >= cost %}
+      <div class="pg-card fade-in" style="animation-delay:{{ loop.index * 0.08 }}s;">
+        <div style="font-size:2.5rem;text-align:center;">{{ icons.get(item_id, '🎁') }}</div>
+        <div style="font-weight:700;font-size:1rem;text-align:center;margin:6px 0 4px;">{{ names.get(item_id, item_id) }}</div>
+        <div style="font-size:0.8rem;color:#888;text-align:center;">{{ descriptions.get(item_id, '') }}</div>
+        <div class="pg-flex between" style="margin-top:12px;">
+          <span style="font-weight:700;color:#f59e0b;">🪙 {{ cost }}</span>
+          <form method="POST" action="{{ url_for('student.coin_shop') }}" style="display:inline;">
+            <input type="hidden" name="item_name" value="{{ item_id }}">
+            <input type="hidden" name="cost" value="{{ cost }}">
+            <button type="submit" class="pg-btn small {{ 'primary' if can_afford else 'gray' }}"{% if not can_afford %} disabled{% endif %}>
+              申请兑换
+            </button>
+          </form>
+        </div>
+        {% if not can_afford %}
+        <div style="font-size:0.75rem;color:#c0392b;margin-top:6px;">
+          还差 <strong>{{ cost - (student.coins or 0) }}</strong> 积分
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      </div>
+    {% else %}
+      <div class="pg-grid c2">
+      {% for item in coin_spend %}
+      <div class="pg-card fade-in" style="animation-delay:{{ loop.index * 0.08 }}s;">
+        <div style="font-size:2.5rem;text-align:center;">{{ item.icon }}</div>
+        <div style="font-weight:700;font-size:1rem;text-align:center;margin:6px 0 4px;">{{ item.name }}</div>
+        <div style="font-size:0.8rem;color:#888;text-align:center;">{{ item.description }}</div>
+        <div class="pg-flex between" style="margin-top:12px;">
+          <span style="font-weight:700;color:#f59e0b;">🪙 {{ item.cost }}</span>
+          <form method="POST" action="{{ url_for('student.coin_shop') }}" style="display:inline;">
+            <input type="hidden" name="item_name" value="{{ item.name }}">
+            <input type="hidden" name="cost" value="{{ item.cost }}">
+            <button type="submit" class="pg-btn small {{ 'primary' if (student.coins or 0) >= item.cost else 'gray' }}"{% if (student.coins or 0) < item.cost %} disabled{% endif %}>
+              申请兑换
+            </button>
+          </form>
+        </div>
+        {% if (student.coins or 0) < item.cost %}
+        <div style="font-size:0.75rem;color:#c0392b;margin-top:6px;">
+          还差 <strong>{{ item.cost - (student.coins or 0) }}</strong> 积分
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      </div>
+    {% endif %}
+
+{% endblock %}

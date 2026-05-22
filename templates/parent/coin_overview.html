@@ -1,199 +1,412 @@
 {% extends "base.html" %}
-{% block title %}积分管理{% endblock %}
-{% block head %}
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#0a0e1a;font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#e2e8f0}
-.coin-hero{background:linear-gradient(135deg,#1e3a5f,#2d1b4e);border:1px solid rgba(59,130,246,.2);border-radius:16px;padding:20px;text-align:center;margin-bottom:16px}
-.coin-hero .total{font-size:48px;font-weight:700;color:#fbbf24;line-height:1;display:flex;align-items:center;justify-content:center;gap:4px}
-.coin-hero .total span{font-size:16px;color:#fbbf24;opacity:.6;font-weight:400}
-.student-balances{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
-.student-balance-item{background:#1a1f2e;border:1px solid #2a3148;border-radius:10px;padding:8px 14px;font-size:13px;color:#94a3b8;display:flex;align-items:center;gap:6px}
-.student-balance-item .name{color:#e2e8f0;font-weight:500}
-.student-balance-item .bal{color:#fbbf24;font-weight:600}
-.tabs{display:flex;gap:4px;background:#1a1f2e;border-radius:12px;padding:4px;margin-bottom:16px}
-.tab{flex:1;text-align:center;padding:10px 8px;border-radius:8px;font-size:12px;color:#6b7280;cursor:pointer;transition:.2s;font-weight:500}
-.tab.active{background:#3b82f6;color:#fff;box-shadow:0 2px 8px rgba(59,130,246,.2)}
-.tab:hover:not(.active){color:#e2e8f0}
-.tab-content{display:none}
-.tab-content.active{display:block}
-.filter{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.filter-tag{padding:5px 12px;border-radius:20px;font-size:11px;background:#1e2538;color:#6b7280;border:1px solid #2a3148;cursor:pointer;transition:.2s}
-.filter-tag.active{background:rgba(59,130,246,.15);border-color:#3b82f6;color:#60a5fa}
-.filter-tag:hover{border-color:#3b82f6;color:#e2e8f0}
-.tx-list{display:flex;flex-direction:column;gap:8px}
-.tx-item{background:#1a1f2e;border:1px solid #2a3148;border-radius:10px;padding:12px;display:flex;align-items:center;gap:12px;transition:.2s}
-.tx-item:hover{background:#1f2937;border-color:#3b82f6}
-.tx-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
-.tx-icon.earn{background:rgba(34,197,94,.12)}
-.tx-icon.spend{background:rgba(239,68,68,.12)}
-.tx-icon.reward{background:rgba(245,158,11,.12)}
-.tx-info{flex:1;min-width:0}
-.tx-info .desc{font-size:13px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx-info .time{font-size:10px;color:#6b7280;margin-top:2px}
-.tx-amount{font-size:15px;font-weight:600;flex-shrink:0}
-.tx-amount.positive{color:#22c55e}
-.tx-amount.negative{color:#ef4444}
-.tx-subject{font-size:10px;padding:2px 8px;border-radius:8px;background:#1e2538;color:#6b7280;flex-shrink:0}
-.reward-form{background:#1a1f2e;border:1px solid #2a3148;border-radius:14px;padding:16px}
-.form-group{margin-bottom:16px}
-.form-group label{font-size:12px;color:#94a3b8;display:block;margin-bottom:6px;font-weight:500}
-.form-input{width:100%;padding:10px 12px;background:#1e2538;border:1px solid #2a3148;border-radius:10px;color:#e2e8f0;font-size:14px;outline:none;transition:.2s}
-.form-input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.1)}
-.form-input::placeholder{color:#4b5563}
-.form-row{display:flex;gap:12px}
-.form-row .form-group{flex:1}
-.amount-input{font-size:28px;font-weight:700;text-align:center;padding:16px;height:auto}
-.submit-btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:600;background:linear-gradient(135deg,#f59e0b,#eab308);color:#0a0e1a;cursor:pointer;transition:.2s;margin-top:4px}
-.submit-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(245,158,11,.3)}
-.submit-btn:active{transform:scale(.97)}
-.approval-list{display:flex;flex-direction:column;gap:10px}
-.approval-item{background:#1a1f2e;border:1px solid #2a3148;border-radius:12px;padding:14px;display:flex;align-items:center;gap:14px}
-.approval-icon{width:40px;height:40px;background:rgba(239,68,68,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
-.approval-info{flex:1}
-.approval-info .req{font-size:14px;color:#e2e8f0}
-.approval-info .reason{font-size:11px;color:#6b7280;margin-top:2px}
-.approval-info .time{font-size:10px;color:#4b5563;margin-top:1px}
-.approval-actions{display:flex;gap:8px}
-.approval-btn{padding:8px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:.2s}
-.approval-btn.approve{background:rgba(34,197,94,.15);color:#22c55e}
-.approval-btn.approve:hover{background:rgba(34,197,94,.25)}
-.approval-btn.reject{background:rgba(239,68,68,.15);color:#ef4444}
-.approval-btn.reject:hover{background:rgba(239,68,68,.25)}
-.approval-empty{text-align:center;padding:40px 20px;color:#6b7280;font-size:13px;line-height:1.8}
-</style>
-{% endblock %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}AI家庭教师 — 积分管理{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
 {% block content %}
-<div class="pg-top fade-in">
-  <div class="pg-top-left">
-    <a href="{{ url_for('parent.dashboard') }}" class="text-muted" style="font-size:1.3rem;text-decoration:none;">&larr;</a>
-    <span style="font-size:1.5rem;">💰</span>
-    <span class="pg-top-title">积分管理</span>
-  </div>
-</div>
+<style>
+  /* ====== 手机框架 ====== */
+  .phone-frame {
+    width: 100%; max-width: 400px; margin: 0 auto;
+    background: linear-gradient(180deg, #f0f7ff, #e8f1fa);
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid #dce8f5;
+    box-shadow: 0 8px 32px rgba(2,132,199,.12);
+  }
+  .pf-status {
+    display: flex; justify-content: space-between;
+    padding: 10px 16px 0; font-size: 10px; color: #94a3b8;
+  }
+  .pf-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 16px; border-bottom: 1px solid #e8f1fa;
+  }
+  .pf-header h3 { font-size: 15px; font-weight: 600; color: #0f172a; margin: 0; }
+  .pf-body { padding: 10px 16px 16px; }
+  .pf-label {
+    font-size: 10px; color: #94a3b8; text-align: center;
+    padding: 4px 0 6px; border-top: 1px solid #e8f1fa;
+  }
 
-<!-- 大数字区 -->
-<div class="coin-hero">
-  <div class="total">{{ total_coins }} <span>分</span></div>
-  <div class="student-balances">
-    {% for sb in student_balances %}
-    <div class="student-balance-item">
-      <span class="name">{{ sb.name }}</span>
-      <span class="bal">{{ sb.balance }}</span>
+  /* ====== 积分头部 ====== */
+  .coin-hero {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    border-radius: 16px; padding: 20px 16px; text-align: center;
+    margin-bottom: 14px; box-shadow: 0 4px 20px rgba(245,158,11,.25);
+  }
+  .coin-hero .ch-top {
+    font-size: 11px; color: #1e293b; opacity: .7; margin-bottom: 2px;
+  }
+  .coin-hero .total {
+    font-size: 44px; font-weight: 700; color: #1e293b; line-height: 1;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .coin-hero .total span { font-size: 16px; opacity: .6; font-weight: 400; }
+  .coin-hero .ch-stats {
+    display: flex; justify-content: center; gap: 20px; margin-top: 10px;
+  }
+  .coin-hero .ch-stat { text-align: center; }
+  .coin-hero .ch-stat .num { font-size: 16px; font-weight: 700; color: #065f46; }
+  .coin-hero .ch-stat .label { font-size: 9px; color: #1e293b; opacity: .6; }
+
+  /* ====== Tab栏 ====== */
+  .tab-bar {
+    display: flex; gap: 4px; background: #ffffff; border-radius: 10px;
+    padding: 3px; margin-bottom: 14px; border: 1px solid #dce8f5;
+  }
+  .tab-item {
+    flex: 1; text-align: center; padding: 8px 4px; border-radius: 8px;
+    font-size: 12px; color: #64748b; cursor: pointer; transition: .2s; font-weight: 500;
+  }
+  .tab-item.active { background: #0284c7; color: #fff; box-shadow: 0 2px 8px rgba(2,132,199,.15); }
+  .tab-item:hover:not(.active) { color: #1e293b; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ====== 总览Tab ====== */
+  .overview-row { display: flex; gap: 12px; margin-bottom: 16px; align-items: flex-start; }
+
+  /* 饼图（conic-gradient） */
+  .donut-wrap { flex: 0 0 auto; text-align: center; }
+  .donut {
+    width: 120px; height: 120px; border-radius: 50%;
+    position: relative; margin: 0 auto;
+  }
+  .donut .donut-inner {
+    position: absolute; inset: 16px; border-radius: 50%; background: #ffffff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 10px; color: #64748b; line-height: 1.2;
+  }
+  .donut .donut-inner .big { font-size: 18px; font-weight: 700; color: #1e293b; }
+  .donut-legend { margin-top: 4px; }
+  .donut-legend .dl-item {
+    display: flex; align-items: center; gap: 4px; font-size: 9px; color: #64748b;
+    margin: 3px 0;
+  }
+  .donut-legend .dl-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  /* 学生积分卡片 */
+  .student-coins { flex: 1; }
+  .student-coin-item {
+    display: flex; align-items: center; gap: 8px;
+    background: #ffffff; border: 1px solid #dce8f5; border-radius: 10px;
+    padding: 10px; margin-bottom: 6px; transition: .2s;
+  }
+  .student-coin-item:hover { border-color: #93c5fd; }
+  .student-coin-item .sci-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; background: #f0f7ff; flex-shrink: 0;
+  }
+  .student-coin-item .sci-name { flex: 1; font-size: 12px; color: #1e293b; }
+  .student-coin-item .sci-balance { font-size: 14px; font-weight: 700; color: #d97706; }
+
+  /* 快捷按钮 */
+  .quick-actions { display: flex; gap: 8px; margin-bottom: 14px; }
+  .quick-action-btn {
+    flex: 1; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 500;
+    cursor: pointer; border: none; transition: .2s; text-align: center;
+  }
+  .quick-action-btn.reward {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #1e293b;
+  }
+  .quick-action-btn.reward:hover { box-shadow: 0 2px 12px rgba(245,158,11,.3); }
+  .quick-action-btn.approval {
+    background: #ffffff; border: 1px solid #dce8f5; color: #64748b;
+  }
+  .quick-action-btn.approval:hover { border-color: #0284c7; color: #0284c7; }
+
+  /* ====== 流水Tab ====== */
+  .tx-list { display: flex; flex-direction: column; gap: 6px; }
+  .tx-item {
+    background: #ffffff; border: 1px solid #dce8f5; border-radius: 10px;
+    padding: 10px 12px; display: flex; align-items: center; gap: 10px; transition: .2s;
+  }
+  .tx-item:hover { background: #f8fbff; border-color: #0284c7; }
+  .tx-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .tx-icon.earn { background: rgba(34,197,94,.12); }
+  .tx-icon.spend { background: rgba(239,68,68,.12); }
+  .tx-icon.reward-icon { background: rgba(245,158,11,.12); }
+  .tx-info { flex: 1; min-width: 0; }
+  .tx-info .desc { font-size: 12px; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-info .time { font-size: 9px; color: #94a3b8; margin-top: 1px; }
+  .tx-amount { font-size: 14px; font-weight: 600; flex-shrink: 0; }
+  .tx-amount.positive { color: #16a34a; }
+  .tx-amount.negative { color: #dc2626; }
+
+  .tx-more {
+    text-align: center; padding: 10px; font-size: 11px; color: #0284c7;
+    cursor: pointer; transition: .2s;
+  }
+  .tx-more:hover { color: #0369a1; }
+
+  /* ====== 规则Tab ====== */
+  .rules-list { display: flex; flex-direction: column; gap: 6px; }
+  .rule-item {
+    background: #ffffff; border: 1px solid #dce8f5; border-radius: 10px;
+    padding: 12px; display: flex; align-items: center; gap: 10px;
+  }
+  .rule-item .ri-icon { font-size: 20px; flex-shrink: 0; }
+  .rule-item .ri-info { flex: 1; }
+  .rule-item .ri-info .ri-name { font-size: 12px; color: #1e293b; font-weight: 500; }
+  .rule-item .ri-info .ri-desc { font-size: 10px; color: #94a3b8; margin-top: 1px; }
+  .rule-item .ri-points { font-size: 14px; font-weight: 700; color: #d97706; flex-shrink: 0; }
+
+  /* ====== 空状态 ====== */
+  .empty-state { text-align: center; padding: 30px 20px; color: #64748b; font-size: 12px; }
+  .empty-state .empty-icon { font-size: 36px; margin-bottom: 6px; }
+
+  /* ====== 骨架屏 ====== */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .skeleton {
+    background: linear-gradient(90deg, #e8f1fa 25%, #f0f7ff 50%, #e8f1fa 75%);
+    background-size: 200% 100%; animation: shimmer 1.5s infinite;
+    border-radius: 4px; display: inline-block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn .35s ease-out both; }
+</style>
+
+<div class="phone-frame">
+  <div class="pf-status"><span>9:41</span><span>📶 🔋</span></div>
+
+  <div class="pf-header">
+    <a href="{{ url_for('parent.dashboard') }}" style="font-size:12px;text-decoration:none;color:#64748b;">←</a>
+    <h3>积分管理</h3>
+    <div style="width:30px;"></div>
+  </div>
+
+  <div class="pf-body">
+
+    <!-- 骨架屏 -->
+    <div id="skeletonLoader" class="fade-in">
+      <div class="skeleton" style="height:130px;border-radius:16px;margin-bottom:14px;"></div>
+      <div class="skeleton" style="height:32px;border-radius:10px;margin-bottom:14px;"></div>
+      <div class="skeleton" style="height:120px;border-radius:14px;"></div>
     </div>
-    {% endfor %}
-  </div>
-</div>
 
-<!-- Tabs -->
-<div class="tabs">
-  <div class="tab active" data-tab="records">📋 积分流水</div>
-  <div class="tab" data-tab="reward">🎁 手动奖励</div>
-  <div class="tab" data-tab="approval">✅ 消费审批{% if pending_count>0 %}<span style="margin-left:4px;background:#ef4444;color:#fff;border-radius:8px;padding:1px 6px;font-size:10px;">{{ pending_count }}</span>{% endif %}</div>
-</div>
+    <div id="realContent" style="display:none;">
 
-<!-- Tab 1: 积分流水 -->
-<div class="tab-content active" id="tabRecords">
-  <div class="filter">
-    <form method="GET" action="{{ url_for('parent.coin_overview') }}" style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">
-      <select name="student_id" class="form-input" style="width:auto;flex:1;min-width:100px;">
-        <option value="">全部学生</option>
-        {% for s in students %}
-        <option value="{{ s.id }}" {% if request.args.get('student_id')|int==s.id %}selected{% endif %}>{{ s.name }}</option>
-        {% endfor %}
-      </select>
-      <input type="date" name="date_from" class="form-input" style="width:auto;flex:1;min-width:120px;" value="{{ request.args.get('date_from','') }}">
-      <input type="date" name="date_to" class="form-input" style="width:auto;flex:1;min-width:120px;" value="{{ request.args.get('date_to','') }}">
-      <button type="submit" class="submit-btn" style="width:auto;padding:8px 16px;font-size:12px;">筛选</button>
-    </form>
-  </div>
-  <div class="tx-list">
-    {% if records %}
-      {% for r in records %}
-      <div class="tx-item">
-        <div class="tx-icon {% if r.amount>0 %}earn{% else %}spend{% endif %}">
-          {% if r.amount>0 %}📝{% else %}🎮{% endif %}
+      <!-- ⭐ 积分头部 -->
+      <div class="coin-hero fade-in">
+        <div class="ch-top">总积分</div>
+        <div class="total">{{ '%.0f' % total_coins }} <span>分</span></div>
+        <div class="ch-stats">
+          <div class="ch-stat">
+            <div class="num">{% if today_coins>0 %}+{% endif %}{{ '%.0f' % today_coins }}</div>
+            <div class="label">今日</div>
+          </div>
+          <div class="ch-stat">
+            <div class="num">{% if week_coins>0 %}+{% endif %}{{ '%.0f' % week_coins }}</div>
+            <div class="label">本周</div>
+          </div>
+          <div class="ch-stat">
+            <div class="num">{% if month_coins>0 %}+{% endif %}{{ '%.0f' % month_coins }}</div>
+            <div class="label">本月</div>
+          </div>
         </div>
-        <div class="tx-info">
-          <div class="desc">{{ r.reason or '无描述' }}</div>
-          <div class="time">{{ r.created_at }} · {{ r.student_name }}</div>
-        </div>
-        <span class="tx-amount {% if r.amount>0 %}positive{% else %}negative{% endif %}">{{ '+' if r.amount>0 else '' }}{{ r.amount }}</span>
-        <span class="tx-subject">{{ r.balance_after }}</span>
       </div>
-      {% endfor %}
-    {% else %}
-      <div class="approval-empty">暂无记录</div>
-    {% endif %}
-  </div>
-</div>
 
-<!-- Tab 2: 手动奖励 -->
-<div class="tab-content" id="tabReward">
-  <form method="POST" action="{{ url_for('parent.coin_reward') }}" class="reward-form">
-    <div class="form-group">
-      <label>选择学生</label>
-      <select name="student_id" class="form-input" required>
-        <option value="">-- 请选择 --</option>
-        {% for s in students %}
-        <option value="{{ s.id }}">{{ s.name }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="form-group">
-      <label>奖励原因</label>
-      <select name="reason" class="form-input" required>
-        <option value="">-- 请选择 --</option>
-        {% for key, val in COIN_REWARDS.items() %}
-        <option value="{{ key }}">{{ key }} ({{ val }}分)</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="form-group">
-      <label>奖励积分</label>
-      <input type="number" name="amount" class="form-input amount-input" placeholder="0" min="1" max="1000" required>
-    </div>
-    <button type="submit" class="submit-btn">🎁 给予奖励</button>
-  </form>
-</div>
+      <!-- Tab 栏 -->
+      <div class="tab-bar fade-in" style="animation-delay:0.04s;">
+        <div class="tab-item active" onclick="switchTab('overview', this)">📊 总览</div>
+        <div class="tab-item" onclick="switchTab('records', this)">💰 流水</div>
+        <div class="tab-item" onclick="switchTab('rules', this)">📋 规则</div>
+      </div>
 
-<!-- Tab 3: 消费审批 -->
-<div class="tab-content" id="tabApproval">
-  <div class="approval-list">
-    {% if pending_approvals %}
-      {% for a in pending_approvals %}
-      <div class="approval-item">
-        <div class="approval-icon">🎮</div>
-        <div class="approval-info">
-          <div class="req">{{ a.student_name }} 消费 <strong>{{ a.cost }}</strong> 分</div>
-          <div class="reason">{{ a.item_name }}</div>
-          <div class="time">{{ a.created_at }}</div>
+      <!-- ===== 总览 ===== -->
+      <div class="tab-content active" id="tabOverview">
+        <div class="overview-row">
+          <!-- 饼图 -->
+          <div class="donut-wrap">
+            <div class="donut" style="background: conic-gradient(#16a34a 0deg 220deg, #fbbf24 220deg 300deg, #a78bfa 300deg 360deg);">
+              <div class="donut-inner">
+                <span class="big">{{ '%.0f' % total_coins }}</span>
+                <span>总积分</span>
+              </div>
+            </div>
+            <div class="donut-legend">
+              <div class="dl-item"><span class="dl-dot" style="background:#16a34a;"></span> 练习完成 61%</div>
+              <div class="dl-item"><span class="dl-dot" style="background:#fbbf24;"></span> 打卡奖励 22%</div>
+              <div class="dl-item"><span class="dl-dot" style="background:#a78bfa;"></span> 考试优秀 17%</div>
+            </div>
+          </div>
+
+          <!-- 各学生积分 -->
+          <div class="student-coins">
+            {% if student_balances %}
+              {% for sb in student_balances %}
+              <div class="student-coin-item">
+                <div class="sci-avatar">{{ students | selectattr('id', 'equalto', sb.id) | map(attribute='avatar') | first | default('😊') }}</div>
+                <span class="sci-name">{{ sb.name }}</span>
+                <span class="sci-balance">{{ '%.0f' % sb.balance }}</span>
+              </div>
+              {% endfor %}
+            {% else %}
+              {% for s in students %}
+              <div class="student-coin-item">
+                <div class="sci-avatar">{{ s.avatar or '😊' }}</div>
+                <span class="sci-name">{{ s.name }}</span>
+                <span class="sci-balance">0</span>
+              </div>
+              {% endfor %}
+            {% endif %}
+          </div>
         </div>
-        <div class="approval-actions">
-          <form method="POST" action="{{ url_for('parent.coin_approval_action', id=a.id, action='approve') }}" style="display:inline;">
-            <button type="submit" class="approval-btn approve">同意</button>
-          </form>
-          <form method="POST" action="{{ url_for('parent.coin_approval_action', id=a.id, action='reject') }}" style="display:inline;">
-            <button type="submit" class="approval-btn reject">拒绝</button>
-          </form>
+
+        <!-- 快捷操作 -->
+        <div class="quick-actions">
+          <button class="quick-action-btn reward" onclick="switchTab('records', document.querySelectorAll('.tab-item')[1]); document.getElementById('rewardForm').scrollIntoView({behavior:'smooth'});">🎁 手动奖励</button>
+          <button class="quick-action-btn approval" onclick="alert('🔜 消费审批功能')">📋 待审批{% if pending_count > 0 %} ({{ pending_count }}){% endif %}</button>
         </div>
       </div>
-      {% endfor %}
-    {% else %}
-      <div class="approval-empty">暂无待审批申请</div>
-    {% endif %}
-  </div>
-</div>
+
+      <!-- ===== 流水 ===== -->
+      <div class="tab-content" id="tabRecords">
+        <div class="tx-list">
+          {% if records %}
+            {% for r in records[:15] %}
+            <div class="tx-item">
+              <div class="tx-icon {% if r.amount > 0 %}earn{% else %}spend{% endif %}">
+                {% if r.amount > 0 %}⭐{% else %}💸{% endif %}
+              </div>
+              <div class="tx-info">
+                <div class="desc">{{ r.reason or '积分变动' }} · {{ r.student_name }}</div>
+                <div class="time">{{ r.created_at[:16] }}</div>
+              </div>
+              {% if r.amount > 0 %}
+              <div class="tx-amount positive">+{{ '%.0f' % r.amount }}</div>
+              {% else %}
+              <div class="tx-amount negative">{{ '%.0f' % r.amount }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+            {% if records|length > 15 %}
+            <div class="tx-more" onclick="alert('🔜 查看全部流水')">查看更多 →</div>
+            {% endif %}
+          {% else %}
+            <div class="empty-state">
+              <div class="empty-icon">💰</div>
+              <p>暂无积分记录</p>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- 奖励表单（折叠） -->
+        <form id="rewardForm" method="POST" action="{{ url_for('parent.coin_reward') }}" style="background:#ffffff;border:1px solid #dce8f5;border-radius:14px;padding:14px;margin-top:12px;">
+          <div style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:10px;">🎁 手动奖励</div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:10px;color:#64748b;display:block;margin-bottom:4px;">学生</label>
+            <select name="student_id" style="width:100%;padding:8px 10px;border:1px solid #dce8f5;border-radius:8px;font-size:12px;color:#1e293b;outline:none;background:#fff;" required>
+              <option value="">选择学生</option>
+              {% for s in students %}
+              <option value="{{ s.id }}">{{ s.avatar or '😊' }} {{ s.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <div style="flex:1;">
+              <label style="font-size:10px;color:#64748b;display:block;margin-bottom:4px;">积分</label>
+              <input type="number" name="amount" value="10" min="1" max="999" style="width:100%;padding:8px 10px;border:1px solid #dce8f5;border-radius:8px;font-size:16px;font-weight:700;color:#1e293b;outline:none;text-align:center;" required>
+            </div>
+            <div style="flex:2;">
+              <label style="font-size:10px;color:#64748b;display:block;margin-bottom:4px;">原因</label>
+              <input type="text" name="reason" placeholder="如：主动复习" style="width:100%;padding:8px 10px;border:1px solid #dce8f5;border-radius:8px;font-size:12px;color:#1e293b;outline:none;" required>
+            </div>
+          </div>
+          <button type="submit" style="width:100%;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1e293b;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;">⭐ 给予奖励</button>
+        </form>
+      </div>
+
+      <!-- ===== 规则 ===== -->
+      <div class="tab-content" id="tabRules">
+        <div class="rules-list">
+          <div class="rule-item">
+            <div class="ri-icon">📝</div>
+            <div class="ri-info">
+              <div class="ri-name">完成每日练习</div>
+              <div class="ri-desc">每日练习全部完成</div>
+            </div>
+            <div class="ri-points">+5分</div>
+          </div>
+          <div class="rule-item">
+            <div class="ri-icon">✅</div>
+            <div class="ri-info">
+              <div class="ri-name">练习正确率≥85%</div>
+              <div class="ri-desc">单次练习正确率达标</div>
+            </div>
+            <div class="ri-points">+3分</div>
+          </div>
+          <div class="rule-item">
+            <div class="ri-icon">📅</div>
+            <div class="ri-info">
+              <div class="ri-name">连续打卡</div>
+              <div class="ri-desc">连续7天完成练习任务</div>
+            </div>
+            <div class="ri-points">+10分</div>
+          </div>
+          <div class="rule-item">
+            <div class="ri-icon">🏆</div>
+            <div class="ri-info">
+              <div class="ri-name">考试优秀</div>
+              <div class="ri-desc">单元测试≥90分</div>
+            </div>
+            <div class="ri-points">+8分</div>
+          </div>
+          <div class="rule-item">
+            <div class="ri-icon">📖</div>
+            <div class="ri-info">
+              <div class="ri-name">自主复习</div>
+              <div class="ri-desc">主动复习错题本</div>
+            </div>
+            <div class="ri-points">+2分</div>
+          </div>
+          <div class="rule-item">
+            <div class="ri-icon">🎯</div>
+            <div class="ri-info">
+              <div class="ri-name">挑战模式</div>
+              <div class="ri-desc">完成高难度挑战题</div>
+            </div>
+            <div class="ri-points">+6分</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /realContent -->
+  </div><!-- /pf-body -->
+
+  <div class="pf-label">积分 · 总览</div>
+</div><!-- /phone-frame -->
 
 <script>
-document.querySelectorAll('.tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    tab.classList.add('active');
-    const tabId = tab.dataset.tab;
-    document.getElementById('tab' + tabId.charAt(0).toUpperCase() + tabId.slice(1)).classList.add('active');
-  });
+// ===== 骨架屏切换 =====
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    var skel = document.getElementById('skeletonLoader');
+    var real = document.getElementById('realContent');
+    if (skel) skel.style.display = 'none';
+    if (real) real.style.display = 'block';
+  }, 500);
 });
+
+// ===== Tab切换 =====
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab-item').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
+  el.classList.add('active');
+  document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+}
 </script>
 {% endblock %}

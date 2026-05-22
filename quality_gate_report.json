@@ -1,0 +1,6973 @@
+{
+  "summary": {
+    "total": 426,
+    "by_class": {
+      "A": 4,
+      "dimension_D2": 130,
+      "C": 392,
+      "dimension_D4": 277,
+      "B": 30,
+      "dimension_D5": 19
+    },
+    "has_a_class": true
+  },
+  "a_class": [
+    {
+      "dimension": "D2",
+      "file": "templates/student/handwriting_demo.html",
+      "url": "/api/handwriting/recognize",
+      "issue": "frontend_ref_no_backend_route",
+      "severity": "P0",
+      "class": "A"
+    },
+    {
+      "dimension": "D2",
+      "file": "templates/student/wrong_book.html",
+      "url": "/api/wrong-questions/",
+      "issue": "frontend_ref_no_backend_route",
+      "severity": "P0",
+      "class": "A"
+    },
+    {
+      "dimension": "D2",
+      "file": "templates/student/practice.html",
+      "url": "/api/handwriting/recognize",
+      "issue": "frontend_ref_no_backend_route",
+      "severity": "P0",
+      "class": "A"
+    },
+    {
+      "dimension": "D2",
+      "file": "templates/student/practice.html",
+      "url": "/api/handwriting/recognize",
+      "issue": "frontend_ref_no_backend_route",
+      "severity": "P0",
+      "class": "A"
+    }
+  ],
+  "b_class": [
+    {
+      "dimension": "D4",
+      "file": "templates/parent/settings.html",
+      "missing_vars": [
+        "l",
+        "v"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/dashboard.html",
+      "missing_vars": [
+        "pending_approvals",
+        "s",
+        "students",
+        "total_coins_used",
+        "total_practice_today"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "missing_vars": [
+        "data",
+        "rec",
+        "report",
+        "s",
+        "selected_student",
+        "subj",
+        "wq"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/plans.html",
+      "missing_vars": [
+        "icon",
+        "not",
+        "plan",
+        "s",
+        "selected_student",
+        "students",
+        "subj_key",
+        "subj_name"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers.html",
+      "missing_vars": [
+        "lib"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/settings.html",
+      "missing_vars": [
+        "not",
+        "s"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/dashboard.html",
+      "missing_vars": [
+        "r"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/reports.html",
+      "missing_vars": [
+        "d",
+        "not",
+        "ta"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "missing_vars": [
+        "cell",
+        "lib",
+        "not",
+        "s"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "missing_vars": [
+        "q",
+        "s"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "missing_vars": [
+        "q",
+        "ts"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/student.py",
+      "function": "coin_shop",
+      "line": 507,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent_chinese.py",
+      "function": "content",
+      "line": 77,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent_chinese.py",
+      "function": "plans",
+      "line": 246,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent_chinese.py",
+      "function": "plans_add",
+      "line": 307,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent_chinese.py",
+      "function": "settings",
+      "line": 357,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/api.py",
+      "function": "practice_submit",
+      "line": 19,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/api.py",
+      "function": "practice_current",
+      "line": 38,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "reports",
+      "line": 143,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "plans_update",
+      "line": 274,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "coin_records",
+      "line": 324,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "vocab_en",
+      "line": 426,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "vocab_cn_write",
+      "line": 482,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "vocab_cn_recognize",
+      "line": 512,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "semesters_api",
+      "line": 824,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "vocab_by_semester",
+      "line": 837,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "settings",
+      "line": 894,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/auth.py",
+      "function": "entry",
+      "line": 11,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/auth.py",
+      "function": "parent_login",
+      "line": 54,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/auth.py",
+      "function": "student_select",
+      "line": 79,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    }
+  ],
+  "c_class": [
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/home",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/subject",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/mode/<subject>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/<subject>/<mode>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/<int:session_id>/question/<int:index>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/<int:session_id>/answer",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/<int:session_id>/result",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/schedule/<int:schedule_id>/start",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/schedule/<int:schedule_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/schedule/<int:schedule_id>/q/<int:index>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/schedule/<int:schedule_id>/answer",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/schedule/<int:schedule_id>/result",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/schedule/<int:schedule_id>/report",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/history",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/wrong-book",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/knowledge-graph",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/honor-wall",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/honor-list",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/coin-rules",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/coin-shop",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/handwriting-demo",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/logout",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/home",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/subject",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/mode/<subject>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/<subject>/<mode>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/<int:session_id>/question/<int:index>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/<int:session_id>/answer",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/<int:session_id>/result",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/schedule/<int:schedule_id>/start",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/schedule/<int:schedule_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/schedule/<int:schedule_id>/q/<int:index>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/schedule/<int:schedule_id>/answer",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/schedule/<int:schedule_id>/result",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/schedule/<int:schedule_id>/report",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/history",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/wrong-book",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/knowledge-graph",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/honor-wall",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/honor-list",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/coin-rules",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/coin-shop",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/handwriting-demo",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/auth.py",
+      "url": "/student/logout",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/content",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/content/overview",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/question-bank",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/question-bank/<int:qid>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/papers",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/papers/<int:lib_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/papers/<int:lib_id>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/plans",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/plans/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/plans/<int:sched_id>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/settings",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/reports",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/content",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/content/overview",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/question-bank",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/question-bank/<int:qid>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/papers",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/papers/<int:lib_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/papers/<int:lib_id>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/plans",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/plans/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/plans/<int:sched_id>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/settings",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/reports",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/api.py",
+      "url": "/practice/submit",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/api.py",
+      "url": "/practice/current",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/api.py",
+      "url": "/student/stats",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/api.py",
+      "url": "/search",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/api.py",
+      "url": "/handwriting/recognize",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/dashboard",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/students",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/students/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/students/<int:id>/edit",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/reports/<int:student_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/plans/update",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/coin-overview",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/coin-records",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/coin-approvals",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/coin-approvals/<int:id>/<action>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/en",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/en/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/cn-write",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/cn-recognize",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/photo-import",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/ocr",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/ocr/import",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/question-bank/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/question-bank/<int:id>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/semesters",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/by-semester",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/settings/<int:student_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/dashboard",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/students",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/students/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/students/<int:id>/edit",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/reports",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/reports/<int:student_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/plans",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/plans/update",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/coin-overview",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/coin-records",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/coin-approvals",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/coin-approvals/<int:id>/<action>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/en",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/en/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/cn-write",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/cn-recognize",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/photo-import",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/ocr",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/ocr/import",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/question-bank",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/question-bank/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/question-bank/<int:id>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/semesters",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/by-semester",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/settings/<int:student_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/auth.py",
+      "url": "/parent/login",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/auth.py",
+      "url": "/parent/logout",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/auth.py",
+      "url": "/student/select",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/pad_base.html",
+      "variable": "_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/pad_base.html",
+      "variable": "_page_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_practice.html",
+      "variable": "opt",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "all_titles",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "tid",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "cat",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "cat_name",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "item",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "cat_name",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "item",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/profile.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/profile.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "pending_count",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "coin_spend",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "item_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "item",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "pending_count",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "coin_spend",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "item_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "item",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_feedback.html",
+      "variable": "user_answer",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_feedback.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_feedback.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_feedback.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "accuracy",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "subj",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "kp",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "mastery",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "subj",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "subj_pct",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "kp",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "kp_mastery",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_wall.html",
+      "variable": "title_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_wall.html",
+      "variable": "st",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_wall.html",
+      "variable": "title",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_wall.html",
+      "variable": "title_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_wall.html",
+      "variable": "st",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_wall.html",
+      "variable": "title",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "lv",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "lv",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "coin_spend",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "item_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "item",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "lv",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "lv",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "coin_spend",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "item_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "w",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "qt",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "st",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "i",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "i",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_result.html",
+      "variable": "w",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subj_data",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "kp",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "mastery",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subj_data",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "kp",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "mastery",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/history.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/history.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/history.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/history.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "wq",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "wq",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "subj_count",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "wq",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "wq",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "choice",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "next_index",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "choice",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "next_index",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "category",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "students",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "student",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "category",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "students",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "student",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_overview.html",
+      "variable": "pending",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/settings.html",
+      "variable": "v",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/settings.html",
+      "variable": "settings",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/dashboard.html",
+      "variable": "students",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/dashboard.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "error_message",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "locked",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "i",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "pin_value",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "attempts_left",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "attempts_left",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "attempts_left",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "error_message",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "locked",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "i",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "pin_value",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "attempts_left",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "attempts_left",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "attempts_left",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/student_manage.html",
+      "variable": "student",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/student_manage.html",
+      "variable": "student",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/student_manage.html",
+      "variable": "emoji",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_records.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_records.html",
+      "variable": "selected_student_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_records.html",
+      "variable": "r",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_records.html",
+      "variable": "r",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_records.html",
+      "variable": "r",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab_index.html",
+      "variable": "active_tab",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab_index.html",
+      "variable": "active_tab",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab_index.html",
+      "variable": "active_tab",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "selected_student",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "selected_student",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "subj",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "subj",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "wq",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "wq",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "rec",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/plans.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/plans.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/plans.html",
+      "variable": "plan",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/plans.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_approvals.html",
+      "variable": "app",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_recognize.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_recognize.html",
+      "variable": "selected_student_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_recognize.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_recognize.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_recognize.html",
+      "variable": "c",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_recognize.html",
+      "variable": "c",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "selected_student_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "c",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "c",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "c",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "selected_student_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "w",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "w",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "w",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/photo_import.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/photo_import.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers.html",
+      "variable": "lib",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers.html",
+      "variable": "lib",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers.html",
+      "variable": "lib",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers.html",
+      "variable": "lib",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/settings.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/settings.html",
+      "variable": "settings",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/settings.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/settings.html",
+      "variable": "settings",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/settings.html",
+      "variable": "settings",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/dashboard.html",
+      "variable": "pending",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/dashboard.html",
+      "variable": "r",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/dashboard.html",
+      "variable": "r",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/reports.html",
+      "variable": "accuracy",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/reports.html",
+      "variable": "d",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/reports.html",
+      "variable": "d",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/reports.html",
+      "variable": "ta",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/reports.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "lib",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "variable": "library",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "variable": "library",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/content.html",
+      "variable": "active_tab",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/content.html",
+      "variable": "active_tab",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/content.html",
+      "variable": "active_tab",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "ts",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "ts",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "page",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "page",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "current_subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "page",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    }
+  ],
+  "d_class": [],
+  "all_findings": [
+    {
+      "dimension": "D2",
+      "file": "templates/student/handwriting_demo.html",
+      "url": "/api/handwriting/recognize",
+      "issue": "frontend_ref_no_backend_route",
+      "severity": "P0",
+      "class": "A"
+    },
+    {
+      "dimension": "D2",
+      "file": "templates/student/wrong_book.html",
+      "url": "/api/wrong-questions/",
+      "issue": "frontend_ref_no_backend_route",
+      "severity": "P0",
+      "class": "A"
+    },
+    {
+      "dimension": "D2",
+      "file": "templates/student/practice.html",
+      "url": "/api/handwriting/recognize",
+      "issue": "frontend_ref_no_backend_route",
+      "severity": "P0",
+      "class": "A"
+    },
+    {
+      "dimension": "D2",
+      "file": "templates/student/practice.html",
+      "url": "/api/handwriting/recognize",
+      "issue": "frontend_ref_no_backend_route",
+      "severity": "P0",
+      "class": "A"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/home",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/subject",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/mode/<subject>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/<subject>/<mode>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/<int:session_id>/question/<int:index>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/<int:session_id>/answer",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/<int:session_id>/result",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/schedule/<int:schedule_id>/start",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/schedule/<int:schedule_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/schedule/<int:schedule_id>/q/<int:index>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/schedule/<int:schedule_id>/answer",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/practice/schedule/<int:schedule_id>/result",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/schedule/<int:schedule_id>/report",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/history",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/wrong-book",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/knowledge-graph",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/honor-wall",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/honor-list",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/coin-rules",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/coin-shop",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/handwriting-demo",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/logout",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/home",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/subject",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/mode/<subject>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/<subject>/<mode>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/<int:session_id>/question/<int:index>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/<int:session_id>/answer",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/<int:session_id>/result",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/schedule/<int:schedule_id>/start",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/schedule/<int:schedule_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/schedule/<int:schedule_id>/q/<int:index>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/schedule/<int:schedule_id>/answer",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/practice/schedule/<int:schedule_id>/result",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/schedule/<int:schedule_id>/report",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/history",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/wrong-book",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/knowledge-graph",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/honor-wall",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/honor-list",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/coin-rules",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/coin-shop",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/student.py",
+      "url": "/student/handwriting-demo",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/auth.py",
+      "url": "/student/logout",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/content",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/content/overview",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/question-bank",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/question-bank/<int:qid>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/papers",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/papers/<int:lib_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/papers/<int:lib_id>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/plans",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/plans/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/plans/<int:sched_id>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/settings",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/reports",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/content",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/content/overview",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/question-bank",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/question-bank/<int:qid>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/papers",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/papers/<int:lib_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/papers/<int:lib_id>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/plans",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/plans/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/plans/<int:sched_id>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/settings",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent_chinese.py",
+      "url": "/parent/chinese/<int:student_id>/reports",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/api.py",
+      "url": "/practice/submit",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/api.py",
+      "url": "/practice/current",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/api.py",
+      "url": "/student/stats",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/api.py",
+      "url": "/search",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/api.py",
+      "url": "/handwriting/recognize",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/dashboard",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/students",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/students/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/students/<int:id>/edit",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/reports/<int:student_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/plans/update",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/coin-overview",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/coin-records",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/coin-approvals",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/coin-approvals/<int:id>/<action>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/en",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/en/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/cn-write",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/cn-recognize",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/photo-import",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/ocr",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/ocr/import",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/question-bank/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/question-bank/<int:id>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/semesters",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/vocab/by-semester",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/settings/<int:student_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/dashboard",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/students",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/students/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/students/<int:id>/edit",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/reports",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/reports/<int:student_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/plans",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/plans/update",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/coin-overview",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/coin-records",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/coin-approvals",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/coin-approvals/<int:id>/<action>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/en",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/en/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/cn-write",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/cn-recognize",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/photo-import",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/ocr",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/ocr/import",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/question-bank",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/question-bank/add",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/question-bank/<int:id>/delete",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/semesters",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/vocab/by-semester",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/parent.py",
+      "url": "/parent/settings/<int:student_id>",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/auth.py",
+      "url": "/parent/login",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/auth.py",
+      "url": "/parent/logout",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D2",
+      "file": "routes/auth.py",
+      "url": "/student/select",
+      "issue": "backend_route_unused",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/pad_base.html",
+      "variable": "_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/pad_base.html",
+      "variable": "_page_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_practice.html",
+      "variable": "opt",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "all_titles",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "tid",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "cat",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "cat_name",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "item",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "cat_name",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_list.html",
+      "variable": "item",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/profile.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/profile.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/home.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "pending_count",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "coin_spend",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "item_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "item",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "pending_count",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "coin_spend",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "item_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_shop.html",
+      "variable": "item",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_feedback.html",
+      "variable": "user_answer",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_feedback.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_feedback.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_feedback.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "accuracy",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "subj",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "kp",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "mastery",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "subj",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "subj_pct",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "kp",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/result.html",
+      "variable": "kp_mastery",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_wall.html",
+      "variable": "title_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_wall.html",
+      "variable": "st",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_wall.html",
+      "variable": "title",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_wall.html",
+      "variable": "title_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_wall.html",
+      "variable": "st",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/honor_wall.html",
+      "variable": "title",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "lv",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "lv",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "coin_spend",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "item_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "item",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "lv",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "lv",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "coin_spend",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/coin_rules.html",
+      "variable": "item_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "w",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "qt",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "st",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "i",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/report_v2.html",
+      "variable": "i",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_result.html",
+      "variable": "w",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/schedule_result.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subj_data",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "kp",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "mastery",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "subj_data",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "kp",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/knowledge_graph.html",
+      "variable": "mastery",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/history.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/history.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/history.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/history.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "wq",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "wq",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "subj_count",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "wq",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/wrong_book.html",
+      "variable": "wq",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "choice",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "next_index",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "choice",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "question",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/practice.html",
+      "variable": "next_index",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "category",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "students",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "student",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "category",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "students",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/student/entry.html",
+      "variable": "student",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_overview.html",
+      "variable": "pending",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/settings.html",
+      "missing_vars": [
+        "l",
+        "v"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/settings.html",
+      "variable": "v",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/settings.html",
+      "variable": "settings",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/dashboard.html",
+      "missing_vars": [
+        "pending_approvals",
+        "s",
+        "students",
+        "total_coins_used",
+        "total_practice_today"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/dashboard.html",
+      "variable": "students",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/dashboard.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "error_message",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "locked",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "i",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "pin_value",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "attempts_left",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "attempts_left",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "attempts_left",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "error_message",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "locked",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "i",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "pin_value",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "attempts_left",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "attempts_left",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/pin_verify.html",
+      "variable": "attempts_left",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/student_manage.html",
+      "variable": "student",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/student_manage.html",
+      "variable": "student",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/student_manage.html",
+      "variable": "emoji",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_records.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_records.html",
+      "variable": "selected_student_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_records.html",
+      "variable": "r",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_records.html",
+      "variable": "r",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_records.html",
+      "variable": "r",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab_index.html",
+      "variable": "active_tab",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab_index.html",
+      "variable": "active_tab",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab_index.html",
+      "variable": "active_tab",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "missing_vars": [
+        "data",
+        "rec",
+        "report",
+        "s",
+        "selected_student",
+        "subj",
+        "wq"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "selected_student",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "selected_student",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "subj",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "subj",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "wq",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "wq",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "report",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/reports.html",
+      "variable": "rec",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/plans.html",
+      "missing_vars": [
+        "icon",
+        "not",
+        "plan",
+        "s",
+        "selected_student",
+        "students",
+        "subj_key",
+        "subj_name"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/plans.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/plans.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/plans.html",
+      "variable": "plan",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/plans.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/coin_approvals.html",
+      "variable": "app",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_recognize.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_recognize.html",
+      "variable": "selected_student_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_recognize.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_recognize.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_recognize.html",
+      "variable": "c",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_recognize.html",
+      "variable": "c",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "selected_student_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "c",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "c",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/cn_write.html",
+      "variable": "c",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "selected_student_id",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "w",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "w",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/en_import.html",
+      "variable": "w",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/photo_import.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/vocab/photo_import.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers.html",
+      "missing_vars": [
+        "lib"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers.html",
+      "variable": "lib",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers.html",
+      "variable": "lib",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers.html",
+      "variable": "lib",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers.html",
+      "variable": "lib",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/settings.html",
+      "missing_vars": [
+        "not",
+        "s"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/settings.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/settings.html",
+      "variable": "settings",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/settings.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/settings.html",
+      "variable": "settings",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/settings.html",
+      "variable": "settings",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/dashboard.html",
+      "missing_vars": [
+        "r"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/dashboard.html",
+      "variable": "pending",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/dashboard.html",
+      "variable": "r",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/dashboard.html",
+      "variable": "r",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/reports.html",
+      "missing_vars": [
+        "d",
+        "not",
+        "ta"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/reports.html",
+      "variable": "accuracy",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/reports.html",
+      "variable": "d",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/reports.html",
+      "variable": "d",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/reports.html",
+      "variable": "ta",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/reports.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "missing_vars": [
+        "cell",
+        "lib",
+        "not",
+        "s"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "lib",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/plans.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "missing_vars": [
+        "q",
+        "s"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "variable": "library",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "variable": "library",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "variable": "s",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/papers_detail.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/content.html",
+      "variable": "active_tab",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/content.html",
+      "variable": "active_tab",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/content.html",
+      "variable": "active_tab",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "missing_vars": [
+        "q",
+        "ts"
+      ],
+      "issue": "template_var_not_in_render_context",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "ts",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "ts",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "page",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "page",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/chinese/question_bank.html",
+      "variable": "filters",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "not",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "subj_key",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "current_subject",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "q",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D4",
+      "file": "templates/parent/question_bank/index.html",
+      "variable": "page",
+      "issue": "conditional_var_no_fallback",
+      "severity": "P2",
+      "class": "C"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/student.py",
+      "function": "coin_shop",
+      "line": 507,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent_chinese.py",
+      "function": "content",
+      "line": 77,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent_chinese.py",
+      "function": "plans",
+      "line": 246,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent_chinese.py",
+      "function": "plans_add",
+      "line": 307,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent_chinese.py",
+      "function": "settings",
+      "line": 357,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/api.py",
+      "function": "practice_submit",
+      "line": 19,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/api.py",
+      "function": "practice_current",
+      "line": 38,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "reports",
+      "line": 143,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "plans_update",
+      "line": 274,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "coin_records",
+      "line": 324,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "vocab_en",
+      "line": 426,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "vocab_cn_write",
+      "line": 482,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "vocab_cn_recognize",
+      "line": 512,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "semesters_api",
+      "line": 824,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "vocab_by_semester",
+      "line": 837,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/parent.py",
+      "function": "settings",
+      "line": 894,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/auth.py",
+      "function": "entry",
+      "line": 11,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/auth.py",
+      "function": "parent_login",
+      "line": 54,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    },
+    {
+      "dimension": "D5",
+      "file": "routes/auth.py",
+      "function": "student_select",
+      "line": 79,
+      "issue": "input_without_validation",
+      "severity": "P1",
+      "class": "B"
+    }
+  ]
+}

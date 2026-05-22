@@ -144,6 +144,8 @@ def home():
     # v1.3 增强：月历数据
     today = dt.date.today()
     calendar_data = get_monthly_checkins(student_id, today.year, today.month)
+    calendar_data['year'] = today.year
+    calendar_data['month'] = today.month
 
     # v1.3 增强：科目统计（各科获得称号数 + 今日积分）
     subject_stats = {}

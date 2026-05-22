@@ -1,0 +1,554 @@
+/* ============================================================
+   Parent Theme — 清爽蓝天 (Scheme A)
+   Light blue sky palette for parent center pages
+   Applied via .parent-theme class on <body>
+   ============================================================ */
+
+.parent-theme,
+.parent-theme .app-container {
+  background: #f0f7ff;
+  color: #1e293b;
+}
+
+/* --- Links --- */
+.parent-theme a { color: #0284c7; }
+
+/* --- Header bar (.pg-top) --- */
+.parent-theme .pg-top {
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08);
+}
+.parent-theme .pg-top-title { color: #1e293b; }
+
+/* --- Cards --- */
+.parent-theme .pg-card {
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(2, 132, 199, 0.06);
+}
+.parent-theme .pg-card:hover {
+  box-shadow: 0 4px 20px rgba(2, 132, 199, 0.10);
+}
+.parent-theme .pg-card-title { color: #1e293b; }
+
+/* --- Tabs (.pg-tab) --- */
+.parent-theme .pg-tab { background: #e0edf8; }
+.parent-theme .pg-tab-item { color: #64748b; }
+.parent-theme .pg-tab-item.active {
+  background: #ffffff;
+  color: #0284c7;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.12);
+}
+.parent-theme .pg-tab-item:hover:not(.active) { color: #0284c7; }
+
+/* --- Badges --- */
+.parent-theme .pg-badge.primary { background: #0284c7; color: #fff; }
+.parent-theme .pg-badge.success { background: #16a34a; color: #fff; }
+.parent-theme .pg-badge.warning { background: #d97706; color: #fff; }
+.parent-theme .pg-badge.gray { background: #e2e8f0; color: #64748b; }
+
+/* --- Buttons --- */
+.parent-theme .pg-btn.primary { background: #0284c7; color: #fff; }
+.parent-theme .pg-btn.primary:hover { background: #0369a1; }
+.parent-theme .pg-btn.secondary { background: #e0edf8; color: #0284c7; }
+.parent-theme .pg-btn.secondary:hover { background: #c9dff0; }
+.parent-theme .pg-btn.outline {
+  border-color: #0284c7;
+  color: #0284c7;
+}
+.parent-theme .pg-btn.outline:hover { background: #f0f7ff; }
+
+/* --- Inputs --- */
+.parent-theme .pg-input {
+  border-color: #dce8f5;
+  background: #ffffff;
+  color: #1e293b;
+}
+.parent-theme .pg-input:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+/* --- Progress bars --- */
+.parent-theme .pg-progress { background: #e2e8f0; }
+.parent-theme .pg-progress-bar { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.parent-theme .pg-progress-bar.gold { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.parent-theme .pg-progress-bar.green { background: linear-gradient(90deg, #16a34a, #4ade80); }
+
+/* --- Avatar --- */
+.parent-theme .pg-avatar { background: #dbeafe; color: #0284c7; }
+
+/* --- Pills --- */
+.parent-theme .pill-green { background: #dcfce7; color: #16a34a; }
+.parent-theme .pill-amber { background: #fef3c7; color: #d97706; }
+.parent-theme .pill-red { background: #fee2e2; color: #dc2626; }
+.parent-theme .pill-blue { background: #dbeafe; color: #0284c7; }
+.parent-theme .pill-purple { background: #ede9fe; color: #7c3aed; }
+.parent-theme .pill-gray { background: #f1f5f9; color: #64748b; }
+
+/* ============================================================
+   CHINESE DASHBOARD — 7-stat grid, hero, lib-card
+   ============================================================ */
+
+/* Hero banner */
+.parent-theme .hero {
+  background: linear-gradient(135deg, #dbeafe, #e0f2fe) !important;
+  border: 1px solid #b9d9f7 !important;
+}
+.parent-theme .hero .student-name { color: #1e40af !important; }
+.parent-theme .hero .grade-label { color: #6b7280 !important; }
+.parent-theme .hero .grade-label strong { color: #0284c7 !important; }
+
+/* Stat cards */
+.parent-theme .stat-card {
+  background: #ffffff !important;
+  border: 1px solid #dce8f5 !important;
+}
+.parent-theme .stat-card:hover {
+  background: #f8fbff !important;
+  border-color: #93c5fd !important;
+}
+.parent-theme .stat-card .num { color: #1e293b !important; }
+.parent-theme .stat-card .label { color: #64748b !important; }
+.parent-theme .stat-card.green .num { color: #16a34a !important; }
+.parent-theme .stat-card.blue .num { color: #0284c7 !important; }
+.parent-theme .stat-card.yellow .num { color: #d97706 !important; }
+.parent-theme .stat-card.purple .num { color: #7c3aed !important; }
+.parent-theme .stat-card.pink .num { color: #ec4899 !important; }
+.parent-theme .stat-card.orange .num { color: #f97316 !important; }
+
+/* Lib card */
+.parent-theme .lib-card {
+  background: #ffffff !important;
+  border: 1px solid #dce8f5 !important;
+}
+.parent-theme .lib-card:hover {
+  background: #f8fbff !important;
+  border-color: #93c5fd !important;
+}
+.parent-theme .lib-card .lib-num { color: #0284c7 !important; }
+.parent-theme .lib-card .lib-label { color: #64748b !important; }
+.parent-theme .lib-card .lib-breakdown { color: #64748b !important; }
+.parent-theme .lib-card .lib-arrow { color: #cbd5e1 !important; }
+
+/* Content mgmt buttons */
+.parent-theme .content-mgmt-btn {
+  background: linear-gradient(135deg, #dbeafe, #e0f2fe) !important;
+  border: 1px solid #b9d9f7 !important;
+  color: #1e40af !important;
+}
+.parent-theme .content-mgmt-btn:hover {
+  background: linear-gradient(135deg, #bfdbfe, #c7ddfa) !important;
+  border-color: #93c5fd !important;
+}
+.parent-theme .content-mgmt-btn.homework {
+  background: linear-gradient(135deg, #fce7f3, #fdf2f8) !important;
+  border: 1px solid #f9a8d4 !important;
+  color: #be185d !important;
+}
+.parent-theme .content-mgmt-btn.homework:hover {
+  background: linear-gradient(135deg, #fbcfe8, #fce7f3) !important;
+  border-color: #f472b6 !important;
+}
+
+/* Section title */
+.parent-theme .section-title { color: #64748b !important; }
+
+/* ============================================================
+   CHINESE DASHBOARD — header & grade select
+   ============================================================ */
+.parent-theme .ch-header .back-btn { color: #64748b; }
+.parent-theme .ch-header .back-btn:hover { background: #e0edf8; color: #1e293b; }
+.parent-theme .grade-select select {
+  background: #ffffff;
+  border: 1px solid #dce8f5;
+  color: #1e293b;
+}
+.parent-theme .grade-select select:focus { border-color: #0284c7; }
+
+/* ============================================================
+   POEM / TEXT PAGE (.pt-*)
+   ============================================================ */
+.parent-theme .pt-tabs { background: #e0edf8; }
+.parent-theme .pt-tab { color: #64748b; }
+.parent-theme .pt-tab.active { background: #0284c7; color: #fff; }
+.parent-theme .pt-card {
+  background: #ffffff;
+  border: 1px solid #dce8f5;
+}
+.parent-theme .pt-card:hover { background: #f8fbff; border-color: #93c5fd; }
+.parent-theme .pt-card .name { color: #1e293b; }
+.parent-theme .pt-card .name .meta { color: #64748b; }
+.parent-theme .pt-card .sub { color: #64748b; }
+.parent-theme .pt-card .arrow { color: #cbd5e1; }
+.parent-theme .pt-modal { background: rgba(0,0,0,.3); }
+.parent-theme .pt-modal-box {
+  background: #ffffff;
+  border: 2px solid #0284c7;
+}
+.parent-theme .pt-modal-box .close { color: #64748b; }
+.parent-theme .pt-modal-box .title { color: #1e293b; }
+.parent-theme .pt-modal-box .author { color: #64748b; }
+.parent-theme .pt-modal-box .content {
+  color: #334155;
+  background: #f0f7ff;
+}
+
+/* ============================================================
+   REPORTS PAGE (.rp-*)
+   ============================================================ */
+.parent-theme .rp-stat { background: #ffffff; border: 1px solid #dce8f5; }
+.parent-theme .rp-stat .label { color: #64748b; }
+.parent-theme .rp-accuracy-bar { background: #e2e8f0; }
+.parent-theme .rp-section-title { color: #64748b; }
+.parent-theme .rp-table th { color: #64748b; border-bottom-color: #dce8f5; }
+.parent-theme .rp-table td { border-bottom-color: #f1f5f9; }
+.parent-theme .rp-ai-card {
+  background: linear-gradient(135deg, #dbeafe, #e0f2fe);
+  border: 1px solid #b9d9f7;
+}
+.parent-theme .rp-ai-card .ai-title { color: #0369a1; }
+.parent-theme .rp-ai-card .ai-text { color: #334155; }
+.parent-theme .rp-wrong-item { background: #f8fafc; }
+.parent-theme .rp-wrong-item .q-type { background: #e2e8f0; color: #64748b; }
+
+/* ============================================================
+   SETTINGS PAGE (.st-*)
+   ============================================================ */
+.parent-theme .st-card { background: #ffffff; border: 1px solid #dce8f5; }
+.parent-theme .st-card-title { color: #64748b; }
+.parent-theme .st-label { color: #64748b; }
+.parent-theme .st-hint { color: #94a3b8; }
+.parent-theme .st-select,
+.parent-theme .st-input {
+  background: #f8fafc;
+  border: 1px solid #dce8f5;
+  color: #1e293b;
+}
+.parent-theme .st-select:focus,
+.parent-theme .st-input:focus { border-color: #0284c7; }
+.parent-theme .st-lesson-display { color: #0284c7; }
+.parent-theme .st-diff-label { color: #94a3b8; }
+.parent-theme .st-range { accent-color: #0284c7; }
+.parent-theme .st-btn-primary {
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  color: #fff;
+}
+.parent-theme .st-btn-primary:hover { box-shadow: 0 4px 16px rgba(2,132,199,.3); }
+.parent-theme .st-btn-secondary {
+  background: #f0f7ff;
+  color: #64748b;
+  border: 1px solid #dce8f5;
+}
+.parent-theme .st-btn-secondary:hover { border-color: #93c5fd; }
+
+/* ============================================================
+   GENERAL TABLE & FILTER OVERRIDES
+   ============================================================ */
+.parent-theme .table-wrap {
+  background: #ffffff;
+}
+.parent-theme .table-wrap table th {
+  color: #64748b;
+  border-bottom: 1px solid #dce8f5;
+}
+.parent-theme .table-wrap table td {
+  border-bottom: 1px solid #f1f5f9;
+  color: #1e293b;
+}
+
+/* Filter form selects & buttons */
+.parent-theme .filter-btn {
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  color: #fff;
+}
+.parent-theme .filter-btn:hover { box-shadow: 0 2px 8px rgba(2,132,199,.3); }
+
+/* ============================================================
+   COIN OVERVIEW
+   ============================================================ */
+.parent-theme .coin-tab { color: #64748b; }
+.parent-theme .coin-tab.active { background: #0284c7; color: #fff; }
+.parent-theme .coin-stat { background: #ffffff; border: 1px solid #dce8f5; }
+.parent-theme .coin-stat .num { color: #1e293b; }
+.parent-theme .coin-stat .label { color: #64748b; }
+.parent-theme .coin-item { background: #ffffff; border: 1px solid #dce8f5; }
+.parent-theme .coin-item:hover { border-color: #93c5fd; }
+
+/* ============================================================
+   PLANS / CALENDAR
+   ============================================================ */
+.parent-theme .cal-grid { border-color: #dce8f5; }
+.parent-theme .cal-day { background: #ffffff; }
+.parent-theme .cal-day.today { border-color: #0284c7; }
+.parent-theme .cal-day.other { background: #f8fafc; }
+.parent-theme .cal-day .day-num { color: #1e293b; }
+.parent-theme .cal-day .cal-count { background: #dbeafe; color: #0284c7; }
+.parent-theme .cal-nav { color: #64748b; }
+
+/* ============================================================
+   TEXT COLOR UTILITIES
+   ============================================================ */
+.parent-theme .text-muted { color: #64748b !important; }
+.parent-theme .text-accent { color: #0284c7 !important; }
+.parent-theme .text-success { color: #16a34a !important; }
+.parent-theme .text-danger { color: #dc2626 !important; }
+.parent-theme .text-gold { color: #d97706 !important; }
+
+/* ============================================================
+   COMMON ELEMENTS
+   ============================================================ */
+.parent-theme .pg-top .text-muted { color: #64748b; }
+
+/* --- Form inputs (.form-input used in plans, settings, etc.) --- */
+.parent-theme .form-input,
+.parent-theme input[type="date"],
+.parent-theme input[type="text"],
+.parent-theme input[type="number"],
+.parent-theme select.form-input {
+  background: #ffffff;
+  border: 1px solid #dce8f5;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  color: #1e293b;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.parent-theme .form-input:focus,
+.parent-theme input[type="date"]:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+}
+
+/* --- pg-btn override safety (catch all remaining variants) --- */
+.parent-theme .pg-btn.danger {
+  background: #dc2626;
+  color: #fff;
+}
+.parent-theme .pg-btn.danger:hover { background: #b91c1c; }
+.parent-theme .pg-btn.danger:disabled {
+  background: #e5e7eb;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+.parent-theme .pg-btn.primary:disabled {
+  background: #b9d9f7;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   V06 — Clear Blue Sky Design Tokens
+   ============================================================ */
+.parent-theme body { background: #f0f7ff; color: #1e293b; }
+.text-ai { color: #a78bfa; }
+.bg-ai-light { background: #f3e8ff; }
+
+/* Phone frame container + status bar */
+.phone-frame { width:100%; max-width:360px; margin:0 auto; background:linear-gradient(180deg,#f0f7ff,#e8f1fa); border-radius:18px; overflow:hidden; border:1px solid #dce8f5; box-shadow:0 8px 32px rgba(2,132,199,.12); }
+.pf-status { display:flex; justify-content:space-between; padding:10px 14px 0; font-size:10px; color:#94a3b8; }
+.pf-header { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-bottom:1px solid #e8f1fa; }
+.pf-header h3 { font-size:15px; font-weight:600; color:#0f172a; }
+.pf-body { padding:10px 14px 16px; }
+.pf-label { font-size:10px; color:#94a3b8; text-align:center; padding:4px 0 6px; border-top:1px solid #e8f1fa; }
+
+/* Spec box */
+.spec-box { background:#fff; border:1px solid #dce8f5; border-radius:10px; overflow:hidden; }
+.spec-box .sb-head { background:#f0f7ff; padding:10px 12px; font-weight:600; font-size:13px; color:#0369a1; }
+.spec-box .sb-body { padding:12px; font-size:13px; line-height:1.6; color:#334155; }
+.spec-box .sb-body ul { padding-left:16px; margin:6px 0; }
+.spec-box .sb-body li { margin:3px 0; }
+
+/* Progress bars — standalone classes */
+.progress-bar { height:6px; background:#e2e8f0; border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,#0284c7,#38bdf8); transition:width .5s; }
+.progress-fill.gold { background:linear-gradient(90deg,#d97706,#fbbf24); }
+.progress-fill.green { background:linear-gradient(90deg,#16a34a,#4ade80); }
+
+/* Badge variants */
+.badge { display:inline-block; padding:2px 8px; border-radius:6px; font-size:10px; font-weight:500; }
+.badge-blue { background:#dbeafe; color:#0369a1; }
+.badge-green { background:#dcfce7; color:#15803d; }
+.badge-yellow { background:#fef3c7; color:#b45309; }
+.badge-red { background:#fee2e2; color:#dc2626; }
+.badge-gray { background:#f1f5f9; color:#64748b; }
+
+/* Tab bar */
+.tab-bar { display:flex; background:#e0edf8; border-radius:8px; padding:3px; margin-bottom:10px; }
+.tab-item { flex:1; text-align:center; padding:6px; font-size:12px; color:#64748b; border-radius:6px; cursor:pointer; }
+.tab-item.active { background:#fff; color:#0284c7; font-weight:600; box-shadow:0 2px 6px rgba(2,132,199,.12); }
+
+/* Page tabs (sticky navigation) */
+.page-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; position:sticky; top:0; z-index:100; background:#e8f1fa; padding:8px 0; }
+.page-tab { padding:6px 14px; border-radius:8px; font-size:12px; font-weight:500; cursor:pointer; background:#fff; border:1px solid #dce8f5; color:#64748b; }
+.page-tab:hover { background:#dbeafe; border-color:#0284c7; color:#0284c7; }
+.page-tab.active { background:#dbeafe; border-color:#0284c7; color:#0284c7; font-weight:600; }
+
+/* Summary table */
+.summary-table { width:100%; border-collapse:collapse; font-size:13px; }
+.summary-table th { background:#0284c7; color:#fff; padding:8px 12px; text-align:left; font-weight:600; }
+.summary-table td { padding:8px 12px; border-bottom:1px solid #dce8f5; }
+
+/* Animations */
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-3px)} 75%{transform:translateX(3px)} }
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.skeleton { background:linear-gradient(90deg,#e8f1fa 25%,#f0f7ff 50%,#e8f1fa 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:4px; display:inline-block; }
+
+/* Buttons */
+.btn { display:inline-flex; align-items:center; gap:4px; padding:6px 16px; border-radius:8px; font-size:12px; font-weight:500; cursor:pointer; border:none; }
+.btn-primary { background:#0284c7; color:#fff; }
+.btn-primary:hover { background:#0369a1; transform:translateY(-1px); }
+.btn-sm { padding:4px 10px; font-size:11px; }
+.btn-danger { background:#dc2626; color:#fff; }
+.btn-outline { border:1px solid #0284c7; color:#0284c7; background:transparent; }
+.btn-outline:hover { background:#f0f7ff; }
+
+/* Tags */
+.tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:10px; background:#e8f1fa; color:#475569; border:1px solid #dce8f5; }
+.tag-ai { background:#f3e8ff; border-color:#d8b4fe; color:#7c3aed; }
+
+/* Two column layout */
+.p2col { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
+@media(max-width:768px){.p2col{grid-template-columns:1fr}}
+
+/* --- Filter buttons (自定义类) --- */
+.parent-theme .filter-btn {
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 18px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: .2s;
+}
+.parent-theme .filter-btn:hover { box-shadow: 0 2px 8px rgba(2,132,199,.3); }
+
+/* --- Pagination controls --- */
+.parent-theme .pagination a,
+.parent-theme .pagination span {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.parent-theme .pagination a {
+  background: #ffffff;
+  border: 1px solid #dce8f5;
+  color: #0284c7;
+  text-decoration: none;
+}
+.parent-theme .pagination a:hover { border-color: #93c5fd; background: #f0f7ff; }
+.parent-theme .pagination .current {
+  background: #0284c7;
+  color: #fff;
+  border: 1px solid #0284c7;
+}
+
+/* --- Close/delete buttons --- */
+.parent-theme .close-btn {
+  color: #64748b;
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 4px;
+}
+.parent-theme .close-btn:hover { color: #dc2626; }
+
+/* --- Badge overrides for pg-badge in global CSS --- */
+.parent-theme .pg-badge.success { background: #16a34a; }
+.parent-theme .pg-badge.warning { background: #d97706; }
+.parent-theme .pg-badge.danger { background: #dc2626; }
+.parent-theme .pg-badge.gray { background: #e2e8f0; color: #64748b; }
+
+/* ============================================================
+   V06.1 — Papers Analysis (P7)
+   ============================================================ */
+/* AI Analysis purple card */
+.ai-card {
+  background: linear-gradient(135deg, #f3e8ff, #faf5ff);
+  border: 1px solid #d8b4fe;
+  border-radius: 12px;
+  padding: 16px;
+}
+.ai-card .ai-title { font-size: 13px; font-weight: 600; color: #7c3aed; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.ai-card .ai-row { display: flex; justify-content: space-between; font-size: 12px; color: #475569; margin-bottom: 6px; }
+.ai-card .ai-row .ai-stat { color: #7c3aed; font-weight: 600; }
+.ai-card .ai-weakness { font-size: 12px; color: #475569; margin-top: 8px; padding-top: 8px; border-top: 1px solid #ede9fe; }
+
+/* Score display */
+.score-large { font-size: 36px; font-weight: 700; color: #16a34a; line-height: 1; }
+.score-label { font-size: 11px; color: #94a3b8; }
+
+/* Stat badge row */
+.stat-row { display: flex; gap: 12px; margin-bottom: 12px; }
+.stat-item { flex: 1; text-align: center; background: #fff; border: 1px solid #dce8f5; border-radius: 10px; padding: 10px 6px; }
+.stat-item .num { font-size: 18px; font-weight: 700; color: #1e293b; }
+.stat-item .num.green { color: #16a34a; }
+.stat-item .num.blue { color: #0284c7; }
+.stat-item .num.purple { color: #7c3aed; }
+.stat-item .lbl { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+
+/* Question row */
+.q-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+.q-row:last-child { border-bottom: none; }
+.q-row .q-num { color: #94a3b8; font-size: 11px; min-width: 24px; }
+.q-row .q-type { background: #e2e8f0; color: #64748b; padding: 2px 6px; border-radius: 4px; font-size: 10px; min-width: 40px; text-align: center; }
+.q-row .q-text { flex: 1; color: #334155; }
+.q-row .q-answer { color: #16a34a; font-size: 11px; }
+
+/* ============================================================
+   V06.2 — Poem/Text Library (P8) — Triple Navigation
+   ============================================================ */
+.p8-nav { margin-bottom: 12px; }
+.p8-nav select {
+  width: 100%; padding: 8px 12px; background: #fff; border: 1px solid #dce8f5;
+  border-radius: 8px; color: #1e293b; font-size: 12px; outline: none; margin-bottom: 8px;
+}
+.p8-nav select:focus { border-color: #0284c7; }
+.unit-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.unit-btn { padding: 6px 14px; border-radius: 8px; font-size: 12px; cursor: pointer; background: #fff; border: 1px solid #dce8f5; color: #64748b; transition: .2s; }
+.unit-btn:hover { border-color: #0284c7; color: #0284c7; }
+.unit-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+
+/* Poem/lesson cards for P8 */
+.p8-card { background: #fff; border: 1px solid #dce8f5; border-radius: 12px; padding: 14px; margin-bottom: 10px; transition: .2s; cursor: pointer; }
+.p8-card:hover { background: #f8fbff; border-color: #93c5fd; }
+.p8-card .p8-title { font-size: 14px; font-weight: 600; color: #1e293b; }
+.p8-card .p8-meta { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+.p8-card .p8-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.p8-card .p8-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* ============================================================
+   V06.3 — Content Import (P11)
+   ============================================================ */
+/* Import grid */
+.cell-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.import-cell { background: #fff; border: 1px solid #dce8f5; border-radius: 12px; padding: 20px 12px; text-align: center; cursor: pointer; transition: .2s; }
+.import-cell:hover { background: #f8fbff; border-color: #0284c7; }
+.import-cell .ic-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+.import-cell .ic-label { font-size: 13px; font-weight: 500; color: #1e293b; }
+.import-cell .ic-desc { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+.import-cell.disabled { opacity: .45; cursor: not-allowed; }
+.import-cell.disabled:hover { background: #fff; border-color: #dce8f5; }
+
+/* OCR progress card */
+.ocr-card { background: #fff; border: 1px solid #dce8f5; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+.ocr-card .ocr-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.ocr-card .ocr-head .ocr-label { font-size: 12px; color: #64748b; }
+.ocr-card .ocr-head .ocr-pages { font-size: 12px; color: #0284c7; font-weight: 500; }
+
+/* Thumbnail strip */
+.thumb-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; }
+.thumb-strip .thumb { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid #dce8f5; flex-shrink: 0; }
+
+/* Empty state */
+.empty-box { text-align: center; padding: 40px 20px; color: #94a3b8; }
+.empty-box .empty-icon { font-size: 48px; display: block; margin-bottom: 12px; }
+.empty-box .empty-text { font-size: 13px; }
+
+/* Confirm import button */
+.btn-confirm { width: 100%; padding: 14px; background: linear-gradient(135deg, #0284c7, #0369a1); border: none; border-radius: 12px; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: .2s; }
+.btn-confirm:hover { box-shadow: 0 4px 16px rgba(2,132,199,.3); }
+.btn-confirm:disabled { background: #dce8f5; color: #94a3b8; cursor: not-allowed; box-shadow: none; }
+
+

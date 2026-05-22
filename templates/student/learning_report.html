@@ -1,0 +1,411 @@
+{% extends 'pad_base.html' %}
+{% block title %}学习报告 — {{ student.name }}{% endblock %}
+{% block page_id %}learning_report{% endblock %}
+{% block head_extra %}
+<style>
+/* 暗色科技风学习报告 */
+.learning-report {
+  max-width: 900px; margin: 0 auto; padding: 16px;
+}
+.report-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px;
+}
+.report-header h1 {
+  font-size: 1.6rem; color: #2d3436; margin: 0;
+  display: flex; align-items: center; gap: 8px;
+}
+.report-header h1 small {
+  font-size: 0.9rem; color: #636e72; font-weight: 400;
+}
+
+/* 总览卡片 */
+.overview-cards {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  margin-bottom: 28px;
+}
+.overview-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 14px; padding: 20px; color: #fff; text-align: center;
+}
+.overview-card:nth-child(2) { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+.overview-card:nth-child(3) { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.overview-card .value {
+  font-size: 2.2rem; font-weight: 700; margin-bottom: 4px;
+}
+.overview-card .label {
+  font-size: 0.85rem; opacity: 0.85;
+}
+
+/* 题型分布 */
+.type-chart {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin-bottom: 28px;
+}
+.type-card {
+  background: #fff; border-radius: 12px; padding: 16px;
+  border: 1px solid #eaeaea; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.type-card .type-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.type-card .type-icon { font-size: 1.2rem; }
+.type-card .type-name { font-weight: 600; color: #2d3436; font-size: 0.9rem; }
+.type-card .type-accuracy { font-weight: 700; font-size: 1rem; }
+.type-card .type-accuracy.high { color: #00b894; }
+.type-card .type-accuracy.mid { color: #fdcb6e; }
+.type-card .type-accuracy.low { color: #e17055; }
+.type-card .bar-wrap {
+  height: 6px; background: #f0f0f0; border-radius: 3px; overflow: hidden; margin-bottom: 6px;
+}
+.type-card .bar-fill {
+  height: 100%; border-radius: 3px; transition: width 0.5s ease;
+}
+.type-card .bar-fill.high { background: linear-gradient(90deg, #00b894, #00cec9); }
+.type-card .bar-fill.mid { background: linear-gradient(90deg, #fdcb6e, #e17055); }
+.type-card .bar-fill.low { background: linear-gradient(90deg, #e17055, #d63031); }
+.type-card .type-count { font-size: 0.78rem; color: #636e72; }
+
+/* 每课掌握情况 */
+.section-title {
+  font-size: 1.15rem; font-weight: 600; color: #2d3436;
+  margin: 28px 0 14px 0; display: flex; align-items: center; gap: 8px;
+}
+.lesson-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px; margin-bottom: 20px;
+}
+.lesson-card {
+  background: #fff; border-radius: 12px; padding: 18px;
+  border: 1px solid #eaeaea; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.lesson-card:hover {
+  transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+.lesson-card .lesson-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+.lesson-card .lesson-number {
+  font-weight: 700; color: #4a6cf7; font-size: 0.95rem;
+}
+.lesson-card .lesson-title {
+  color: #636e72; font-size: 0.85rem;
+}
+.lesson-card .accuracy {
+  font-weight: 700; font-size: 1.1rem;
+}
+.lesson-card .accuracy.high { color: #00b894; }
+.lesson-card .accuracy.mid { color: #fdcb6e; }
+.lesson-card .accuracy.low { color: #e17055; }
+
+/* 进度条 */
+.bar-wrap {
+  height: 8px; background: #f0f0f0; border-radius: 4px;
+  overflow: hidden; margin-bottom: 10px;
+}
+.bar-fill {
+  height: 100%; border-radius: 4px;
+  transition: width 0.5s ease;
+}
+.bar-fill.high { background: linear-gradient(90deg, #00b894, #00cec9); }
+.bar-fill.mid { background: linear-gradient(90deg, #fdcb6e, #e17055); }
+.bar-fill.low { background: linear-gradient(90deg, #e17055, #d63031); }
+
+.lesson-card .detail {
+  display: flex; gap: 16px; font-size: 0.8rem; color: #636e72;
+}
+.lesson-card .detail span { display: flex; align-items: center; gap: 4px; }
+
+/* 知识图谱 */
+.kg-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 16px; margin-bottom: 28px;
+}
+.kg-card {
+  background: #fff; border-radius: 12px; padding: 16px;
+  border: 1px solid #eaeaea; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.kg-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px; font-size: 0.9rem;
+}
+.kg-header .kg-lesson {
+  font-weight: 700; color: #4a6cf7;
+}
+.kg-section {
+  margin-bottom: 10px;
+}
+.kg-section-label {
+  font-size: 0.78rem; color: #636e72; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 4px;
+}
+.kg-chips {
+  display: flex; flex-wrap: wrap; gap: 5px;
+}
+.kg-chip {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 8px; border-radius: 6px; font-size: 0.82rem;
+  font-weight: 500; cursor: default;
+  transition: transform 0.1s;
+}
+.kg-chip:hover { transform: translateY(-1px); }
+.kg-chip.mastered {
+  background: #d4edda; color: #155724; border: 1px solid #c3e6cb;
+}
+.kg-chip.partial {
+  background: #fff3cd; color: #856404; border: 1px solid #ffeeba;
+}
+.kg-chip.unpracticed {
+  background: #f8f9fa; color: #6c757d; border: 1px solid #dee2e6;
+}
+.kg-chip .pinyin {
+  font-size: 0.7rem; opacity: 0.65; font-weight: 400;
+}
+
+/* 错误字词表 */
+.wrong-table-wrap {
+  background: #fff; border-radius: 12px; overflow: hidden;
+  border: 1px solid #eaeaea; margin-bottom: 28px;
+}
+.wrong-table {
+  width: 100%; border-collapse: collapse;
+}
+.wrong-table th {
+  background: #f8f9fb; color: #636e72; font-weight: 600;
+  font-size: 0.8rem; padding: 12px 16px; text-align: left;
+  border-bottom: 1px solid #eaeaea;
+}
+.wrong-table td {
+  padding: 10px 16px; font-size: 0.9rem; border-bottom: 1px solid #f0f0f0;
+  color: #2d3436;
+}
+.wrong-table tr:last-child td { border-bottom: none; }
+.wrong-table tr:hover td { background: #f8f9fb; }
+.wrong-table .q-text {
+  font-weight: 500; max-width: 220px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.wrong-table .answer { color: #00b894; font-weight: 600; }
+.wrong-table .lesson-tag {
+  display: inline-block; background: #eef2ff; color: #4a6cf7;
+  padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;
+}
+.wrong-table .badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 26px; border-radius: 6px;
+  font-weight: 700; font-size: 0.85rem;
+}
+.wrong-table .badge.high { background: #ffeaa7; color: #d63031; }
+.wrong-table .badge.mid { background: #dfe6e9; color: #636e72; }
+.wrong-table .badge.low { background: #eef2ff; color: #4a6cf7; }
+
+.empty-state {
+  text-align: center; padding: 40px 20px; color: #636e72;
+}
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: #4a6cf7; text-decoration: none; font-size: 0.9rem;
+  margin-bottom: 16px;
+}
+.back-link:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="learning-report">
+  <a href="{{ url_for('student.home') }}" class="back-link">← 返回首页</a>
+
+  <div class="report-header">
+    <h1>
+      📊 学习报告
+      <small>{{ student.name }}同学 · 三年级下学期</small>
+    </h1>
+  </div>
+
+  <!-- 总览卡片 -->
+  <div class="overview-cards">
+    <div class="overview-card">
+      <div class="value">{{ total_stats.lesson_count }}</div>
+      <div class="label">练习过的课文</div>
+    </div>
+    <div class="overview-card">
+      <div class="value">{{ total_stats.total_attempts }}</div>
+      <div class="label">总答题数</div>
+    </div>
+    <div class="overview-card">
+      <div class="value">{{ total_stats.overall_accuracy }}%</div>
+      <div class="label">总正确率</div>
+    </div>
+  </div>
+
+  <!-- 题型分布 -->
+  {% if type_stats %}
+  <div class="section-title">📋 题型分布</div>
+  <div class="type-chart">
+    {% for s in type_stats %}
+    {% set acc = s.accuracy %}
+    {% set cls = 'high' if acc >= 80 else ('mid' if acc >= 60 else 'low') %}
+    {% set icon_map = {'pinyin_to_word':'🔊','choose_pinyin':'🎯','fill_blank':'📝','write_char':'✍️','sentence_form':'📖'} %}
+    <div class="type-card">
+      <div class="type-header">
+        <span><span class="type-icon">{{ icon_map.get(s.question_type, '📌') }}</span> <span class="type-name">{{ type_labels.get(s.question_type, s.question_type) }}</span></span>
+        <span class="type-accuracy {{ cls }}">{{ acc }}%</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-fill {{ cls }}" style="width:{{ acc }}%"></div>
+      </div>
+      <div class="type-count">✅ {{ s.correct_count }} / {{ s.total_attempts }} 题</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- 字词知识图谱 -->
+  {% if lesson_kp %}
+  <div class="section-title">🧩 字词知识图谱</div>
+  <div class="kg-grid">
+    {% for s in lesson_stats %}
+    {% set ln = s.lesson_number %}
+    {% set kp = lesson_kp.get(ln) %}
+    {% if kp and (kp.recognize_chars or kp.write_chars or kp.words) %}
+    {% set acc = s.accuracy %}
+    <div class="kg-card">
+      <div class="kg-header">
+        <span class="kg-lesson">第{{ ln }}课</span>
+        <span style="font-size:0.82rem;color:#636e72;">
+          掌握 {{ '%.0f'|format(acc) }}%
+        </span>
+      </div>
+
+      {% if kp.recognize_chars %}
+      <div class="kg-section">
+        <div class="kg-section-label">👁️ 会认字</div>
+        <div class="kg-chips">
+          {% for ch in kp.recognize_chars %}
+          {% set practiced = kp_stats|selectattr('answer', 'eq', ch.char)|list %}
+          {% set cls = 'mastered' if (practiced and practiced[0].total_attempts > 0 and practiced[0].correct_count > 0) else ('partial' if practiced else 'unpracticed') %}
+          <span class="kg-chip {{ cls }}">
+            {{ ch.char }}<span class="pinyin">{{ ch.pinyin }}</span>
+          </span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if kp.write_chars %}
+      <div class="kg-section">
+        <div class="kg-section-label">✍️ 会写字</div>
+        <div class="kg-chips">
+          {% for ch in kp.write_chars %}
+          {% set practiced = kp_stats|selectattr('answer', 'eq', ch.char)|list %}
+          {% set cls = 'mastered' if (practiced and practiced[0].total_attempts > 0 and practiced[0].correct_count > 0) else ('partial' if practiced else 'unpracticed') %}
+          <span class="kg-chip {{ cls }}">
+            {{ ch.char }}<span class="pinyin">{{ ch.pinyin }}</span>
+          </span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if kp.words %}
+      <div class="kg-section">
+        <div class="kg-section-label">📚 词语</div>
+        <div class="kg-chips">
+          {% for w in kp.words[:12] %}
+          {% set practiced = kp_stats|selectattr('answer', 'eq', w.word)|list %}
+          {% set cls = 'mastered' if (practiced and practiced[0].total_attempts > 0 and practiced[0].correct_count > 0) else ('partial' if practiced else 'unpracticed') %}
+          <span class="kg-chip {{ cls }}">
+            {{ w.word }}<span class="pinyin">{{ w.pinyin }}</span>
+          </span>
+          {% endfor %}
+          {% if kp.words|length > 12 %}
+          <span class="kg-chip unpracticed">+{{ kp.words|length - 12 }}</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- 每课掌握情况 -->
+  {% if lesson_stats %}
+  <div class="section-title">📖 每课掌握情况</div>
+  <div class="lesson-grid">
+    {% for s in lesson_stats %}
+    {% set acc = s.accuracy %}
+    {% set acc_class = 'high' if acc >= 80 else ('mid' if acc >= 60 else 'low') %}
+    {% set bar_class = 'high' if acc >= 80 else ('mid' if acc >= 60 else 'low') %}
+    <div class="lesson-card">
+      <div class="lesson-header">
+        <span>
+          <span class="lesson-number">第{{ s.lesson_number }}课</span>
+          {% if s.lesson_title %}
+          <span class="lesson-title">· {{ s.lesson_title }}</span>
+          {% endif %}
+        </span>
+        <span class="accuracy {{ acc_class }}">{{ acc }}%</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-fill {{ bar_class }}" style="width:{{ acc }}%"></div>
+      </div>
+      <div class="detail">
+        <span>✅ 正确 {{ s.correct_count }}</span>
+        <span>❌ 错误 {{ s.wrong_count }}</span>
+        <span>📝 共 {{ s.total_attempts }} 题</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div style="font-size:3rem;margin-bottom:12px;">📭</div>
+    <p>暂无练习记录，快去完成练习吧！</p>
+  </div>
+  {% endif %}
+
+  <!-- 错误字词排行 -->
+  {% if wrong_words %}
+  <div class="section-title">🔴 高频错误字词</div>
+  <div class="wrong-table-wrap">
+    <table class="wrong-table">
+      <thead>
+        <tr>
+          <th>错误次数</th>
+          <th>题目</th>
+          <th>正确答案</th>
+          <th>所属课文</th>
+          <th>题型</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for w in wrong_words %}
+        {% set cnt = w.wrong_count %}
+        {% set badge_class = 'high' if cnt >= 3 else ('mid' if cnt >= 2 else 'low') %}
+        <tr>
+          <td><span class="badge {{ badge_class }}">{{ cnt }}次</span></td>
+          <td class="q-text" title="{{ w.question_text }}">{{ w.question_text }}</td>
+          <td class="answer">{{ w.answer }}</td>
+          <td><span class="lesson-tag">第{{ w.lesson_number }}课 {{ w.lesson_name or '' }}</span></td>
+          <td style="font-size:0.85rem;color:#636e72;">{{ type_labels.get(w.question_type, w.question_type) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- 底部提示 -->
+  <div style="text-align:center;color:#636e72;font-size:0.8rem;padding:12px 0;">
+    💡 正确率80%以上为良好，60~80%需加强，60%以下建议重点复习
+    <br>
+    🟢 已掌握 &nbsp; 🟡 练过但不稳定 &nbsp; ⚪ 未练习
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% endblock %}

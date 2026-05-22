@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P0 · 字/词语详情</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0e1a;font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#e2e8f0;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px}
+.phone{width:390px;background:#111827;border-radius:32px;padding:20px 16px 28px;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative}
+.status-bar{display:flex;justify-content:space-between;padding:0 4px 12px;font-size:12px;color:#6b7280}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:#94a3b8;cursor:pointer;font-size:14px;margin-bottom:12px;padding:6px 10px;border-radius:8px;transition:.2s}
+.back-btn:hover{background:#1f2937;color:#e2e8f0}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.header h2{font-size:18px;font-weight:600}
+.header .count{font-size:13px;color:#6b7280;font-weight:400}
+
+/* Tab 切换 */
+.tabs{display:flex;gap:4px;background:#1a1f2e;border-radius:12px;padding:4px;margin-bottom:16px}
+.tab{flex:1;text-align:center;padding:10px;border-radius:8px;font-size:12px;color:#6b7280;cursor:pointer;transition:.2s}
+.tab.active{background:#3b82f6;color:#fff;box-shadow:0 2px 8px rgba(59,130,246,.2)}
+
+/* 搜索 */
+.search-bar{display:flex;gap:8px;margin-bottom:14px}
+.search-input{flex:1;padding:10px 14px;background:#1e2538;border:1px solid #2a3148;border-radius:10px;color:#e2e8f0;font-size:13px;outline:none}
+.search-input:focus{border-color:#3b82f6}
+.search-input::placeholder{color:#4b5563}
+.search-btn{padding:10px 16px;background:#3b82f6;border:none;border-radius:10px;color:#fff;font-size:13px;cursor:pointer}
+
+.table-header{display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr 1fr;padding:8px 12px;font-size:11px;color:#6b7280;background:#1a1f2e;border-radius:8px 8px 0 0;border-bottom:1px solid #2a3148}
+
+.table-row{display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr 1fr;padding:12px;font-size:13px;color:#e2e8f0;border-bottom:1px solid #1e2538;cursor:pointer;transition:.1s;align-items:center}
+.table-row:hover{background:#1f2937}
+.table-row:last-child{border-radius:0 0 8px 8px}
+
+.status-tag{font-size:10px;padding:2px 8px;border-radius:8px;text-align:center}
+.status-tag.not-started{background:rgba(107,114,128,.15);color:#6b7280}
+.status-tag.learning{background:rgba(245,158,11,.15);color:#f59e0b}
+.status-tag.mastered{background:rgba(34,197,94,.15);color:#22c55e}
+
+.row-actions{display:flex;gap:4px;justify-content:flex-end}
+.row-btn{width:22px;height:22px;border-radius:5px;background:#1e2538;border:1px solid #2a3148;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;color:#6b7280}
+.row-btn:hover{background:#3b82f6;color:#fff;border-color:#3b82f6}
+
+.version-tag{text-align:center;font-size:10px;color:#374151;margin-top:20px;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+  <div class="back-btn" onclick="window.location.href='prototype_chinese.html'">← 语文管理</div>
+
+  <div class="header">
+    <h2 id="pageTitle">字词管理 <span class="count" id="totalCount">169 个字</span></h2>
+  </div>
+
+  <div class="tabs" id="tabBar">
+    <div class="tab active" data-type="chars">字</div>
+    <div class="tab" data-type="words">词语</div>
+  </div>
+
+  <div class="search-bar">
+    <input class="search-input" placeholder="搜索字/词语..." id="searchInput">
+    <button class="search-btn" onclick="filterList()">🔍</button>
+  </div>
+
+  <div id="listContainer"></div>
+
+  <div class="version-tag">P0 原型 · 交互可操作</div>
+</div>
+
+<script>
+const charData = [
+  { name:'承', grade:'三下', lesson:'第18课', practice:5, wrong:1, status:'mastered' },
+  { name:'墨', grade:'三下', lesson:'第18课', practice:4, wrong:2, status:'learning' },
+  { name:'染', grade:'三下', lesson:'第18课', practice:3, wrong:0, status:'mastered' },
+  { name:'碎', grade:'三下', lesson:'第18课', practice:2, wrong:2, status:'learning' },
+  { name:'钓', grade:'三下', lesson:'第18课', practice:1, wrong:1, status:'learning' },
+  { name:'浪', grade:'三下', lesson:'第18课', practice:0, wrong:0, status:'not-started' },
+  { name:'葫', grade:'三下', lesson:'第19课', practice:3, wrong:0, status:'mastered' },
+  { name:'芦', grade:'三下', lesson:'第19课', practice:3, wrong:1, status:'learning' },
+  { name:'蘑', grade:'三下', lesson:'第19课', practice:0, wrong:0, status:'not-started' },
+  { name:'菇', grade:'三下', lesson:'第19课', practice:0, wrong:0, status:'not-started' },
+];
+
+const wordData = [
+  { name:'水墨画', grade:'三下', lesson:'第18课', practice:5, wrong:0, status:'mastered' },
+  { name:'垂柳', grade:'三下', lesson:'第18课', practice:4, wrong:1, status:'learning' },
+  { name:'梳妆', grade:'三下', lesson:'第18课', practice:3, wrong:0, status:'mastered' },
+  { name:'打水仗', grade:'三下', lesson:'第18课', practice:2, wrong:2, status:'learning' },
+  { name:'炸酱面', grade:'三下', lesson:'第18课', practice:1, wrong:1, status:'learning' },
+  { name:'剃头', grade:'三下', lesson:'第19课', practice:4, wrong:0, status:'mastered' },
+  { name:'手艺', grade:'三下', lesson:'第19课', practice:4, wrong:1, status:'learning' },
+  { name:'胆小鬼', grade:'三下', lesson:'第19课', practice:2, wrong:2, status:'learning' },
+  { name:'肥皂泡', grade:'三下', lesson:'第20课', practice:0, wrong:0, status:'not-started' },
+  { name:'碧绿', grade:'三下', lesson:'第20课', practice:0, wrong:0, status:'not-started' },
+];
+
+const statusLabels = { 'not-started':'未练习', 'learning':'学习中', 'mastered':'已掌握' };
+let currentType = 'chars';
+let currentData = [...charData];
+
+function render(data) {
+  const cont = document.getElementById('listContainer');
+  if (data.length === 0) {
+    cont.innerHTML = '<div style="text-align:center;padding:40px;color:#6b7280;font-size:13px">无匹配结果</div>';
+    return;
+  }
+  cont.innerHTML = `
+    <div class="table-header">
+      <span>${currentType === 'chars' ? '字' : '词语'}</span>
+      <span>年级 · 课程</span>
+      <span>练习</span>
+      <span>错误</span>
+      <span>状态</span>
+    </div>
+    ${data.map(d => `
+      <div class="table-row" onclick="alert('查看详情：${d.name}')">
+        <span style="font-weight:600;font-size:16px">${d.name}</span>
+        <span style="font-size:11px;color:#6b7280">${d.grade} · ${d.lesson}</span>
+        <span>${d.practice}次</span>
+        <span style="color:${d.wrong > 0 ? '#ef4444' : '#22c55e'}">${d.wrong}次</span>
+        <span class="status-tag ${d.status}">${statusLabels[d.status]}</span>
+      </div>
+    `).join('')}
+  `;
+  document.getElementById('totalCount').textContent = `${data.length} 个${currentType === 'chars' ? '字' : '词语'}`;
+}
+
+function filterList() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const src = currentType === 'chars' ? charData : wordData;
+  if (!q) { currentData = [...src]; render(currentData); return; }
+  currentData = src.filter(d => d.name.includes(q) || d.lesson.includes(q));
+  render(currentData);
+}
+
+// Tab 切换
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentType = tab.dataset.type;
+    const src = currentType === 'chars' ? charData : wordData;
+    currentData = [...src];
+    render(currentData);
+    document.getElementById('searchInput').value = '';
+  });
+});
+
+// 初始渲染
+render(currentData);
+
+// URL参数支持
+const params = new URLSearchParams(location.search);
+if (params.get('tab') === 'words') { document.querySelector('[data-type="words"]').click(); }
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}{{ library.title }} — {{ student.name }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<div class="pf-header">
+  <div>
+    <a href="{{ url_for('chinese.papers', student_id=student.id) }}" style="font-size:1.2rem;text-decoration:none;color:#64748b;">&larr;</a>
+    <span style="margin-left:6px;font-size:15px;font-weight:600;color:#0f172a;">{{ library.title }}</span>
+  </div>
+  <button class="btn btn-primary btn-sm" onclick="alert('📤 上传试卷功能开发中')">+ 上传</button>
+</div>
+
+<div class="pf-body" style="padding-top:0;">
+
+  {% if library.coverage or library.practice_type %}
+  <!-- 基本信息 -->
+  <div class="stat-row">
+    <div class="stat-item">
+      <div class="num blue">{{ library.question_count or 0 }}</div>
+      <div class="lbl">总题数</div>
+    </div>
+    <div class="stat-item">
+      <div class="num green">{{ library.score|default('—') }}</div>
+      <div class="lbl">得分</div>
+    </div>
+    <div class="stat-item">
+      <div class="num purple">{{ library.accuracy|default('—') }}%</div>
+      <div class="lbl">正确率</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if library.ai_analysis or questions %}
+  <!-- AI 分析卡片 -->
+  <div class="ai-card" style="margin-bottom:14px;">
+    <div class="ai-title">
+      <span class="tag tag-ai">🤖 AI 分析</span>
+      <span style="font-weight:400;font-size:11px;color:#94a3b8;">{{ library.created_at[:10] if library.created_at else '' }}</span>
+    </div>
+    {% if library.ai_analysis %}
+      <div class="ai-row"><span>总分/满分</span><span class="ai-stat">{{ library.ai_analysis.total_score|default('—') }} / {{ library.ai_analysis.max_score|default('—') }}</span></div>
+      <div class="ai-row"><span>正确题数</span><span class="ai-stat">{{ library.ai_analysis.correct_count|default('—') }} / {{ library.ai_analysis.total_count|default('—') }}</span></div>
+      {% if library.ai_analysis.weakness %}
+      <div class="ai-weakness">
+        <strong style="color:#7c3aed;">薄弱点：</strong>{{ library.ai_analysis.weakness }}
+      </div>
+      {% endif %}
+    {% else %}
+      <!-- 当没有 AI 分析数据时，显示骨架屏占位 -->
+      {% if questions %}
+      <div style="padding:4px 0;">
+        <div class="ai-row"><span class="skeleton" style="width:80px;height:12px;"></span><span class="skeleton" style="width:60px;height:12px;"></span></div>
+        <div class="ai-row"><span class="skeleton" style="width:80px;height:12px;"></span><span class="skeleton" style="width:60px;height:12px;"></span></div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid #ede9fe;">
+          <span class="skeleton" style="width:180px;height:12px;"></span>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:6px;font-size:11px;color:#94a3b8;">AI 分析生成中，请稍候查看…</div>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- 题目列表 -->
+  {% if questions %}
+  <div style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:6px;">题目列表（{{ questions|length }}题）</div>
+  {% for q in questions %}
+  <div class="q-row">
+    <span class="q-num">{{ q.sort_order or loop.index }}</span>
+    <span class="q-type">{{ q.question_type }}</span>
+    <span class="q-text">{{ q.question_text[:80] }}{% if q.question_text|length>80 %}…{% endif %}</span>
+    {% if q.answer %}<span class="q-answer">✓ {{ q.answer[:20] }}</span>{% endif %}
+  </div>
+  {% endfor %}
+  {% else %}
+  <!-- 空状态 -->
+  <div class="empty-box">
+    <span class="empty-icon">📄</span>
+    <div class="empty-text">暂无试卷内容</div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:4px;">请上传试卷开始分析</div>
+  </div>
+  {% endif %}
+
+  <!-- 关联练习计划 -->
+  {% if schedules %}
+  <div style="font-size:12px;font-weight:600;color:#64748b;margin:14px 0 6px;">关联练习（{{ schedules|length }}）</div>
+  {% for s in schedules %}
+  <div class="q-row" style="border-bottom:1px solid #f1f5f9;">
+    <span style="color:#64748b;font-size:11px;">{{ s.schedule_date }}</span>
+    <span class="badge {% if s.status=='completed' %}badge-green{% elif s.status=='in_progress' %}badge-yellow{% else %}badge-gray{% endif %}">{{ s.status }}</span>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}AI家庭教师 — 英文导入{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="pg-top fade-in">
+  <div class="pg-top-left">
+    <span style="font-size:1.5rem;">📗</span>
+    <span class="pg-top-title">英文单词</span>
+  </div>
+  <div class="pg-top-right">
+    <a href="{{ url_for('parent.vocab') }}" class="pg-btn outline small">← 词汇管理</a>
+  </div>
+</div>
+
+<!-- Student selector -->
+<div class="pg-card fade-in">
+  <form method="GET" action="{{ url_for('parent.vocab_en') }}">
+    <div class="pg-flex gap-3">
+      <select name="student_id" class="pg-input" onchange="this.form.submit()" style="max-width:200px;">
+        <option value="">全部学生</option>
+        {% for s in students %}
+        <option value="{{ s.id }}" {% if selected_student_id == s.id %}selected{% endif %}>
+          {{ s.avatar or '😊' }} {{ s.name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+<!-- Add single word form -->
+<div class="pg-card fade-in">
+  <div class="pg-card-title">➕ 添加单词</div>
+  <form method="POST" action="{{ url_for('parent.vocab_en_add') }}">
+    <div class="pg-flex col gap-3">
+      <div class="pg-flex gap-3 wrap">
+        <select name="student_id" class="pg-input" required style="flex:1;min-width:120px;">
+          <option value="">选择学生</option>
+          {% for s in students %}
+          <option value="{{ s.id }}">{{ s.avatar or '😊' }} {{ s.name }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" name="word" class="pg-input" placeholder="英文单词" required style="flex:2;min-width:120px;">
+        <input type="text" name="meaning" class="pg-input" placeholder="中文释义" style="flex:2;min-width:120px;">
+      </div>
+      <input type="text" name="phonetic" class="pg-input" placeholder="音标（可选）">
+      <textarea name="example" class="pg-input" placeholder="例句（可选）" rows="2"></textarea>
+      <button type="submit" class="pg-btn primary block">添加</button>
+    </div>
+  </form>
+</div>
+
+<!-- Batch import -->
+<div class="pg-card fade-in">
+  <div class="pg-card-title">📋 批量导入</div>
+  <form method="POST" action="{{ url_for('parent.vocab_en_add') }}">
+    <div class="pg-flex col gap-3">
+      <select name="student_id" class="pg-input" required>
+        <option value="">选择学生</option>
+        {% for s in students %}
+        <option value="{{ s.id }}">{{ s.avatar or '😊' }} {{ s.name }}</option>
+        {% endfor %}
+      </select>
+      <textarea name="batch_text" class="pg-input" placeholder="每行一个单词，格式：单词|释义|音标|例句&#10;示例：&#10;apple|苹果|ˈæpl|I eat an apple.&#10;book|书|bʊk|This is a book." rows="6"></textarea>
+      <button type="submit" class="pg-btn primary block">批量导入</button>
+    </div>
+  </form>
+</div>
+
+<!-- Existing words list -->
+<div class="pg-card fade-in">
+  <div class="pg-card-title">
+    📖 现有单词
+    {% if words %}<span class="pg-badge gray">{{ words|length }}</span>{% endif %}
+  </div>
+  {% if words %}
+  <div style="max-height:400px;overflow-y:auto;">
+    {% for w in words %}
+    <div class="word-item">
+      <div class="pg-flex between">
+        <div>
+          <span class="font-bold">{{ w.word }}</span>
+          {% if w.phonetic %}<span class="text-xs text-muted"> /{{ w.phonetic }}/</span>{% endif %}
+        </div>
+        <span class="text-sm">{{ w.meaning }}</span>
+      </div>
+      {% if w.example %}
+      <div class="text-xs text-muted mt-1">{{ w.example }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-muted text-sm text-center" style="padding:16px 0;">暂无单词</p>
+  {% endif %}
+</div>
+
+<style>
+.word-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.word-item:last-child { border-bottom: none; }
+</style>
+{% endblock %}

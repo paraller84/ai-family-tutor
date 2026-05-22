@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}学习报告 — {{ student.name }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  .report-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:6px; }
+  .report-header h2 { font-size:16px; font-weight:600; margin:0; }
+  .semester-filter { display:flex; gap:4px; }
+  .semester-filter .sf-item {
+    padding:4px 10px; border-radius:6px; font-size:11px; cursor:pointer;
+    background:#fff; border:1px solid #dce8f5; color:#64748b; transition:.15s;
+  }
+  .semester-filter .sf-item:hover { border-color:#0284c7; color:#0284c7; }
+  .semester-filter .sf-item.active { background:#0284c7; color:#fff; border-color:#0284c7; }
+
+  .stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+  .stat-grid .stat-card { background:#fff; border:1px solid #dce8f5; border-radius:12px; padding:14px; text-align:center; }
+  .stat-grid .stat-card .num { font-size:22px; font-weight:700; }
+  .stat-grid .stat-card .label { font-size:10px; color:#64748b; margin-top:4px; }
+
+  .trend-bars { display:flex; gap:4px; align-items:flex-end; height:80px; margin-bottom:16px; padding:10px; background:#fff; border:1px solid #dce8f5; border-radius:10px; }
+  .trend-bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
+  .trend-bar { width:100%; max-width:28px; border-radius:4px 4px 0 0; transition:height .5s; min-height:2px; }
+  .trend-label { font-size:8px; color:#94a3b8; margin-top:4px; }
+
+  .subject-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .subject-card { background:#fff; border:1px solid #dce8f5; border-radius:12px; padding:14px; border-left:4px solid #0284c7; }
+  .subject-card.empty { border-left-color:#dce8f5; opacity:.6; }
+  .subject-card .sc-title { font-size:13px; font-weight:600; margin-bottom:6px; }
+  .subject-card .sc-stat { font-size:11px; color:#64748b; margin-bottom:2px; }
+  .subject-card .sc-stat strong { color:#1e293b; }
+
+  .weakness-section { margin-bottom:16px; }
+  .weakness-grid { display:flex; gap:6px; flex-wrap:wrap; }
+  .weakness-tag {
+    display:inline-block; padding:4px 10px; border-radius:8px; font-size:11px; font-weight:500;
+  }
+  .weakness-tag.red { background:#fee2e2; color:#dc2626; }
+  .weakness-tag.yellow { background:#fef3c7; color:#b45309; }
+  .weakness-tag.green { background:#dcfce7; color:#15803d; }
+
+  .section-title { font-size:13px; font-weight:600; color:#475569; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+
+  .table-card { background:#fff; border:1px solid #dce8f5; border-radius:10px; overflow:hidden; margin-bottom:12px; }
+  .table-card table { width:100%; border-collapse:collapse; font-size:12px; }
+  .table-card th { background:#f0f7ff; color:#475569; padding:8px 10px; text-align:left; font-weight:600; font-size:11px; }
+  .table-card td { padding:8px 10px; border-bottom:1px solid #f1f5f9; color:#334155; }
+  .table-card tr:last-child td { border-bottom:none; }
+</style>
+
+<div class="page-tabs">
+  <a href="{{ url_for('chinese.dashboard', student_id=student.id) }}" class="page-tab">← 语文管理</a>
+  <span class="page-tab active">📊 学习报告 — {{ student.name }}</span>
+</div>
+
+<!-- Semester filter -->
+<div class="semester-filter">
+  <span class="sf-item active" onclick="filterSemester(this,'current')">本学期</span>
+  <span class="sf-item" onclick="filterSemester(this,'last')">上学期</span>
+  <span class="sf-item" onclick="filterSemester(this,'all')">全部</span>
+</div>
+
+<!-- Stats row -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="num" style="color:#0284c7;">{{ total_practiced }}</div>
+    <div class="label">累计练习</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" style="color:#16a34a;">{{ total_correct }}</div>
+    <div class="label">累计正确</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" style="color:{% if accuracy>=80 %}#16a34a{% elif accuracy>=60 %}#d97706{% else %}#dc2626{% endif %};">{{ accuracy }}%</div>
+    <div class="label">平均正确率</div>
+  </div>
+</div>
+
+<!-- Monthly trend bars -->
+{% if daily_stats %}
+<div class="section-title">📈 月度趋势</div>
+<div class="trend-bars">
+  {% set max_val = daily_stats|map(attribute='total')|max or 1 %}
+  {% for d in daily_stats %}
+  <div class="trend-bar-wrap">
+    <div class="trend-bar" style="height:{{ (d.total / max_val * 100)|round }}%;background:{% if d.total>0 %}#0284c7{% else %}#e2e8f0{% endif %};"></div>
+    <div class="trend-label">{{ d.day_label }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Weakness badges -->
+{% if type_accuracy %}
+<div class="section-title">🎯 薄弱知识点</div>
+<div class="weakness-section">
+  <div class="weakness-grid">
+    {% for ta in type_accuracy %}
+    {% set type_labels = {"pinyin_to_word":"看拼音写词语","choose_pinyin":"会认字选读音","fill_blank":"课文填空","write_char":"写汉字","sentence_form":"组词造句","choice":"选择题","reading_comp":"阅读理解"} %}
+    <span class="weakness-tag {% if ta.accuracy < 70 %}red{% elif ta.accuracy < 85 %}yellow{% else %}green{% endif %}">
+      {{ type_labels.get(ta.question_type, ta.question_type) }} {{ ta.accuracy }}%
+    </span>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Subject cards -->
+<div class="subject-grid">
+  <div class="subject-card">
+    <div class="sc-title">📖 语文</div>
+    <div class="sc-stat">练习次数 <strong>{{ total_practiced }}</strong></div>
+    <div class="sc-stat">正确率 <strong style="color:{% if accuracy>=80 %}#16a34a{% elif accuracy>=60 %}#d97706{% else %}#dc2626{% endif %};">{{ accuracy }}%</strong></div>
+    <div class="sc-stat">总用时 <strong>{{ total_practiced * 2 }}分钟</strong></div>
+  </div>
+  <div class="subject-card empty">
+    <div class="sc-title">📐 数学</div>
+    <div class="sc-stat" style="color:#94a3b8;">暂无数据</div>
+  </div>
+  <div class="subject-card empty">
+    <div class="sc-title">🔤 英语</div>
+    <div class="sc-stat" style="color:#94a3b8;">暂无数据</div>
+  </div>
+  <div class="subject-card empty">
+    <div class="sc-title">🎨 其他</div>
+    <div class="sc-stat" style="color:#94a3b8;">暂无数据</div>
+  </div>
+</div>
+
+<!-- Type accuracy table -->
+<div class="section-title">📊 题型正确率</div>
+<div class="table-card">
+  <table>
+    <thead><tr><th>题型</th><th>总题数</th><th>正确数</th><th>正确率</th></tr></thead>
+    <tbody>
+    {% if type_accuracy %}
+      {% for ta in type_accuracy %}
+      {% set type_labels = {"pinyin_to_word":"看拼音写词语","choose_pinyin":"会认字选读音","fill_blank":"课文填空","write_char":"写汉字","sentence_form":"组词造句","choice":"选择题","reading_comp":"阅读理解"} %}
+      <tr>
+        <td>{{ type_labels.get(ta.question_type, ta.question_type) }}</td>
+        <td>{{ ta.total }}</td>
+        <td>{{ ta.correct }}</td>
+        <td><span class="weakness-tag {% if ta.accuracy < 70 %}red{% elif ta.accuracy < 85 %}yellow{% else %}green{% endif %}">{{ ta.accuracy }}%</span></td>
+      </tr>
+      {% endfor %}
+    {% else %}
+      <tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:20px;">暂无数据</td></tr>
+    {% endif %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Lesson mastery -->
+{% if lesson_mastery %}
+<div class="section-title">📖 按课掌握情况</div>
+<div class="table-card">
+  <table>
+    <thead><tr><th>课</th><th>题数</th><th>正确</th><th>正确率</th><th>状态</th></tr></thead>
+    <tbody>
+    {% for lm in lesson_mastery %}
+    <tr>
+      <td>{{ lm.lesson_label }}</td>
+      <td>{{ lm.total }}</td>
+      <td>{{ lm.correct }}</td>
+      <td><span class="weakness-tag {% if lm.accuracy < 70 %}red{% elif lm.accuracy < 85 %}yellow{% else %}green{% endif %}">{{ lm.accuracy }}%</span></td>
+      <td>{% if lm.accuracy >= 85 %}✅ 掌握{% elif lm.accuracy >= 70 %}🔶 需巩固{% else %}❌ 薄弱{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Recent mistakes -->
+{% if wrong_questions %}
+<div class="section-title">❌ 近期错题</div>
+<div class="table-card">
+  <table>
+    <thead><tr><th>题型</th><th>题目</th><th>你的答案</th><th>正确答案</th></tr></thead>
+    <tbody>
+    {% for wq in wrong_questions %}
+    <tr>
+      <td><span class="badge badge-red" style="font-size:9px;">{{ wq.question_type }}</span></td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ wq.question_text[:40] }}</td>
+      <td style="color:#dc2626;">{{ wq.user_answer[:15] }}</td>
+      <td style="color:#16a34a;">{{ wq.correct_answer[:15] }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<script>
+function filterSemester(el, period) {
+  document.querySelectorAll('.semester-filter .sf-item').forEach(function(s) { s.classList.remove('active'); });
+  el.classList.add('active');
+}
+</script>
+{% endblock %}

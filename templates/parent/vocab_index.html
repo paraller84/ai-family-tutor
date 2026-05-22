@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}AI家庭教师 — 词汇管理{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="pg-top fade-in">
+  <div class="pg-top-left">
+    <span style="font-size:1.5rem;">📖</span>
+    <span class="pg-top-title">词汇管理</span>
+  </div>
+  <div class="pg-top-right">
+    <a href="{{ url_for('parent.dashboard') }}" class="pg-btn outline small">← 返回</a>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="pg-tab fade-in">
+  <a href="{{ url_for('parent.vocab_en') }}" class="pg-tab-item {% if active_tab == 'en' %}active{% endif %}">
+    📗 英文单词
+    <span class="pg-badge gray" style="margin-left:4px;">{{ en_count or 0 }}</span>
+  </a>
+  <a href="{{ url_for('parent.vocab_cn_write') }}" class="pg-tab-item {% if active_tab == 'cn_write' %}active{% endif %}">
+    ✍️ 中文会写
+    <span class="pg-badge gray" style="margin-left:4px;">{{ cn_write_count or 0 }}</span>
+  </a>
+  <a href="{{ url_for('parent.vocab_cn_recognize') }}" class="pg-tab-item {% if active_tab == 'cn_recog' %}active{% endif %}">
+    👁️ 中文会认
+    <span class="pg-badge gray" style="margin-left:4px;">{{ cn_recog_count or 0 }}</span>
+  </a>
+</div>
+
+<!-- Quick actions -->
+<div class="pg-card fade-in">
+  <div class="pg-card-title">⚡ 快捷操作</div>
+  <div class="pg-flex wrap gap-3">
+    <a href="{{ url_for('parent.vocab_en') }}" class="quick-action-btn">
+      <span style="font-size:1.5rem;">📗</span>
+      <span>导入英文</span>
+      <span style="font-size:0.8rem;color:#888;">→</span>
+    </a>
+    <a href="{{ url_for('parent.vocab_cn_write') }}" class="quick-action-btn">
+      <span style="font-size:1.5rem;">✍️</span>
+      <span>导入中文</span>
+      <span style="font-size:0.8rem;color:#888;">→</span>
+    </a>
+    <a href="{{ url_for('parent.vocab_photo_import') }}" class="quick-action-btn">
+      <span style="font-size:1.5rem;">📸</span>
+      <span>拍照导入</span>
+      <span style="font-size:0.8rem;color:#888;">→</span>
+    </a>
+  </div>
+</div>
+
+<!-- Stats overview -->
+<div class="pg-card fade-in">
+  <div class="pg-card-title">📊 词汇概览</div>
+  <div class="pg-flex wrap gap-3">
+    <div class="stat-mini">
+      <div class="stat-val">{{ en_count or 0 }}</div>
+      <div class="stat-lbl">英文单词</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-val">{{ cn_write_count or 0 }}</div>
+      <div class="stat-lbl">中文会写</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-val">{{ cn_recog_count or 0 }}</div>
+      <div class="stat-lbl">中文会认</div>
+    </div>
+  </div>
+</div>
+
+<style>
+.quick-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  background: #f8f6ff;
+  border-radius: 14px;
+  border: 1px solid #e8e6ff;
+  text-decoration: none;
+  color: #2c2c2c;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  flex: 1;
+  min-width: 120px;
+}
+.quick-action-btn:hover {
+  background: #f0eeff;
+  border-color: #6c63ff;
+  text-decoration: none;
+}
+.stat-mini {
+  flex: 1;
+  text-align: center;
+  padding: 16px;
+  background: #fdf8f0;
+  border-radius: 14px;
+  min-width: 80px;
+}
+.stat-val {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #6c63ff;
+}
+.stat-lbl {
+  font-size: 0.8rem;
+  color: #888;
+  margin-top: 4px;
+}
+</style>
+
+<div class="mt-3 fade-in">
+  <a href="{{ url_for('parent.dashboard') }}" class="pg-btn outline sm">&larr; 返回家长中心</a>
+</div>
+{% endblock %}

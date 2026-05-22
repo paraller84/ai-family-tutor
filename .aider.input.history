@@ -1,0 +1,142 @@
+
+# 2026-05-18 22:25:19.328138
++
++增强家长仪表盘。验收条件见 docs/acceptance-criteria-p0-dashboard.md。
++
++在后端 routes/parent.py 的 dashboard() 函数中新增:
++1. total_coin_balance = COALESCE(SUM(amount), 0) FROM coin_transactions 取绝对值
++2. 本月学习日程: SELECT schedule_date FROM practice_schedule WHERE student_id=? AND date(schedule_date) BETWEEN '当月1号' AND '当月月底' GROUP BY schedule_date
++3. 传递 students 列表到模板（已有的）
++
++在模板 templates/parent/dashboard.html 中:
++1. 顶部积分栏: 显示总余额(大数字金色💰)+待审批badge，点击跳转 coin_overview
++2. 4个统计卡片保持不变
++3. 6入口网格保持不变
++4. 下方新增学习日历: 42格(7列×6行)，当月日期，有练习日程的日期标绿色圆点
++5. 暗色科技风配色
++
++设计参考原型 prototypes/p0/prototype_dashboard.html。
++注意: base.html 已有通用样式，直接使用即可。
++
+
+# 2026-05-18 22:25:19.328178
++
++增强家长仪表盘。验收条件见 docs/acceptance-criteria-p0-dashboard.md。
++
++在后端 routes/parent.py 的 dashboard() 函数中新增:
++1. total_coin_balance = COALESCE(SUM(amount), 0) FROM coin_transactions 取绝对值
++2. 本月学习日程: SELECT schedule_date FROM practice_schedule WHERE student_id=? AND date(schedule_date) BETWEEN '当月1号' AND '当月月底' GROUP BY schedule_date
++3. 传递 students 列表到模板（已有的）
++
++在模板 templates/parent/dashboard.html 中:
++1. 顶部积分栏: 显示总余额(大数字金色💰)+待审批badge，点击跳转 coin_overview
++2. 4个统计卡片保持不变
++3. 6入口网格保持不变
++4. 下方新增学习日历: 42格(7列×6行)，当月日期，有练习日程的日期标绿色圆点
++5. 暗色科技风配色
++
++设计参考原型 prototypes/p0/prototype_dashboard.html。
++注意: base.html 已有通用样式，直接使用即可。
++
+
+# 2026-05-18 22:26:05.256502
++
++积分管理重设计为3Tab界面。验收条件见 docs/acceptance-criteria-p0-coin.md。
++
++在后端 routes/parent.py 中:
++1. 扩展 coin_overview() 路由: 
++   - 每个学生的积分余额（SELECT student_id, s.name, COALESCE(SUM(t.amount),0) as balance FROM coin_transactions t JOIN students s ON s.id=t.student_id GROUP BY t.student_id）
++   - 总余额（COALESCE(SUM(amount),0)）
++   - 最近100条流水记录（带学生姓名JOIN）
++   - 待审批数量
++   - 审批列表+带学生姓名
++   - COIN_REWARDS 字典
++2. 新增路由 /parent/coin-reward (POST): 
++   - 接收 student_id, reason, amount
++   - amount必须是正整数且≤1000
++   - 验证student_id和reason非空
++   - 查询当前余额: SELECT COALESCE(SUM(amount),0) FROM coin_transactions WHERE student_id=?
++   - INSERT INTO coin_transactions (student_id, amount, balance_after, reason) VALUES (?, ?, ?, ?)
++   - 余额计算: balance_after = 当前余额 + amount
++   - flash 成功 → redirect 回 coin_overview
++
++在模板 templates/parent/coin_overview.html 中:
++1. 完全重写为3Tab布局，引用原型prototypes/p0/prototype_coin.html的设计
++2. 顶部: 总余额(大数字金色💰)+ 各学生余额列表（卡片式）
++3. 3Tab切换JS（active/inactive类名）
++4. Tab1 📋积分流水: 表格显示时间|学生|操作|金额|余额, 带学生+日期筛选, 空态显示「暂无记录」
++5. Tab2 🎁手动奖励: 表单(选学生+选原因下拉从COIN_REWARDS取+输入金额)+提交POST到/parent/coin-reward
++6. Tab3 ✅消费审批: 循环审批列表(学生姓名+物品+积分+时间), 通过/拒绝按钮(表单POST到/parent/coin-approvals/), 待审批为0时显示空态
++7. 暗色科技风配色（参考原型: 背景#0a0e1a, 卡片#111827/#1a1f2e, 金色#fbbf24, 蓝色#3b82f6）
++8. 奖励原因下拉选项使用COIN_REWARDS字典的可读中文名
++9. 审批badge显示待审批数量
++
+
+# 2026-05-18 22:26:05.256557
++
++积分管理重设计为3Tab界面。验收条件见 docs/acceptance-criteria-p0-coin.md。
++
++在后端 routes/parent.py 中:
++1. 扩展 coin_overview() 路由: 
++   - 每个学生的积分余额（SELECT student_id, s.name, COALESCE(SUM(t.amount),0) as balance FROM coin_transactions t JOIN students s ON s.id=t.student_id GROUP BY t.student_id）
++   - 总余额（COALESCE(SUM(amount),0)）
++   - 最近100条流水记录（带学生姓名JOIN）
++   - 待审批数量
++   - 审批列表+带学生姓名
++   - COIN_REWARDS 字典
++2. 新增路由 /parent/coin-reward (POST): 
++   - 接收 student_id, reason, amount
++   - amount必须是正整数且≤1000
++   - 验证student_id和reason非空
++   - 查询当前余额: SELECT COALESCE(SUM(amount),0) FROM coin_transactions WHERE student_id=?
++   - INSERT INTO coin_transactions (student_id, amount, balance_after, reason) VALUES (?, ?, ?, ?)
++   - 余额计算: balance_after = 当前余额 + amount
++   - flash 成功 → redirect 回 coin_overview
++
++在模板 templates/parent/coin_overview.html 中:
++1. 完全重写为3Tab布局，引用原型prototypes/p0/prototype_coin.html的设计
++2. 顶部: 总余额(大数字金色💰)+ 各学生余额列表（卡片式）
++3. 3Tab切换JS（active/inactive类名）
++4. Tab1 📋积分流水: 表格显示时间|学生|操作|金额|余额, 带学生+日期筛选, 空态显示「暂无记录」
++5. Tab2 🎁手动奖励: 表单(选学生+选原因下拉从COIN_REWARDS取+输入金额)+提交POST到/parent/coin-reward
++6. Tab3 ✅消费审批: 循环审批列表(学生姓名+物品+积分+时间), 通过/拒绝按钮(表单POST到/parent/coin-approvals/), 待审批为0时显示空态
++7. 暗色科技风配色（参考原型: 背景#0a0e1a, 卡片#111827/#1a1f2e, 金色#fbbf24, 蓝色#3b82f6）
++8. 奖励原因下拉选项使用COIN_REWARDS字典的可读中文名
++9. 审批badge显示待审批数量
++
+
+# 2026-05-18 22:26:13.021734
++
++改造登录页面PIN输入。验收条件见 accept-criteria-p0-entry.md。
++
++改造为6个圆形点(○)显示，输一位变实心(●)。
++页面底部增加数字键盘(0-9+退格+清除)。
++6位输满自动提交。
++
++保持form字段不变：name=pin, name=action value=student, 隐藏域student_id。
++保持家长登录链接。
++保持flash错误区域。
++
++设计参考原型文件 prototypes/p0/prototype_entry_pin.html 的布局风格。
++暗色科技风配色。
++
++重要: 提交依然走 POST / 路由，session['student_id'] 设置逻辑不变，只改模板不碰后端。
++
+
+# 2026-05-18 22:26:13.021765
++
++改造登录页面PIN输入。验收条件见 accept-criteria-p0-entry.md。
++
++改造为6个圆形点(○)显示，输一位变实心(●)。
++页面底部增加数字键盘(0-9+退格+清除)。
++6位输满自动提交。
++
++保持form字段不变：name=pin, name=action value=student, 隐藏域student_id。
++保持家长登录链接。
++保持flash错误区域。
++
++设计参考原型文件 prototypes/p0/prototype_entry_pin.html 的布局风格。
++暗色科技风配色。
++
++重要: 提交依然走 POST / 路由，session['student_id'] 设置逻辑不变，只改模板不碰后端。
++

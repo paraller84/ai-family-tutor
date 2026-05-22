@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}出题设置 — {{ student.name }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  .st-card { background:#ffffff; border:1px solid #dce8f5; border-radius:14px; padding:20px; margin-bottom:14px; }
+  .st-card-title { font-size:0.95rem; font-weight:600; margin-bottom:14px; color:#64748b; display:flex; align-items:center; gap:8px; }
+  .st-form-group { margin-bottom:16px; }
+  .st-form-group:last-child { margin-bottom:0; }
+  .st-label { display:block; font-size:0.85rem; font-weight:500; color:#64748b; margin-bottom:6px; }
+  .st-hint { font-size:0.75rem; color:#94a3b8; margin-top:4px; }
+  .st-select, .st-input { width:100%; padding:10px 12px; background:#ffffff; border:1px solid #dce8f5; border-radius:8px; color:#1e293b; font-size:0.95rem; outline:none; }
+  .st-select:focus, .st-input:focus { border-color:#0284c7; }
+  .st-lesson-display { font-size:2rem; font-weight:700; text-align:center; color:#0284c7; margin:10px 0; }
+  .st-diff-labels { display:flex; gap:6px; margin-top:4px; }
+  .st-diff-label { flex:1; text-align:center; font-size:0.7rem; color:#94a3b8; }
+  .st-range { width:100%; accent-color:#0284c7; }
+  .st-btn-row { display:flex; gap:10px; margin-top:20px; }
+  .st-btn { padding:12px 24px; border:none; border-radius:10px; font-size:0.95rem; font-weight:600; cursor:pointer; transition:.2s; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+  .st-btn:active { transform:scale(0.97); }
+  .st-btn-primary { background:linear-gradient(135deg,#0284c7,#0369a1); color:#fff; flex:1; }
+  .st-btn-primary:hover { box-shadow:0 4px 16px rgba(2,132,199,.3); }
+  .st-btn-secondary { background:#f0f7ff; color:#64748b; border:1px solid #dce8f5; }
+  .st-btn-secondary:hover { border-color:#93c5fd; }
+</style>
+
+<div class="pg-top fade-in">
+  <div class="pg-top-left">
+    <a href="{{ url_for('chinese.dashboard', student_id=student.id) }}" class="text-muted" style="font-size:1.3rem;text-decoration:none;">&larr;</a>
+    <span style="font-size:1.5rem;">🎯</span>
+    <span class="pg-top-title">出题设置 — {{ student.name }}</span>
+  </div>
+</div>
+
+<form method="POST">
+  <div class="st-card fade-in">
+    <div class="st-card-title">📖 当前进度</div>
+    <div class="st-form-group">
+      <label class="st-label" for="semester">当前学期</label>
+      <select name="semester" id="semester" class="st-select">
+        {% for v, l in [('1上','一年级上'),('1下','一年级下'),('2上','二年级上'),('2下','二年级下'),
+                        ('3上','三年级上'),('3下','三年级下'),('4上','四年级上'),('4下','四年级下'),
+                        ('5上','五年级上'),('5下','五年级下'),('6上','六年级上'),('6下','六年级下')] %}
+        <option value="{{ v }}" {% if settings.semester == v %}selected{% endif %}>{{ l }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="st-form-group">
+      <label class="st-label" for="current_lesson">当前课号</label>
+      <input type="number" name="current_lesson" id="current_lesson" class="st-input"
+             value="{{ settings.current_lesson or 1 }}" min="1" max="50">
+      <div class="st-hint">出题范围为 [当前课-1, 当前课, 当前课+1] 三课内容</div>
+      <div class="st-lesson-display" id="lessonDisplay">{{ settings.current_lesson or 1 }}</div>
+    </div>
+  </div>
+
+  <div class="st-card fade-in">
+    <div class="st-card-title">📊 难度偏好</div>
+    <div class="st-form-group">
+      <label class="st-label">难度级别</label>
+      <input type="range" name="difficulty_pref" id="difficulty_pref"
+             class="st-range" min="1" max="5"
+             value="{{ settings.difficulty_pref or 3 }}"
+             oninput="updateDiff(this.value)" style="width:100%;">
+      <div class="st-diff-labels">
+        <span class="st-diff-label">简单</span>
+        <span class="st-diff-label">偏易</span>
+        <span class="st-diff-label">适中</span>
+        <span class="st-diff-label">偏难</span>
+        <span class="st-diff-label">挑战</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="st-btn-row fade-in">
+    <a href="{{ url_for('chinese.dashboard', student_id=student.id) }}" class="st-btn st-btn-secondary">← 返回</a>
+    <button type="submit" class="st-btn st-btn-primary">💾 保存设置</button>
+  </div>
+</form>
+
+<script>
+function updateDiff(val) {
+  document.getElementById('lessonDisplay').textContent = document.getElementById('current_lesson').value || '1';
+}
+document.getElementById('current_lesson').addEventListener('input', function() {
+  document.getElementById('lessonDisplay').textContent = this.value || '1';
+});
+</script>
+{% endblock %}

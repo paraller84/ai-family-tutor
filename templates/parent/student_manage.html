@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}AI家庭教师 — 学生管理{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  .student-card {
+    background:#fff; border:1px solid #dce8f5; border-radius:12px; padding:14px; margin-bottom:10px;
+    transition:.2s; cursor:pointer; position:relative;
+  }
+  .student-card:hover { box-shadow:0 4px 16px rgba(2,132,199,.08); }
+  .student-card.selected {
+    border-color:#0284c7; box-shadow:0 0 0 2px rgba(2,132,199,.12),0 4px 16px rgba(2,132,199,.14);
+  }
+  .student-card.unselected { opacity:.75; }
+  .sc-row { display:flex; align-items:center; gap:12px; }
+  .sc-avatar { width:44px; height:44px; border-radius:50%; background:#dbeafe; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+  .sc-info { flex:1; min-width:0; }
+  .sc-name { font-size:15px; font-weight:600; color:#1e293b; }
+  .sc-meta { font-size:11px; color:#64748b; margin-top:2px; }
+  .sc-stats { display:flex; gap:12px; margin-top:6px; }
+  .sc-stat { font-size:10px; color:#94a3b8; }
+  .sc-stat strong { color:#0284c7; font-size:12px; }
+  .sc-actions { display:flex; gap:4px; flex-shrink:0; }
+  .sc-btn {
+    width:30px; height:30px; border-radius:8px; border:1px solid #dce8f5;
+    background:#fff; display:flex; align-items:center; justify-content:center;
+    font-size:13px; cursor:pointer; transition:.15s;
+  }
+  .sc-btn:hover { background:#f0f7ff; border-color:#0284c7; }
+  .sc-btn.danger:hover { background:#fee2e2; border-color:#dc2626; }
+
+  .add-form-card {
+    background:#fff; border:1px dashed #0284c7; border-radius:12px; padding:16px; margin-bottom:10px;
+  }
+  .add-form-card h4 { font-size:14px; font-weight:600; color:#0369a1; margin-bottom:12px; display:flex; align-items:center; gap:6px; }
+  .af-group { margin-bottom:10px; }
+  .af-group label { font-size:11px; color:#64748b; display:block; margin-bottom:3px; }
+  .af-input, .af-select {
+    width:100%; padding:8px 10px; border:1px solid #dce8f5; border-radius:8px;
+    font-size:13px; color:#1e293b; outline:none; background:#fff;
+  }
+  .af-input:focus, .af-select:focus { border-color:#0284c7; }
+
+  .avatar-grid { display:flex; gap:6px; flex-wrap:wrap; }
+  .avatar-opt {
+    width:36px; height:36px; border-radius:50%; border:2px solid transparent;
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+    cursor:pointer; transition:.15s;
+  }
+  .avatar-opt:hover { border-color:#93c5fd; background:#f0f7ff; }
+  .avatar-opt.selected { border-color:#0284c7; background:#dbeafe; }
+
+  .empty-state { text-align:center; padding:40px 20px; color:#64748b; }
+  .empty-state .icon { font-size:48px; margin-bottom:12px; }
+
+  .edit-overlay {
+    position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,.3);
+    display:none; z-index:200; align-items:center; justify-content:center;
+  }
+  .edit-overlay.show { display:flex; }
+  .edit-box {
+    background:#fff; border-radius:14px; padding:20px; max-width:360px; width:90%;
+    box-shadow:0 8px 32px rgba(2,132,199,.2);
+  }
+  .edit-box h4 { font-size:15px; font-weight:600; margin-bottom:14px; display:flex; justify-content:space-between; }
+  .edit-box .close-btn { cursor:pointer; color:#94a3b8; font-size:18px; }
+
+  .add-toggle {
+    display:flex; align-items:center; gap:6px; padding:10px 16px; border:1px dashed #0284c7;
+    border-radius:12px; color:#0284c7; font-size:13px; font-weight:500;
+    cursor:pointer; transition:.2s; justify-content:center; margin-bottom:10px;
+  }
+  .add-toggle:hover { background:#f0f7ff; }
+</style>
+
+<div class="page-tabs">
+  <span class="page-tab active">👥 学生管理</span>
+  <a href="{{ url_for('parent.dashboard') }}" class="page-tab">← 返回首页</a>
+</div>
+
+<!-- Student list -->
+{% if students %}
+  {% for student in students %}
+  <div class="student-card {% if student.id == 1 %}selected{% else %}unselected{% endif %}" data-id="{{ student.id }}">
+    <div class="sc-row">
+      <div class="sc-avatar">{{ student.avatar or '😊' }}</div>
+      <div class="sc-info">
+        <div class="sc-name">{{ student.name }}</div>
+        <div class="sc-meta">
+          {{ student.grade or '未设置' }}
+          {% if student.last_study_time %}
+            · 上次学习: {{ student.last_study_time[:10] }}
+          {% endif %}
+        </div>
+        <div class="sc-stats">
+          <span class="sc-stat">正确率 <strong>{% if student.accuracy is defined %}{{ student.accuracy }}%{% else %}--{% endif %}</strong></span>
+          <span class="sc-stat">练习次数 <strong>{% if student.practice_count is defined %}{{ student.practice_count }}{% else %}0{% endif %}</strong></span>
+          <span class="sc-stat">积分 <strong>{% if student.coins is defined %}{{ student.coins }}{% else %}0{% endif %}</strong></span>
+        </div>
+      </div>
+      <div class="sc-actions">
+        <button class="sc-btn" onclick="editStudent({{ student.id }}, '{{ student.name }}', '{{ student.grade or '' }}', '{{ student.pin or '' }}', '{{ student.avatar or '😊' }}')" title="编辑">✏️</button>
+        <form method="POST" action="{{ url_for('parent.students_edit', id=student.id) }}" style="display:inline;" onsubmit="return confirm('确定删除学生 {{ student.name }}？')">
+          <input type="hidden" name="is_active" value="0">
+          <input type="hidden" name="name" value="{{ student.name }}">
+          <input type="hidden" name="pin" value="{{ student.pin }}">
+          <button class="sc-btn danger" title="删除">🗑️</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+<div class="empty-state">
+  <div class="icon">👶</div>
+  <p style="font-size:15px;font-weight:600;color:#1e293b;margin-bottom:6px;">暂无学生</p>
+  <p style="font-size:12px;">添加第一个学生开始使用</p>
+</div>
+{% endif %}
+
+<!-- Add student toggle -->
+<div class="add-toggle" onclick="toggleAddForm()" id="addToggle">➕ 添加学生</div>
+
+<!-- Add student form (initially hidden) -->
+<div class="add-form-card" id="addForm" style="display:none;">
+  <h4>➕ 添加学生</h4>
+  <form method="POST" action="{{ url_for('parent.students_add') }}">
+    <div class="af-group">
+      <label>学生姓名</label>
+      <input type="text" name="name" class="af-input" placeholder="请输入姓名" required>
+    </div>
+    <div class="af-group">
+      <label>年级</label>
+      <select name="grade" class="af-select">
+        <option value="一年级">一年级</option>
+        <option value="二年级">二年级</option>
+        <option value="三年级" selected>三年级</option>
+        <option value="四年级">四年级</option>
+        <option value="五年级">五年级</option>
+        <option value="六年级">六年级</option>
+      </select>
+    </div>
+    <div class="af-group">
+      <label>教材版本</label>
+      <select name="textbook" class="af-select">
+        <option value="人教版">人教版</option>
+        <option value="北师大版">北师大版</option>
+        <option value="苏教版">苏教版</option>
+      </select>
+    </div>
+    <div class="af-group">
+      <label>PIN码（4位数字）</label>
+      <input type="text" name="pin" class="af-input" placeholder="如：1234" required pattern="[0-9]{4,6}" title="4-6位数字">
+    </div>
+    <div class="af-group">
+      <label>选择头像</label>
+      <div class="avatar-grid" id="avatarSelector">
+        {% for emoji in ['😊', '🌟', '🚀', '🐱', '🐶', '🦊', '🐼', '🌈', '🎨', '🎵', '⚽', '📚'] %}
+        <label class="avatar-opt {% if loop.first %}selected{% endif %}" data-emoji="{{ emoji }}" onclick="selectAvatar(this)">
+          <input type="radio" name="avatar" value="{{ emoji }}" {% if loop.first %}checked{% endif %} hidden>
+          <span>{{ emoji }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;justify-content:center;">添加学生</button>
+  </form>
+</div>
+
+<!-- Edit modal -->
+<div class="edit-overlay" id="editModal">
+  <div class="edit-box">
+    <h4>✏️ 编辑学生 <span class="close-btn" onclick="closeEdit()">✕</span></h4>
+    <form method="POST" id="editForm">
+      <div class="af-group">
+        <label>学生姓名</label>
+        <input type="text" name="name" id="editName" class="af-input" required>
+      </div>
+      <div class="af-group">
+        <label>年级</label>
+        <select name="grade" id="editGrade" class="af-select">
+          <option value="一年级">一年级</option>
+          <option value="二年级">二年级</option>
+          <option value="三年级">三年级</option>
+          <option value="四年级">四年级</option>
+          <option value="五年级">五年级</option>
+          <option value="六年级">六年级</option>
+        </select>
+      </div>
+      <div class="af-group">
+        <label>PIN码</label>
+        <input type="text" name="pin" id="editPin" class="af-input" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;justify-content:center;">保存修改</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function toggleAddForm() {
+  var form = document.getElementById('addForm');
+  var toggle = document.getElementById('addToggle');
+  if (form.style.display === 'none') {
+    form.style.display = 'block';
+    toggle.textContent = '− 收起表单';
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else {
+    form.style.display = 'none';
+    toggle.textContent = '➕ 添加学生';
+  }
+}
+
+function selectAvatar(el) {
+  document.querySelectorAll('.avatar-opt').forEach(function(e) { e.classList.remove('selected'); });
+  el.classList.add('selected');
+  el.querySelector('input').checked = true;
+}
+
+function editStudent(id, name, grade, pin, avatar) {
+  document.getElementById('editForm').action = '/parent/students/' + id + '/edit';
+  document.getElementById('editName').value = name;
+  document.getElementById('editGrade').value = grade;
+  document.getElementById('editPin').value = pin;
+  document.getElementById('editModal').classList.add('show');
+}
+
+function closeEdit() {
+  document.getElementById('editModal').classList.remove('show');
+}
+</script>
+{% endblock %}

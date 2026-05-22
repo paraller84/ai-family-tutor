@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--green:#3fb950;--red:#f85149;--orange:#ffa657;--yellow:#d29922;--blue:#58a6ff;--gray:#8b949e;--pink:#db61a2;--purple:#bc8cff;--fg:#e6edf3;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Noto Sans SC,sans-serif;padding:24px;max-width:1200px;margin:0 auto}
+h1{font-size:26px;margin-bottom:8px;border-bottom:2px solid var(--border);padding-bottom:12px}
+h2{font-size:20px;margin:28px 0 12px;padding-left:10px;border-left:3px solid var(--blue)}
+h3{font-size:16px;margin:20px 0 10px;color:var(--blue)}
+h4{font-size:14px;margin:14px 0 6px;color:var(--orange)}
+.meta{color:var(--gray);font-size:14px;margin-bottom:28px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px}
+.tag-p0{background:#3d1114;color:var(--red)}.tag-p1{background:#3d1f00;color:var(--orange)}
+.tag-p2{background:#0c2d48;color:var(--blue)}.tag-done{background:#0d2818;color:var(--green)}
+.role-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:10px}
+.role-pm{background:#1a2d48;color:var(--blue);border:1px solid var(--blue)}
+.role-ai{background:#1d3520;color:var(--green);border:1px solid var(--green)}
+.role-arch{background:#3d2800;color:var(--yellow);border:1px solid var(--yellow)}
+.priority{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.p-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center}
+.p-box .p-num{font-size:20px;font-weight:700}
+.p-box .p-lbl{font-size:11px;color:var(--gray);margin-top:2px}
+.p-box.p-p0 .p-num{color:var(--red)}.p-box.p-p1 .p-num{color:var(--orange)}.p-box.p-p2 .p-num{color:var(--blue)}.p-box.p-done .p-num{color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+th,td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--gray);font-weight:600;font-size:11px;white-space:nowrap}
+tr:hover{background:rgba(255,255,255,0.02)}
+.code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--bg);padding:2px 5px;border-radius:3px;color:var(--orange)}
+ol{padding-left:20px;counter-reset:item}
+ol li{list-style:none;counter-increment:item;padding:4px 0}
+ol li::before{content:counter(item) '. ';color:var(--blue);font-weight:700}
+ul{padding-left:18px}ul li{padding:3px 0}
+.ph{color:var(--blue)}
+.ph2{color:var(--orange)}
+.ph3{color:var(--purple)}
+</style>
+</head>
+<body>
+
+<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px;">
+<span class="role-badge role-pm">📦 资深产品经理</span>
+<span class="role-badge role-ai">🤖 AI应用专家</span>
+<span class="role-badge role-arch">🏗️ 资深系统架构师</span>
+</div>
+
+<h1>Phase 3 — 语文模块优化方案</h1>
+<div class="meta">基于 Phase 1（全量审计）+ Phase 2（三视角检视）· 2026-05-17 · [DeepSeek V4 Flash]</div>
+
+<!-- 优先级分布 -->
+<div class="priority">
+<div class="p-box p-p0"><div class="p-num">3</div><div class="p-lbl">P0 — 本轮必做</div><div class="p-lbl" style="color:var(--red);font-size:10px;">🚨 阻断型</div></div>
+<div class="p-box p-p1"><div class="p-num">6</div><div class="p-lbl">P1 — 本轮应做</div><div class="p-lbl" style="color:var(--orange);font-size:10px;">⚡ 高价值</div></div>
+<div class="p-box p-p2"><div class="p-num">5</div><div class="p-lbl">P2 — 延期</div><div class="p-lbl" style="color:var(--blue);font-size:10px;">🧊 下次迭代</div></div>
+<div class="p-box p-done"><div class="p-num">8</div><div class="p-lbl">已解决</div><div class="p-lbl" style="color:var(--green);font-size:10px;">✅ Phase 1-2已修复</div></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 角色1: 产品经理 -->
+<!-- ============================================================ -->
+<h2>📦 PM视角 — 功能路线图</h2>
+
+<div class="card">
+<h3>P0 — 本轮必做（阻断型缺失去功能）</h3>
+
+<h4>#P0.1 看拼音写词语 — 显示完整词语拼音</h4>
+<table>
+<tr><th>现状</th><td>多字词语只显示第一个字的拼音（如"骄傲"只显示"jiāo"）</td></tr>
+<tr><th>根因</th><td>practice_engine.py中pinyin_to_word题型只展示question_text的第一个拼音</td></tr>
+<tr><th>方案</th><td>展示每个字的拼音（以空格分隔，如"jiāo ào"），每个字的拼音顶对齐对应的手写格子</td></tr>
+<tr><th>工作量</th><td><span class="tag tag-p1">约30分钟</span> 改1个模板+1个路由</td></tr>
+</table>
+
+<h4>#P0.2 新增「写汉字」题型（会写字→填写单个汉字）</h4>
+<table>
+<tr><th>说明</th><td>与"看拼音写词语"互补：给出单个汉字的拼音，学生写出对应的汉字。这是部编版三下最核心的考察方式。</td></tr>
+<tr><th>出题源</th><td>textbook_chars表（183个会写字）→ day, unit, lesson, char, pinyin, strokes, radical, decomposition</td></tr>
+<tr><th>题量</th><td>每课约20个会写字 → 每课20题，9课共180题</td></tr>
+<tr><th>工作量</th><td><span class="tag tag-p1">约2-3小时</span> 新增question_type → write_char，扩充出题上下文包，模板适配</td></tr>
+</table>
+
+<h4>#P0.3 新增「组词造句」题型</h4>
+<table>
+<tr><th>说明</th><td>给一个生字，要求组成词语再造句。三年级作文的起点训练。</td></tr>
+<tr><th>出题策略</th><td>LLM基于selected_chars+textbook_words生成三选一/二选一组词选择 + 填空造句</td></tr>
+<tr><th>题量</th><td>每课5题，9课共45题</td></tr>
+<tr><th>工作量</th><td><span class="tag tag-p1">约2-3小时</span> 提示词+模板+路由</td></tr>
+</table>
+
+</div>
+
+<div class="card">
+<h3>P1 — 本轮应做（高价值优化）</h3>
+
+<h4>#P1.1 旧练习系统下线</h4>
+<table>
+<tr><th>内容</th><td>移除practice_sessions表(24行)+practice_answers表(240行)、6个死模板、9张空表、16个一次性脚本</td></tr>
+<tr><th>风险</th><td>🚨 旧路由仍在引用（student_submit_answer, student_get_question），需确认无活动依赖</td></tr>
+<tr><th>方案</th><td>"渐进冻结"：路由保留但加"已下线"提示 → 确认无影响后 → 删除表和文件</td></tr>
+<tr><th>工作量</th><td><span class="tag tag-p1">约1.5小时</span> 需谨慎处理</td></tr>
+</table>
+
+<h4>#P1.2 知识图谱数据填充</h4>
+<table>
+<tr><th>内容</th><td>knowledge_points表为0行 → 生成三级知识点结构（单元→课→知识点）+ 计算掌握率</td></tr>
+<tr><th>方案</th><td>LLM生成知识点树 → 落库 → 关联question_bank → 基于practice_records统计掌握率</td></tr>
+<tr><th>工作量</th><td><span class="tag tag-p1">约1小时</span> 脚本+SQL</td></tr>
+</table>
+
+<h4>#P1.3 作文辅导入门功能</h4>
+<table>
+<tr><th>说明</th><td>三年级作文刚需，先做一个最小可行版本：拍照上传作文 → LLM批改(结构/语法/用词) → 显示批改反馈</td></tr>
+<tr><th>技术</th><td>复用OCR拍照管线 → call LLM with 作文批改提示词 → 返回结构化批改结果</td></tr>
+<tr><th>工作量</th><td><span class="tag tag-p1">约3-4小时</span> 含前端拍照+批改展示</td></tr>
+</table>
+
+<h4>#P1.4 学习报告增加题型维度</h4>
+<table>
+<tr><th>内容</th><td>家长/学生学习报告增加按题型分组的正确率统计+薄弱题型标注</td></tr>
+<tr><th>工作量</th><td><span class="tag tag-p2">约30分钟</span> SQL分组+模板</td></tr>
+</table>
+
+<h4>#P1.5 错题总览（家长视角）</h4>
+<table>
+<tr><th>内容</th><td>家长dashboard增加"高频错误字词"卡片，按错题次数降序排列</td></tr>
+<tr><th>工作量</th><td><span class="tag tag-p2">约20分钟</span> SQL + 模板片段</td></tr>
+</table>
+
+<h4>#P1.6 练习完成通知（家长）</h4>
+<table>
+<tr><th>内容</th><td>学生完成练习后向家长端推送消息（右上角小红点+通知列表）</td></tr>
+<tr><th>工作量</th><td><span class="tag tag-p1">约1小时</span> 通知表+轮询接口+前端小红点</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>P2 — 延期（下轮迭代）</h3>
+<table>
+<tr><th>#</th><th>功能</th><th>原因</th></tr>
+<tr><td>P2.1</td><td>阅读理解模块（短文+题目）</td><td>内容源建设成本高，需采集课文+标注题目</td></tr>
+<tr><td>P2.2</td><td>SM-2间隔重复</td><td>需要多轮数据积累后才有意义</td></tr>
+<tr><td>P2.3</td><td>自适应出题</td><td>需足够的答题数据后启动难度校准</td></tr>
+<tr><td>P2.4</td><td>纸笔练习PDF导出</td><td>非核心场景，可手动截图打印</td></tr>
+<tr><td>P2.5</td><td>多学生快速切换</td><td>用户当前只有一个孩子在用，优先级低</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<!-- 角色2: AI专家 -->
+<!-- ============================================================ -->
+<h2>🤖 AI专家视角 — LLM集成策略</h2>
+
+<div class="card">
+<h3>LLM调用点梳理</h3>
+<table>
+<tr><th>调用点</th><th>当前状态</th><th>优化方向</th></tr>
+<tr><td>OCR手写识别（/api/handwriting_recognize）</td><td><span class="tag tag-done">已上线</span> qwen-vl-ocr</td><td>增加返回置信度分数的阈值配置，低置信度时提示"请重写"而不是提交错误结果</td></tr>
+<tr><td>拍照导入OCR</td><td><span class="tag tag-done">已上线</span></td><td>已稳定</td></tr>
+<tr><td colspan="3" style="color:var(--blue);font-weight:600;text-align:center;">⬇️ 本轮新增 LLM 调用点</td></tr>
+<tr><td><strong>LLM出题引擎</strong></td><td><span class="tag tag-p1">新建</span></td><td>已设计7模块上下文包+Schema校验，需实现generate_chinese_practice()函数</td></tr>
+<tr><td><strong>作文批改</strong></td><td><span class="tag tag-p1">新建</span></td><td>结构化批改提示词（结构/语法/用词/建议 四维度）</td></tr>
+<tr><td><strong>知识点生成</strong></td><td><span class="tag tag-p1">新建</span></td><td>一步LLM调用生成完整知识点树+关联题目</td></tr>
+</table>
+
+<h3>OCR手写识别优化点</h3>
+<table>
+<tr><th>问题</th><th>方案</th><th>优先级</th></tr>
+<tr><td>小学生手写不稳定导致误识别</td><td>增加置信度阈值卡控，<0.7时提示"写清楚再试试"</td><td><span class="tag tag-p1">本轮</span></td></tr>
+<tr><td>手写识别只支持单字（目前就是逐字判断OK）</td><td>保持逐字识别，已实现</td><td><span class="tag tag-done">已OK</span></td></tr>
+<tr><td>偶尔返回非JSON</td><td>已增加正则提取容错</td><td><span class="tag tag-done">已修复</span></td></tr>
+</table>
+
+<h3>LLM Token预算</h3>
+<table>
+<tr><th>用途</th><th>调用频次</th><th>每次约</th><th>日消耗</th></tr>
+<tr><td>OCR手写识别（每字）</td><td>每天15字 × 手写</td><td>~250 tokens</td><td>~3,750 tokens</td></tr>
+<tr><td>出题引擎（每周batch）</td><td>每周1次</td><td>~8K tokens（含7模块上下文）</td><td>~1,150 tokens/天</td></tr>
+<tr><td>作文批改</td><td>每周2-3篇</td><td>~2K tokens</td><td>~600 tokens/天</td></tr>
+<tr><td>知识点填充（一次性）</td><td>一次性</td><td>~3K tokens</td><td>0（一次性）</td></tr>
+<tr><td style="font-weight:600">日合计/预估</td><td></td><td></td><td>~5,500 tokens</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<!-- 角色3: 架构师 -->
+<!-- ============================================================ -->
+<h2>🏗️ 架构师视角 — 代码重构方案</h2>
+
+<div class="card">
+<h3>重构优先级 (基于Phase 1 Codex质量门禁结果)</h3>
+<table>
+<tr><th>#</th><th>门禁分类</th><th>发现问题数</th><th>优先级</th><th>处理策略</th></tr>
+<tr><td>门禁违规</td><td>A类(阻断)</td><td>4 → 已清零</td><td><span class="tag tag-done">已修复</span></td><td>practice_engine.py generate()缺少answer字段等</td></tr>
+<tr><td>门禁违规</td><td>B类(严重)</td><td>17</td><td><span class="tag tag-p1">本轮</span></td><td>Aider批量修复（见下方列表）</td></tr>
+<tr><td>门禁违规</td><td>C类(一般)</td><td>49</td><td><span class="tag tag-p2">延期</span></td><td>质量改进文件夹归档，下轮迭代</td></tr>
+<tr><td>门禁违规</td><td>D类(建议)</td><td>30</td><td><span class="tag tag-p2">延期</span></td><td>同上</td></tr>
+<tr><td>死代码</td><td>空表(9张)</td><td>9张(1%磁盘占用)</td><td><span class="tag tag-p1">本轮</span></td><td>渐进冻结后DROP</td></tr>
+<tr><td>死代码</td><td>死模板(6个)</td><td>无路由引用</td><td><span class="tag tag-p1">本轮</span></td><td>移到_archive/目录</td></tr>
+<tr><td>死代码</td><td>一次性脚本(16个)</td><td>scripts/目录</td><td><span class="tag tag-p2">延期</span></td><td>归类归档</td></tr>
+</table>
+
+<h3>B类(严重)门禁问题 — 处理策略</h3>
+<div style="font-size:13px;line-height:1.7;padding:8px 0">
+<span class="tag tag-p1">Aider批量</span> <strong>routes/student.py</strong> — start_practice()函数复杂度高(超过200行)、try块过大、硬编码参数多 → 拆分create_practice_session()+validate_submission()两个工具函数<br><br>
+<span class="tag tag-p1">Aider批量</span> <strong>services/practice_engine.py</strong> — QuestionGenerator类generate()有多条分支逻辑、部分方法超过40行 → 拆分为type-specific生成器<br><br>
+<span class="tag tag-p1">Aider批量</span> <strong>routes/parent_chinese.py</strong> — 多路由存在重复的SQL查询模式(查学生→查学期→查关联表) → 提取get_student_dashboard_context()共享函数<br><br>
+<span class="tag tag-p1">Aider批量</span> <strong>services/library_service.py</strong> — create_question_batch()函数参数过多(>8个) → 改用QuestionBatchConfig dataclass<br><br>
+<span class="tag tag-p1">Aider批量</span> <strong>数据库迁移</strong> — 新增answer_char_count列到practice_records表(type=`practice_engine`) + 移除practice_sessions外键引用
+</div>
+
+<h3>关键数据流改造</h3>
+<table>
+<tr><th>当前</th><th>改造后</th></tr>
+<tr><td>旧系统: practice_sessions → practice_answers</td><td>新系统: practice_schedule → practice_records (+练习逻辑)</td></tr>
+<tr><td>question_bank: 手动录入263题</td><td>question_bank: 出题引擎(LLM) + 手动录入双轨</td></tr>
+<tr><td>出题: 一次性脚本依赖</td><td>出题: Agent-driven每周batch，写入practice_library</td></tr>
+<tr><td>手写: 每字逐调用OCR</td><td>手写: 保持逐字(已优化识别速度~1s)</td></tr>
+<tr><td>错误追踪: wrong_questions表（追加式）</td><td>错误追踪: wrong_questions + practice_records.is_correct双源</td></tr>
+</table>
+
+<h3>新增文件清单</h3>
+<table>
+<tr><th>文件</th><th>用途</th><th>新增/修改</th></tr>
+<tr><td>/templates/student/pinyin_practice.html</td><td>看拼音写词语专用模板（与当前通用模板分离）</td><td><span class="tag tag-p1">新建</span></td></tr>
+<tr><td>/templates/student/composition.html</td><td>作文批改上传/展示页面</td><td><span class="tag tag-p1">新建</span></td></tr>
+<tr><td>/services/llm_orchestrator.py</td><td>LLM调用统一调度（OCR/出题/批改）</td><td><span class="tag tag-p1">新建</span></td></tr>
+<tr><td>/services/knowledge_graph_service.py</td><td>知识点树管理和掌握率计算</td><td><span class="tag tag-p2">新建</span></td></tr>
+<tr><td>/routes/student.py</td><td>新增compose_feedback路由+扩展现有路由参数</td><td><span class="tag tag-p1">修改</span></td></tr>
+<tr><td>/routes/parent_chinese.py</td><td>新增高频错误API+通知接口</td><td><span class="tag tag-p1">修改</span></td></tr>
+<tr><td>/templates/parent/chinese/dashboard.html</td><td>添加错题+通知卡片</td><td><span class="tag tag-p1">修改</span></td></tr>
+</table>
+
+<h3>执行批次规划</h3>
+<table>
+<tr><th>批次</th><th>内容</th><th>用时</th><th>工具</th></tr>
+<tr><td><strong>Batch A (P0)</strong></td><td>#P0.1 拼音完整显示 + #P0.2 写汉字题型</td><td>~3h</td><td>Aider + 手动验证</td></tr>
+<tr><td><strong>Batch B (P0)</strong></td><td>#P0.3 组词造句题型</td><td>~2.5h</td><td>Aider</td></tr>
+<tr><td><strong>Batch C (P1)</strong></td><td>#P1.1 旧系统渐进冻结 + 空表清理</td><td>~1h</td><td>Aider</td></tr>
+<tr><td><strong>Batch D (P1)</strong></td><td>#P1.2 知识图谱填充 + #P1.4报告题型维度</td><td>~1.5h</td><td>Aider</td></tr>
+<tr><td><strong>Batch E (P1)</strong></td><td>#P1.3 作文批改MVP + #P1.5 家长错题总览</td><td>~3h</td><td>Aider</td></tr>
+<tr><td><strong>Batch F (P1)</strong></td><td>#P1.6 练习完成通知 + #P1.7 整体符合性测试</td><td>~2h</td><td>Aider + curl全链路测试</td></tr>
+</table>
+
+<p style="color:var(--gray);font-size:13px;margin-top:12px;">合计预估: ~13小时开发 + ~2小时测试 = <strong>约15小时</strong></p>
+</div>
+
+<!-- ============================================================ -->
+<!-- 验收条件 -->
+<!-- ============================================================ -->
+<h2>📋 验收条件清单（编码SubAgent用）</h2>
+
+<div class="card">
+<ol>
+<li><strong>拼音完整展示</strong> — 多字词语（如"骄傲"）在页面上显示"jiāo ào"，每个字拼音对应一个手写格子</li>
+<li><strong>写汉字题型</strong> — 题型"write_char"出题正常，每题给出拼音+释义提示，学生手写输入单个汉字</li>
+<li><strong>组词造句题型</strong> — 题型"word_sentence"出题正常，先组词选择再填空造句</li>
+<li><strong>旧系统冻结</strong> — practice_sessions和practice_answers表的旧数据保留但不再写入新记录；旧路由加迁移提示</li>
+<li><strong>空表清理</strong> — 9张空表DROP完成</li>
+<li><strong>知识图谱有数据</strong> — knowledge_points表≥27条（9课×3知识点），knowledge_graph页面不空白</li>
+<li><strong>学习报告题型维度</strong> — 学生/家长学习报告显示每种题型正确率</li>
+<li><strong>作文批改</strong> — 拍照上传作文 → 返回结构/语法/用词/建议四维度批改 → 页面展示</li>
+<li><strong>家长错题总览</strong> — 家长dashboard显示高频错误字词卡片（top 10）</li>
+<li><strong>练习通知</strong> — 学生完成练习后家长端右上角出现小红点</li>
+</ol>
+</div>
+
+</body>
+</html>

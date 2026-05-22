@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block body_class %}parent-theme{% endblock %}
+{% block title %}设置 — {{ student.name }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
+{% block content %}
+<style>
+  .st-section { background:#fff; border:1px solid #dce8f5; border-radius:14px; padding:16px; margin-bottom:12px; }
+  .st-section h4 { font-size:13px; font-weight:600; color:#475569; margin-bottom:12px; display:flex; align-items:center; gap:6px; }
+  .st-row { display:flex; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap; }
+  .st-row:last-child { margin-bottom:0; }
+  .st-label { font-size:12px; color:#64748b; min-width:80px; flex-shrink:0; }
+  .st-input, .st-select {
+    flex:1; min-width:100px; padding:8px 10px; border:1px solid #dce8f5; border-radius:8px;
+    font-size:12px; color:#1e293b; background:#fff; outline:none;
+  }
+  .st-input:focus, .st-select:focus { border-color:#0284c7; }
+  .st-range { flex:1; accent-color:#0284c7; }
+  .st-diff-labels { display:flex; gap:4px; width:100%; margin-top:2px; }
+  .st-diff-labels span { flex:1; text-align:center; font-size:9px; color:#94a3b8; }
+  .st-hint { font-size:10px; color:#94a3b8; margin-top:2px; width:100%; }
+  .st-toggle-row { display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f1f5f9; }
+  .st-toggle-row:last-child { border-bottom:none; }
+  .st-toggle-row .tt-label { font-size:12px; color:#1e293b; }
+  .st-toggle-row .tt-desc { font-size:10px; color:#94a3b8; }
+  .st-switch {
+    width:40px; height:22px; border-radius:11px; background:#dce8f5; cursor:pointer;
+    position:relative; transition:.2s; flex-shrink:0;
+  }
+  .st-switch.on { background:#0284c7; }
+  .st-switch .knob {
+    width:18px; height:18px; border-radius:50%; background:#fff; position:absolute;
+    top:2px; left:2px; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.15);
+  }
+  .st-switch.on .knob { left:20px; }
+  .st-btn-pin { padding:6px 14px; background:#f0f7ff; border:1px solid #dce8f5; border-radius:8px; font-size:11px; color:#0284c7; cursor:pointer; }
+  .st-btn-pin:hover { background:#dbeafe; }
+  .st-btn-save { padding:10px 20px; background:#0284c7; color:#fff; border:none; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; width:100%; transition:.2s; }
+  .st-btn-save:hover { background:#0369a1; }
+  .st-btn-save:disabled { background:#b9d9f7; cursor:not-allowed; }
+  .st-auto-save { font-size:10px; color:#16a34a; text-align:right; margin-top:4px; }
+</style>
+
+<div class="page-tabs">
+  <a href="{{ url_for('parent.dashboard') }}" class="page-tab">← 家长中心</a>
+  <span class="page-tab active">⚙️ 设置 — {{ student.name }}</span>
+</div>
+
+<form method="POST" id="settingsForm">
+
+  <!-- Section 1: 学生信息 -->
+  <div class="st-section">
+    <h4>👤 学生信息</h4>
+    <div class="st-row">
+      <span class="st-label">姓名</span>
+      <input type="text" name="name" class="st-input" value="{{ student.name }}" placeholder="学生姓名">
+    </div>
+    <div class="st-row">
+      <span class="st-label">年级</span>
+      <select name="grade" class="st-select">
+        <option value="一年级" {% if student.grade == '一年级' %}selected{% endif %}>一年级</option>
+        <option value="二年级" {% if student.grade == '二年级' %}selected{% endif %}>二年级</option>
+        <option value="三年级" {% if student.grade == '三年级' %}selected{% endif %}>三年级</option>
+        <option value="四年级" {% if student.grade == '四年级' %}selected{% endif %}>四年级</option>
+        <option value="五年级" {% if student.grade == '五年级' %}selected{% endif %}>五年级</option>
+        <option value="六年级" {% if student.grade == '六年级' %}selected{% endif %}>六年级</option>
+      </select>
+    </div>
+    <div class="st-row">
+      <span class="st-label">教材版本</span>
+      <select name="textbook_version" class="st-select">
+        <option value="人教版" {% if settings and settings.textbook_version == '人教版' %}selected{% endif %}>人教版</option>
+        <option value="北师大版" {% if settings and settings.textbook_version == '北师大版' %}selected{% endif %}>北师大版</option>
+        <option value="苏教版" {% if settings and settings.textbook_version == '苏教版' %}selected{% endif %}>苏教版</option>
+      </select>
+    </div>
+    <div class="st-row">
+      <span class="st-label">学期</span>
+      <select name="semester" class="st-select">
+        {% for v, l in [('1上','一年级上'),('1下','一年级下'),('2上','二年级上'),('2下','二年级下'),
+                        ('3上','三年级上'),('3下','三年级下'),('4上','四年级上'),('4下','四年级下'),
+                        ('5上','五年级上'),('5下','五年级下'),('6上','六年级上'),('6下','六年级下')] %}
+        <option value="{{ v }}" {% if (settings and settings.semester == v) or (not settings and v == '3下') %}selected{% endif %}>{{ l }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <!-- Section 2: 出题设置 -->
+  <div class="st-section">
+    <h4>🎯 出题设置</h4>
+    <div class="st-row">
+      <span class="st-label">每日题量</span>
+      <input type="number" name="daily_goal" class="st-input" value="{{ settings.daily_goal if settings and settings.daily_goal else 10 }}" min="5" max="50" style="max-width:100px;">
+      <span class="st-hint" style="width:auto;">题/天</span>
+    </div>
+    <div class="st-row">
+      <span class="st-label">难度偏好</span>
+      <input type="range" name="difficulty_pref" class="st-range" min="1" max="5" value="{{ settings.difficulty_pref if settings and settings.difficulty_pref else 3 }}" oninput="document.getElementById('diffVal').textContent=this.value">
+      <span id="diffVal" style="font-size:12px;font-weight:600;color:#0284c7;min-width:20px;">{{ settings.difficulty_pref if settings and settings.difficulty_pref else 3 }}</span>
+      <div class="st-diff-labels">
+        <span>简单</span><span>偏易</span><span>适中</span><span>偏难</span><span>挑战</span>
+      </div>
+    </div>
+    <div class="st-row">
+      <span class="st-label">题型占比</span>
+      <div style="flex:1;font-size:11px;color:#64748b;">
+        看拼音写词语 30% · 会认字选读音 25% · 课文填空 20% · 组词造句 15% · 阅读理解 10%
+      </div>
+    </div>
+    <div class="st-row">
+      <span class="st-label">自动出题</span>
+      <div class="st-switch {% if not settings or settings.auto_generate != 0 %}on{% endif %}" onclick="toggleSwitch(this)">
+        <div class="knob"></div>
+      </div>
+      <input type="hidden" name="auto_generate" value="{% if not settings or settings.auto_generate != 0 %}1{% else %}0{% endif %}">
+      <span class="st-hint" style="width:auto;">AI根据薄弱知识点自动生成每日练习</span>
+    </div>
+  </div>
+
+  <!-- Section 3: 通知偏好 -->
+  <div class="st-section">
+    <h4>🔔 通知偏好</h4>
+    <div class="st-toggle-row">
+      <div>
+        <div class="tt-label">练习完成通知</div>
+        <div class="tt-desc">学生完成每日练习后推送</div>
+      </div>
+      <div class="st-switch on" onclick="toggleSwitch(this)"><div class="knob"></div></div>
+    </div>
+    <div class="st-toggle-row">
+      <div>
+        <div class="tt-label">薄弱预警</div>
+        <div class="tt-desc">某知识点正确率低于 70% 时预警</div>
+      </div>
+      <div class="st-switch on" onclick="toggleSwitch(this)"><div class="knob"></div></div>
+    </div>
+    <div class="st-toggle-row">
+      <div>
+        <div class="tt-label">每日提醒</div>
+        <div class="tt-desc">每日 19:00 推送练习提醒</div>
+      </div>
+      <div class="st-switch" onclick="toggleSwitch(this)"><div class="knob"></div></div>
+    </div>
+  </div>
+
+  <!-- Section 4: 安全设置 -->
+  <div class="st-section">
+    <h4>🔒 安全设置</h4>
+    <div class="st-row">
+      <span class="st-label">修改 PIN 码</span>
+      <div style="flex:1;">
+        <div style="display:flex;gap:6px;">
+          <input type="password" name="new_pin" class="st-input" placeholder="新4位PIN码" pattern="[0-9]{4}" maxlength="4" style="max-width:120px;">
+          <input type="password" name="confirm_pin" class="st-input" placeholder="确认PIN码" pattern="[0-9]{4}" maxlength="4" style="max-width:120px;">
+        </div>
+        <div class="st-hint">4 位数字，留空不修改</div>
+      </div>
+    </div>
+    <div class="st-row">
+      <span class="st-label">自动退出</span>
+      <select name="auto_logout" class="st-select" style="max-width:140px;">
+        <option value="15" {% if settings and settings.auto_logout == 15 %}selected{% endif %}>15分钟</option>
+        <option value="30" {% if not settings or settings.auto_logout == 30 %}selected{% endif %}>30分钟</option>
+        <option value="60" {% if settings and settings.auto_logout == 60 %}selected{% endif %}>60分钟</option>
+        <option value="never">永不</option>
+      </select>
+    </div>
+  </div>
+
+  <button type="submit" class="st-btn-save">💾 保存所有设置</button>
+  <div class="st-auto-save">✓ 设置已自动保存</div>
+
+</form>
+
+<script>
+function toggleSwitch(el) {
+  el.classList.toggle('on');
+  var hidden = el.nextElementSibling;
+  if (hidden && hidden.type === 'hidden') {
+    hidden.value = el.classList.contains('on') ? '1' : '0';
+  }
+}
+
+// Auto-save hint
+var formChanged = false;
+document.getElementById('settingsForm').addEventListener('change', function() {
+  formChanged = true;
+  document.querySelector('.st-auto-save').textContent = '⚡ 有未保存的更改';
+  document.querySelector('.st-auto-save').style.color = '#d97706';
+});
+document.getElementById('settingsForm').addEventListener('submit', function() {
+  document.querySelector('.st-btn-save').disabled = true;
+  document.querySelector('.st-btn-save').textContent = '💾 保存中...';
+});
+</script>
+{% endblock %}

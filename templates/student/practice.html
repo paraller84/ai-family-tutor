@@ -1,0 +1,692 @@
+{% extends 'pad_base.html' %}
+{% block title %}练习中 - AI家庭教师{% endblock %}
+{% block page_id %}practice{% endblock %}
+
+{% block content %}
+{% set subject_names = {'math':'数学','english':'英语','chinese':'语文'} %}
+{% set subject_emojis = {'math':'🧮','english':'📖','chinese':'📝'} %}
+{% set subject_colors = {'math':'subj-math','english':'subj-english','chinese':'subj-chinese'} %}
+{% set mode_names = {'daily':'每日练习','challenge':'大挑战','exam':'试卷模式'} %}
+
+<style>
+/* ── 手写格子引擎（4级自适应布局） ── */
+.hw-grid-wrap { margin-top: 16px; }
+
+/* ---- 格子网格（模式 A/B/C） ---- */
+.hw-cells { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.hw-cell {
+  width: 240px; height: 260px;
+  border: 3px solid rgba(160,170,200,0.5);
+  border-radius: 12px;
+  background: #fff;
+  cursor: crosshair;
+  touch-action: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  position: relative;
+  background-image:
+    linear-gradient(rgba(0,0,0,0.15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.15) 1px, transparent 1px);
+  background-size: 50% 50%;
+  background-position: center center;
+}
+.hw-cell.active { border-color: #4f7cff; box-shadow: 0 0 10px rgba(79,124,255,0.4); }
+.hw-cell.done { border-color: #4caf50; background: #f0faf0; }
+.hw-cell canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.hw-cell-label { font-size: 0.85rem; font-weight: 600; min-height: 1.2rem; color: #888; margin-top: 2px; text-align: center; }
+.hw-cell-label.done { color: #4caf50; }
+
+/* 拼音标签 — 显示在每个手写格子正上方 */
+.hw-pinyin-label {
+  font-size: 1rem; font-weight: 700; color: var(--primary, #4f7cff);
+  text-align: center; min-height: 1.5rem; margin-bottom: 4px;
+  letter-spacing: 0.5px;
+}
+
+/* ---- 滚动容器（模式 C） ---- */
+.hw-scroll-wrap {
+  max-height: 350px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.15) transparent;
+}
+.hw-scroll-wrap::-webkit-scrollbar { width: 4px; }
+.hw-scroll-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+.hw-page-indicator {
+  font-size: 0.8rem; color: #666; text-align: center; margin-top: 4px;
+}
+
+/* ---- 全画布模式（模式 D） ---- */
+.hw-full-canvas {
+  display: flex; justify-content: center;
+}
+.hw-full-canvas canvas {
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 10px; background: #fff;
+  cursor: crosshair; touch-action: none;
+}
+.hw-full-canvas canvas.active { border-color: #4f7cff; box-shadow: 0 0 10px rgba(79,124,255,0.4); }
+.hw-full-label {
+  font-size: 0.85rem; color: #888; text-align: center; margin-top: 4px; min-height: 1.2rem;
+}
+
+/* ---- 通用按钮 ---- */
+.hw-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.hw-btn {
+  padding: 8px 16px; border: none; border-radius: 8px;
+  font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  transition: all 0.1s; touch-action: manipulation;
+}
+.hw-btn:active { transform: scale(0.96); }
+.hw-btn-clear { background: #333; color: #ccc; }
+.hw-btn-recognize-all { background: linear-gradient(135deg, #4f7cff, #3a5fc0); color: #fff; }
+
+/* 响应式布局 */
+@media (max-width: 420px) {
+  .hw-cell { width: 190px; height: 210px; }
+  .hw-cells { gap: 8px; }
+  .hw-scroll-wrap { max-height: 260px; }
+  .hw-full-canvas canvas { width: 320px !important; height: 180px !important; }
+}
+</style>
+
+
+
+
+
+      <!-- Top Bar -->
+      <div class="pg-top">
+        <div class="pg-top-left">
+          <span class="pg-badge subj-{{ session.subject }}" style="background:linear-gradient(135deg, var(--subj-start), var(--subj-end));color:#fff;font-size:0.9rem;padding:6px 14px;">
+            {{ subject_emojis.get(session.subject, '📚') }} {{ subject_names.get(session.subject, session.subject) }}
+          </span>
+          <span style="font-size:0.9rem;color:#888;font-weight:600;">{{ mode_names.get(session.mode, session.mode) }}</span>
+        </div>
+        <div class="pg-top-right">
+          <span class="pg-badge primary">{{ index+1 }} / {{ total }}</span>
+          <span style="font-size:0.9rem;font-weight:600;color:#888;" id="timerDisplay">⏱️ 00:00</span>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="pg-progress" style="margin-bottom:20px;height:10px;">
+        <div class="pg-progress-bar" style="width:{{ (index / total * 100) | round }}%;"></div>
+      </div>
+
+      <!-- Question card -->
+      <div class="pg-card" style="padding:24px;">
+        <div class="pg-flex between" style="margin-bottom:8px;">
+          <div style="font-size:0.85rem;color:#888;">
+            {% if question.difficulty == 'basic' %}⭐ 基础题
+            {% elif question.difficulty == 'advanced' %}⭐⭐ 进阶题
+            {% elif question.difficulty == 'challenge' %}⭐⭐⭐ 挑战题
+            {% endif %}
+          </div>
+          <span class="pill pill-purple">{{ subject_names.get(session.subject, session.subject) }} · 第{{ index+1 }}题</span>
+        </div>
+        <div class="question-text" style="font-size:1.3rem;">{{ question.text }}</div>
+
+        <!-- ── 选择题 ── -->
+        {% if question.type in ('choice', 'multiple_choice') and question.choices %}
+        <form method="POST" action="{{ url_for('student.answer', session_id=session.id) }}" id="answerForm">
+          <input type="hidden" name="index" value="{{ index }}">
+          <ul class="choice-list">
+            {% set labels = ['A', 'B', 'C', 'D', 'E', 'F'] %}
+            {% for choice in question.choices %}
+            <li onclick="selectChoice(this, '{{ choice }}')" class="{% if submitted and choice == question.answer %}correct{% endif %} {% if submitted and choice == user_answer and not is_correct %}wrong{% endif %}">
+              <span class="choice-marker">{{ labels[loop.index0] }}</span>
+              <span>{{ choice }}</span>
+              <input type="radio" name="answer" value="{{ choice }}" style="display:none;" {% if submitted %}disabled{% endif %}>
+            </li>
+            {% endfor %}
+          </ul>
+          {% if not submitted %}
+          <div class="pg-flex between" style="margin-top:20px;">
+            <button type="button" class="pg-btn secondary" onclick="dontKnow()">🤷 不知道</button>
+            <button type="submit" class="pg-btn primary large" id="submitBtn" disabled>提交答案 ✓</button>
+          </div>
+          {% endif %}
+        </form>
+        {% endif %}
+
+        <!-- ── 填空题 → 手写格子 ── -->
+        {% if question.type in ('fill', 'calc', 'word_problem') and not submitted %}
+        <form method="POST" action="{{ url_for('student.answer', session_id=session.id) }}" id="answerFormHw" onsubmit="return submitHwAnswer()">
+          <input type="hidden" name="index" value="{{ index }}">
+          <input type="hidden" name="answer" id="hwAnswer" value="">
+          <div class="hw-grid-wrap">
+            <div class="hw-cells" id="hwCells" data-count="{{ question.answer_char_count or 2 }}" data-pinyin='{{ question.pinyin_syllables|tojson if question.pinyin_syllables else "[]" }}'></div>
+            <div class="hw-cell-label" id="hwStatus" style="margin-top:4px;"></div>
+            <div class="hw-page-indicator" id="hwPage" style="display:none;"></div>
+            <div class="hw-full-canvas" id="hwFull" style="display:none;"></div>
+            <div class="hw-full-label" id="hwFullLabel" style="display:none;"></div>
+          </div>
+          <div class="hw-actions" style="justify-content:center;">
+            <button type="button" class="hw-btn hw-btn-clear" onclick="clearAllCells()">🗑️ 清除</button>
+            <button type="button" class="hw-btn hw-btn-recognize-all" onclick="recognizeAllCells()">🔍 识别全部</button>
+          </div>
+          <div class="pg-flex between" style="margin-top:16px;">
+            <button type="button" class="pg-btn secondary" onclick="dontKnowHw()">🤷 不知道</button>
+            <button type="submit" class="pg-btn primary large" id="submitBtnHw" disabled>提交答案 ✓</button>
+          </div>
+        </form>
+        {% elif question.type in ('fill', 'calc', 'word_problem') and submitted %}
+        <div style="margin-top:16px;padding:16px;background:rgba(255,255,255,0.05);border-radius:10px;text-align:center;">
+          <div style="font-size:0.9rem;color:#888;">你的答案</div>
+          <div style="font-size:1.5rem;font-weight:700;margin:8px 0;{% if is_correct %}color:#4caf50;{% else %}color:#e57373;{% endif %}">
+            {{ user_answer if user_answer and user_answer != '_unknown_' else '（不知道）' }}
+          </div>
+          {% if not is_correct and user_answer != '_unknown_' %}
+          <div style="font-size:0.9rem;color:#888;">正确答案</div>
+          <div style="font-size:1.5rem;font-weight:700;color:#ffd54f;">{{ question.answer }}</div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Feedback -->
+      {% if submitted %}
+        {% if is_correct %}
+          {% include 'student/correct_feedback.html' %}
+        {% else %}
+          {% include 'student/wrong_feedback.html' %}
+        {% endif %}
+        <div style="margin-top:12px;">
+          <form method="GET" action="{{ url_for('student.question', session_id=session.id, index=next_index) }}">
+            <button type="submit" class="pg-btn primary large block" style="padding:16px;">
+              {% if next_index >= total %}📊 查看练习报告{% else %}➡️ 下一题{% endif %}
+            </button>
+          </form>
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ═══════════════════════════════════════════════════
+// 手写格子引擎 v2 — 4级自适应布局（A/B/C/D）
+// ═══════════════════════════════════════════════════
+var hwState = {};
+
+// ─── 自适应初始化 ───
+function initHwView() {
+  var container = document.getElementById('hwCells');
+  if (!container) return;
+  var count = parseInt(container.dataset.count) || 2;
+  container.innerHTML = '';
+
+  // 读取拼音音节数据
+  var pinyinList = [];
+  try {
+    var py = container.dataset.pinyin;
+    if (py && py !== '[]') pinyinList = JSON.parse(py);
+  } catch(e) {}
+  if (!Array.isArray(pinyinList)) pinyinList = [];
+
+  // 隐藏所有模式专属容器
+  var pageEl = document.getElementById('hwPage');
+  var fullEl = document.getElementById('hwFull');
+  var fullLabelEl = document.getElementById('hwFullLabel');
+  if (pageEl) pageEl.style.display = 'none';
+  if (fullEl) fullEl.style.display = 'none';
+  if (fullLabelEl) fullLabelEl.style.display = 'none';
+
+  var mode = count <= 4 ? 'single' : count <= 8 ? 'dual' : count <= 15 ? 'multi' : 'full';
+
+  if (mode === 'full') {
+    initFullCanvas(container, count);
+    return;
+  }
+
+  // ── 模式 A/B/C：逐字格子 ──
+  var colsPerRow = (mode === 'single') ? count : 4;
+  var cellW = 240;
+  var cellH = 260;
+
+  // 模式C：裹滚动容器
+  var gridContainer = container;
+  if (mode === 'multi') {
+    var scrollWrap = document.createElement('div');
+    scrollWrap.className = 'hw-scroll-wrap';
+    scrollWrap.id = 'hwScroll_main';
+    container.appendChild(scrollWrap);
+    gridContainer = scrollWrap;
+  }
+  var gridWrap = document.createElement('div');
+  gridWrap.className = 'hw-cells';
+  gridContainer.appendChild(gridWrap);
+
+  var cells = [];
+  var totalRows = Math.ceil(count / colsPerRow);
+
+  for (var i = 0; i < count; i++) {
+    (function(idx) {
+      var row = Math.floor(idx / colsPerRow);
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'text-align:center;position:relative;display:inline-block;';
+
+      // 拼音标签（显示在格子上方）
+      if (pinyinList && pinyinList.length > idx) {
+        var pyLabel = document.createElement('div');
+        pyLabel.className = 'hw-pinyin-label';
+        pyLabel.textContent = pinyinList[idx];
+        wrap.appendChild(pyLabel);
+      }
+
+      var cell = document.createElement('div');
+      cell.className = 'hw-cell';
+      cell.dataset.idx = idx;
+
+      var canvas = document.createElement('canvas');
+      cell.appendChild(canvas);
+
+      var label = document.createElement('div');
+      label.className = 'hw-cell-label';
+      label.id = 'hwLabel_' + idx;
+      label.textContent = (idx + 1);
+
+      wrap.appendChild(cell);
+      wrap.appendChild(label);
+      gridWrap.appendChild(wrap);
+
+      // 初始化 canvas
+      var dpr = window.devicePixelRatio || 1;
+      canvas.width = cellW * dpr;
+      canvas.height = cellH * dpr;
+      canvas.style.width = cellW + 'px';
+      canvas.style.height = cellH + 'px';
+      var ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#4f7cff';
+      ctx.lineWidth = 3;
+
+      cells[idx] = { canvas: canvas, ctx: ctx, dpr: dpr, drawn: false, recognized: '', w: cellW, h: cellH, lastX: 0, lastY: 0 };
+
+      // 事件
+      canvas.addEventListener('mousedown', function(e) { startDraw(e, idx); });
+      canvas.addEventListener('mousemove', function(e) { doDraw(e, idx); });
+      canvas.addEventListener('mouseup', function() { endDraw(idx); });
+      canvas.addEventListener('mouseleave', function() { endDraw(idx); });
+      canvas.addEventListener('touchstart', function(e) { startDraw(e, idx); }, { passive: false });
+      canvas.addEventListener('touchmove', function(e) { doDraw(e, idx); }, { passive: false });
+      canvas.addEventListener('touchend', function() { endDraw(idx); }, { passive: false });
+
+      cell.addEventListener('click', function() {
+        gridWrap.querySelectorAll('.hw-cell').forEach(function(el, j) {
+          el.classList.toggle('active', j === idx);
+        });
+      });
+    })(i);
+  }
+
+  hwState['main'] = { cells: cells, activeIdx: 0, mode: mode, colsPerRow: colsPerRow, totalRows: totalRows };
+  var firstCell = gridWrap.querySelector('.hw-cell');
+  if (firstCell) firstCell.classList.add('active');
+  updateStatus();
+  updateSubmitBtn();
+
+  // 模式C：显示页指示器
+  if (mode === 'multi' && pageEl) {
+    pageEl.style.display = 'block';
+    pageEl.textContent = getPageText();
+    var scrollWrap = document.getElementById('hwScroll_main');
+    if (scrollWrap) {
+      scrollWrap.addEventListener('scroll', function() {
+        pageEl.textContent = getPageText();
+      });
+    }
+  }
+}
+
+function getPageText() {
+  var s = hwState['main'];
+  if (!s || !s.cells) return '';
+  var scrollWrap = document.getElementById('hwScroll_main');
+  if (!scrollWrap) return '';
+  var scrollTop = scrollWrap.scrollTop;
+  var scrollH = scrollWrap.scrollHeight - scrollWrap.clientHeight;
+  if (scrollH <= 0) return '';
+  var pct = Math.round(scrollTop / scrollH * 100);
+  return '第 ' + (pct < 33 ? '1' : pct < 66 ? '2' : '3') + ' 屏（共' + s.totalRows + '行）· 拖动查看';
+}
+
+// ─── 模式 D：全画布 ───
+function initFullCanvas(container, count) {
+  var fullEl = document.getElementById('hwFull');
+  var fullLabelEl = document.getElementById('hwFullLabel');
+  if (!fullEl) return;
+
+  fullEl.style.display = 'flex';
+  fullEl.innerHTML = '';
+  fullLabelEl.style.display = 'block';
+  fullLabelEl.innerHTML = '<span style="font-size:0.8rem;color:#888;">✏️ 在此区域书写句子/诗句（写完后点击「识别全部」）</span>';
+
+  var canvas = document.createElement('canvas');
+  var w = 500;
+  var h = 160;
+  var dpr = window.devicePixelRatio || 1;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  canvas.className = 'active';
+  fullEl.appendChild(canvas);
+
+  var ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#4f7cff';
+  ctx.lineWidth = 3;
+
+  // 画引导线（帮助控制书写比例）
+  ctx.strokeStyle = 'rgba(0,0,0,0.05)';
+  ctx.lineWidth = 1;
+  var lines = count <= 20 ? 1 : Math.ceil(count / 20);
+  for (var l = 0; l < lines; l++) {
+    var ly = h / (lines + 1) * (l + 1);
+    ctx.beginPath();
+    ctx.moveTo(10, ly);
+    ctx.lineTo(w - 10, ly);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#4f7cff';
+  ctx.lineWidth = 3;
+
+  var state = { canvas: canvas, ctx: ctx, dpr: dpr, drawn: false, fullText: '', w: w, h: h, isDrawing: false, lastX: 0, lastY: 0 };
+
+  function getPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX || (e.touches && e.touches[0].clientX) || 0) - rect.left,
+      y: (e.clientY || (e.touches && e.touches[0].clientY) || 0) - rect.top
+    };
+  }
+
+  function start(e) {
+    e.preventDefault();
+    state.isDrawing = true;
+    var pos = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+    state.lastX = pos.x;
+    state.lastY = pos.y;
+  }
+
+  function move(e) {
+    e.preventDefault();
+    if (!state.isDrawing) return;
+    var pos = getPos(e);
+    var dx = pos.x - state.lastX;
+    var dy = pos.y - state.lastY;
+    ctx.lineWidth = Math.max(2, Math.min(5, 5 - Math.sqrt(dx*dx + dy*dy) * 0.3));
+    ctx.beginPath();
+    ctx.moveTo(state.lastX, state.lastY);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+    state.lastX = pos.x;
+    state.lastY = pos.y;
+    state.drawn = true;
+  }
+
+  function end(e) {
+    state.isDrawing = false;
+    if (state.drawn) {
+      fullLabelEl.innerHTML = '<span style="font-size:0.8rem;color:#4caf50;">✓ 已书写，点击「识别全部」进行识别</span>';
+    }
+  }
+
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  canvas.addEventListener('mouseup', end);
+  canvas.addEventListener('mouseleave', end);
+  canvas.addEventListener('touchstart', start, { passive: false });
+  canvas.addEventListener('touchmove', move, { passive: false });
+  canvas.addEventListener('touchend', end, { passive: false });
+
+  hwState['main'] = { fullState: state, cells: [], mode: 'full', colsPerRow: 0, totalRows: 0 };
+
+  var statusEl = document.getElementById('hwStatus');
+  if (statusEl) statusEl.textContent = '全句手写';
+  updateSubmitBtn();
+}
+
+// ─── 绘制引擎（格子模式 A/B/C） ───
+function getPos(e, canvas) {
+  var rect = canvas.getBoundingClientRect();
+  var cx = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+  var cy = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+  return { x: cx - rect.left, y: cy - rect.top };
+}
+function startDraw(e, idx) {
+  e.preventDefault();
+  var s = hwState['main']; if (!s) return;
+  s.activeIdx = idx;
+  var c = s.cells[idx]; if (!c) return;
+  s.isDrawing = true;
+  var pos = getPos(e, c.canvas);
+  c.ctx.beginPath(); c.ctx.moveTo(pos.x, pos.y);
+  c.lastX = pos.x; c.lastY = pos.y;
+}
+function doDraw(e, idx) {
+  e.preventDefault();
+  var s = hwState['main']; if (!s || !s.isDrawing) return;
+  var c = s.cells[idx]; if (!c) return;
+  var pos = getPos(e, c.canvas);
+  var speed = Math.sqrt(Math.pow(pos.x - c.lastX, 2) + Math.pow(pos.y - c.lastY, 2));
+  c.ctx.lineWidth = Math.max(2, Math.min(5, 5 - speed * 0.3));
+  c.ctx.beginPath(); c.ctx.moveTo(c.lastX, c.lastY);
+  c.ctx.lineTo(pos.x, pos.y); c.ctx.stroke();
+  c.lastX = pos.x; c.lastY = pos.y; c.drawn = true;
+}
+function endDraw(idx) {
+  var s = hwState['main']; if (!s) return;
+  s.isDrawing = false;
+  if (s.cells[idx] && s.cells[idx].drawn) {
+    var container = document.getElementById('hwCells');
+    var cells = container.querySelectorAll('.hw-cell');
+    if (cells[idx]) cells[idx].classList.add('done');
+    updateStatus();
+  }
+}
+
+// ─── 清除 ───
+function clearAllCells() {
+  var s = hwState['main']; if (!s) return;
+
+  // 模式 D：清全画布
+  if (s.mode === 'full') {
+    var fs = s.fullState;
+    fs.ctx.clearRect(0, 0, fs.w, fs.h);
+    fs.drawn = false;
+    fs.fullText = '';
+    var fullLabelEl = document.getElementById('hwFullLabel');
+    if (fullLabelEl) fullLabelEl.innerHTML = '<span style="font-size:0.8rem;color:#888;">✏️ 在此区域书写句子/诗句</span>';
+    updateSubmitBtn();
+    return;
+  }
+
+  // 模式 A/B/C：清每个格子
+  var container = document.getElementById('hwCells');
+  s.cells.forEach(function(c, i) {
+    if (!c) return;
+    c.ctx.clearRect(0, 0, c.w, c.h);
+    c.drawn = false; c.recognized = '';
+    var cells = container.querySelectorAll('.hw-cell');
+    if (cells[i]) cells[i].classList.remove('done');
+    var label = document.getElementById('hwLabel_' + i);
+    if (label) { label.textContent = (i + 1); label.className = 'hw-cell-label'; }
+  });
+  updateStatus(); updateSubmitBtn();
+}
+
+// ─── 识别 ───
+async function recognizeAllCells() {
+  var s = hwState['main']; if (!s) return;
+
+  // 模式 D：识别全画布
+  if (s.mode === 'full') {
+    await recognizeFullCanvas();
+    return;
+  }
+
+  // 模式 A/B/C：逐格识别
+  for (var i = 0; i < s.cells.length; i++) {
+    if (s.cells[i] && s.cells[i].drawn && !s.cells[i].recognized) {
+      await recognizeCell(i);
+    }
+  }
+}
+
+async function recognizeCell(idx) {
+  var s = hwState['main']; var c = s.cells[idx];
+  if (!c || !c.drawn) return;
+  var dataUrl = c.canvas.toDataURL('image/png');
+  try {
+    var resp = await fetch('/api/handwriting/recognize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl }),
+    });
+    var result = await resp.json();
+    var label = document.getElementById('hwLabel_' + idx);
+    if (result.text) {
+      c.recognized = result.text;
+      label.textContent = result.text;
+      label.className = 'hw-cell-label done';
+    } else {
+      label.textContent = '❌'; label.className = 'hw-cell-label';
+    }
+  } catch(e) {
+    var label = document.getElementById('hwLabel_' + idx);
+    if (label) { label.textContent = '⚠️'; label.className = 'hw-cell-label'; }
+  }
+  updateStatus(); updateSubmitBtn();
+}
+
+async function recognizeFullCanvas() {
+  var s = hwState['main']; if (!s || s.mode !== 'full') return;
+  var fs = s.fullState; if (!fs || !fs.drawn) return;
+
+  var fullLabelEl = document.getElementById('hwFullLabel');
+  if (fullLabelEl) fullLabelEl.innerHTML = '<span style="font-size:0.8rem;color:#ffa726;">⏳ 识别中…</span>';
+
+  var dataUrl = fs.canvas.toDataURL('image/png');
+  try {
+    var resp = await fetch('/api/handwriting/recognize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl }),
+    });
+    var result = await resp.json();
+    if (result.text) {
+      fs.fullText = result.text;
+      if (fullLabelEl) fullLabelEl.innerHTML = '<span style="font-size:0.9rem;color:#4caf50;font-weight:600;">' + result.text + '</span>';
+    } else {
+      if (fullLabelEl) fullLabelEl.innerHTML = '<span style="font-size:0.8rem;color:#e57373;">❌ 识别失败，请重写</span>';
+    }
+  } catch(e) {
+    if (fullLabelEl) fullLabelEl.innerHTML = '<span style="font-size:0.8rem;color:#e57373;">⚠️ 网络错误，请重试</span>';
+  }
+  updateSubmitBtn();
+}
+
+// ─── 状态更新 ───
+function updateStatus() {
+  var s = hwState['main']; if (!s) return;
+  if (s.mode === 'full') {
+    var el = document.getElementById('hwStatus');
+    if (el) el.textContent = '全句手写';
+    return;
+  }
+  var drawn = s.cells.filter(function(c) { return c && c.drawn; }).length;
+  var recognized = s.cells.filter(function(c) { return c && c.recognized; }).length;
+  var total = s.cells.length;
+  var el = document.getElementById('hwStatus');
+  if (el) el.textContent = '已写 ' + drawn + '/' + total + ' 字 · 已识别 ' + recognized + '/' + total;
+}
+
+function updateSubmitBtn() {
+  var s = hwState['main']; if (!s) return;
+  var btn = document.getElementById('submitBtnHw'); if (!btn) return;
+
+  if (s.mode === 'full') {
+    btn.disabled = !(s.fullState && s.fullState.fullText);
+  } else {
+    var allDone = s.cells.length > 0 && s.cells.every(function(c) { return c && c.recognized; });
+    btn.disabled = !allDone;
+  }
+}
+
+function submitHwAnswer() {
+  var s = hwState['main']; if (!s) return false;
+  var answer;
+  if (s.mode === 'full') {
+    answer = (s.fullState && s.fullState.fullText) || '';
+  } else {
+    answer = s.cells.map(function(c) { return c && c.recognized; }).join('');
+  }
+  document.getElementById('hwAnswer').value = answer;
+  return true;
+}
+
+function dontKnowHw() {
+  var form = document.getElementById('answerFormHw');
+  if (form) {
+    document.getElementById('hwAnswer').value = '_unknown_';
+    form.submit();
+  }
+}
+
+// ═══════════════════════════════════════
+// 选择题交互
+// ═══════════════════════════════════════
+function selectChoice(el, value) {
+  var ul = el.closest('ul');
+  ul.querySelectorAll('li').forEach(function(li) { li.classList.remove('selected'); });
+  el.classList.add('selected');
+  var radio = el.querySelector('input[type="radio"]');
+  if (radio) { radio.checked = true; }
+  var btn = document.getElementById('submitBtn');
+  if (btn) { btn.disabled = false; }
+}
+
+function dontKnow() {
+  var form = document.getElementById('answerForm');
+  var input = document.createElement('input');
+  input.type = 'hidden';
+  input.name = 'answer';
+  input.value = '_unknown_';
+  form.appendChild(input);
+  form.submit();
+}
+
+// ═══════════════════════════════════════
+// 初始化
+// ═══════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+  initHwView();
+});
+
+// Timer（保留原有）
+(function() {
+  var startTime = localStorage.getItem('practice_start_' + {{ session.id }}) || Date.now();
+  if (!localStorage.getItem('practice_start_' + {{ session.id }})) {
+    localStorage.setItem('practice_start_' + {{ session.id }}, startTime);
+  }
+  function updateTimer() {
+    var elapsed = Math.floor((Date.now() - parseInt(startTime)) / 1000);
+    var mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+    var secs = String(elapsed % 60).padStart(2, '0');
+    var text = '⏱️ ' + mins + ':' + secs;
+    var t1 = document.getElementById('timerDisplay');
+    if (t1) t1.textContent = text;
+  }
+  updateTimer();
+  setInterval(updateTimer, 1000);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,547 @@
+{% extends 'pad_base.html' %}
+{% block title %}手写练习演示 - AI家庭教师{% endblock %}
+{% block page_id %}handwriting_demo{% endblock %}
+
+{% block content %}
+<style>
+/* ── 手写练习（逐字格子版） ── */
+.hw-container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* 题目卡片 */
+.hw-question-card {
+  background: linear-gradient(135deg, #1e2a3a, #162032);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.hw-q-num { font-size: 0.8rem; color: #888; margin-bottom: 6px; }
+.hw-q-text { font-size: 1.25rem; color: #e0e0e0; line-height: 1.6; }
+.hw-q-text .blank {
+  display: inline-block; min-width: 36px;
+  border-bottom: 2px solid #f0c040; margin: 0 3px;
+  text-align: center; color: #f0c040; font-weight: 700;
+}
+
+/* ── 格子手写板容器 ── */
+.hw-grid-wrapper {
+  background: #1a1a2e;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.hw-grid-label {
+  font-size: 0.85rem; color: #999; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+.hw-grid {
+  display: flex; gap: 12px;
+  justify-content: center; flex-wrap: wrap;
+}
+
+/* ── 单个格子 ── */
+.hw-cell-wrap {
+  text-align: center;
+}
+.hw-cell {
+  width: 100px; height: 110px;
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  background: #fff;
+  position: relative;
+  cursor: crosshair;
+  touch-action: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.hw-cell.active {
+  border-color: #4a90d9;
+  box-shadow: 0 0 12px rgba(74,144,217,0.4);
+}
+.hw-cell.done {
+  border-color: #4caf50;
+  background: #f0faf0;
+}
+.hw-cell canvas {
+  display: block;
+  width: 100%; height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.hw-cell-result {
+  margin-top: 6px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  min-height: 1.6rem;
+  color: #666;
+}
+.hw-cell-result.recognized {
+  color: #4caf50;
+}
+.hw-cell-index {
+  font-size: 0.7rem;
+  color: #555;
+  margin-top: 2px;
+}
+
+/* 田字格辅助线（CSS覆盖在canvas上） */
+.hw-cell {
+  background-image:
+    linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+  background-size: 50% 50%;
+  background-position: center center;
+}
+
+/* ── 按钮 ── */
+.hw-btn-row {
+  display: flex; gap: 8px; margin-bottom: 10px;
+}
+.hw-btn {
+  flex: 1; padding: 13px 0; border: none; border-radius: 10px;
+  font-size: 0.95rem; font-weight: 600; cursor: pointer;
+  transition: all 0.15s; touch-action: manipulation;
+}
+.hw-btn:active { transform: scale(0.97); }
+.hw-btn-clear { background: #333; color: #ccc; }
+.hw-btn-clear-all { background: #2a1a1a; color: #e57373; }
+.hw-btn-recognize {
+  background: linear-gradient(135deg, #4a90d9, #357abd); color: #fff;
+}
+.hw-btn-recognize-all {
+  background: linear-gradient(135deg, #7b4ad9, #5a2db0); color: #fff;
+}
+.hw-btn-submit {
+  background: linear-gradient(135deg, #4caf50, #388e3c); color: #fff;
+  width: 100%; padding: 14px 0; border: none; border-radius: 10px;
+  font-size: 1rem; font-weight: 600; cursor: pointer;
+  transition: all 0.15s; touch-action: manipulation;
+}
+.hw-btn-submit:active { transform: scale(0.97); }
+.hw-btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+.hw-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── 反馈 ── */
+.hw-feedback {
+  margin-top: 12px; padding: 14px 18px; border-radius: 10px;
+  font-size: 1rem; display: none;
+}
+.hw-feedback.show { display: block; }
+.hw-feedback.correct {
+  background: rgba(76,175,80,0.15); border: 1px solid rgba(76,175,80,0.3);
+  color: #81c784;
+}
+.hw-feedback.wrong {
+  background: rgba(244,67,54,0.15); border: 1px solid rgba(244,67,54,0.3);
+  color: #e57373;
+}
+.hw-feedback .right-ans {
+  color: #ffd54f; font-weight: 700;
+}
+
+/* ── 导航 ── */
+.hw-nav {
+  display: flex; gap: 8px; margin-top: 14px;
+}
+.hw-nav-btn {
+  flex: 1; padding: 10px; border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px; background: #1e2a3a; color: #aaa;
+  font-size: 0.8rem; text-align: center; cursor: pointer;
+  transition: all 0.15s; touch-action: manipulation;
+}
+.hw-nav-btn.active {
+  background: linear-gradient(135deg, #4a90d9, #357abd);
+  color: #fff; border-color: transparent;
+}
+.hw-nav-btn.done {
+  border-color: #4caf50; color: #81c784;
+}
+</style>
+
+<div class="hw-container">
+  <h2 style="margin-bottom:2px;">✏️ 逐字手写练习</h2>
+  <p style="color:#888;font-size:0.85rem;margin-bottom:16px;">
+    每个<span style="color:#4a90d9;">蓝色方格</span>写一个字 → 点「识别」→ 确认后「提交」
+  </p>
+
+  <!-- 题目 -->
+  <div class="hw-question-card">
+    <div class="hw-q-num">📝 语文 · 第 <span id="qNum">1</span>/<span id="qTotal">4</span> 题</div>
+    <div class="hw-q-text" id="qText">"美丽" 的反义词是<span class="blank">?</span></div>
+  </div>
+
+  <!-- 格子手写板 -->
+  <div class="hw-grid-wrapper">
+    <div class="hw-grid-label">
+      ✏️ 在下方格子中逐字书写
+      <span id="cellStatus" style="color:#666;font-size:0.8rem;"></span>
+    </div>
+    <div class="hw-grid" id="gridContainer"></div>
+  </div>
+
+  <!-- 操作按钮 -->
+  <div class="hw-btn-row">
+    <button class="hw-btn hw-btn-clear" onclick="clearActiveCell()">清除当前</button>
+    <button class="hw-btn hw-btn-clear-all" onclick="clearAllCells()">全部清除</button>
+    <button class="hw-btn hw-btn-recognize" onclick="recognizeActiveCell()" id="btnRecognize">🔍 识别</button>
+    <button class="hw-btn hw-btn-recognize-all" onclick="recognizeAllCells()">🔍 全部识别</button>
+  </div>
+
+  <!-- 提交 -->
+  <button class="hw-btn-submit" id="btnSubmit" onclick="submitAnswer()" disabled>📤 提交答案</button>
+
+  <!-- 反馈 -->
+  <div class="hw-feedback" id="feedbackArea"></div>
+
+  <!-- 导航 -->
+  <div class="hw-nav" id="navRow"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// 题库定义
+// ═══════════════════════════════════════
+const QUESTIONS = [
+  { text: '"美丽" 的反义词是<span class="blank">?</span>', answer: '丑', chars: ['丑'] },
+  { text: '"大" 的反义词是<span class="blank">?</span>', answer: '小', chars: ['小'] },
+  { text: '床前明<span class="blank">?</span>光', answer: '月', chars: ['月'] },
+  { text: '"开心" 的近义词是<span class="blank">?</span>', answer: '快乐', chars: ['快', '乐'] },
+];
+
+// ═══════════════════════════════════════
+// 状态
+// ═══════════════════════════════════════
+let currentIdx = 0;
+let cells = [];        // { canvas, ctx, dpr, drawn, recognized, w, h }
+let activeCell = -1;   // index of active cell, -1 = none
+let isDrawing = false;
+
+function cellKey(i) { return `cell_${currentIdx}_${i}`; }
+
+// ═══════════════════════════════════════
+// 构建格子
+// ═══════════════════════════════════════
+function buildGrid() {
+  const q = QUESTIONS[currentIdx];
+  const container = document.getElementById('gridContainer');
+  container.innerHTML = '';
+  cells = [];
+
+  q.chars.forEach((_, i) => {
+    // 格子容器
+    const wrap = document.createElement('div');
+    wrap.className = 'hw-cell-wrap';
+
+    // 格子（带田字格背景）
+    const cell = document.createElement('div');
+    cell.className = 'hw-cell';
+    cell.dataset.index = i;
+
+    // Canvas
+    const canvas = document.createElement('canvas');
+    cell.appendChild(canvas);
+
+    // 识别结果
+    const result = document.createElement('div');
+    result.className = 'hw-cell-result';
+    result.id = `cellResult_${i}`;
+    result.textContent = '?';
+
+    // 索引号
+    const idxLabel = document.createElement('div');
+    idxLabel.className = 'hw-cell-index';
+    idxLabel.textContent = `第${i+1}字`;
+
+    wrap.appendChild(cell);
+    wrap.appendChild(result);
+    wrap.appendChild(idxLabel);
+    container.appendChild(wrap);
+
+    // 初始化 Canvas
+    initCanvas(canvas, cell, i);
+
+    // 点击切换激活
+    cell.addEventListener('click', () => setActiveCell(i));
+    cell.addEventListener('touchstart', (e) => {
+      if (!e.touches.length) return;
+      // 只在触摸开始时激活格子，但不拦截绘制事件
+      if (activeCell !== i) setActiveCell(i);
+    }, { passive: true });
+  });
+
+  // 默认激活第 0 格
+  setActiveCell(0);
+  updateCellStatus();
+  updateSubmitBtn();
+}
+
+function initCanvas(canvas, cell, idx) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = cell.getBoundingClientRect();
+  const w = rect.width || 100;
+  const h = rect.height || 110;
+
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#1a1a2e';
+  ctx.lineWidth = 3;
+
+  cells[idx] = { canvas, ctx, dpr, drawn: false, recognized: '', w, h };
+
+  // 触摸 & 鼠标事件
+  canvas.addEventListener('mousedown', (e) => startDraw(e, idx));
+  canvas.addEventListener('mousemove', (e) => doDraw(e, idx));
+  canvas.addEventListener('mouseup', () => endDraw(idx));
+  canvas.addEventListener('mouseleave', () => endDraw(idx));
+  canvas.addEventListener('touchstart', (e) => startDraw(e, idx), { passive: false });
+  canvas.addEventListener('touchmove', (e) => doDraw(e, idx), { passive: false });
+  canvas.addEventListener('touchend', () => endDraw(idx), { passive: false });
+}
+
+// ═══════════════════════════════════════
+// 激活格子
+// ═══════════════════════════════════════
+function setActiveCell(idx) {
+  document.querySelectorAll('.hw-cell').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  activeCell = idx;
+  updateCellStatus();
+}
+
+// ═══════════════════════════════════════
+// 绘制
+// ═══════════════════════════════════════
+function getPos(e, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const cx = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+  const cy = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+  return { x: cx - rect.left, y: cy - rect.top };
+}
+
+function startDraw(e, idx) {
+  e.preventDefault();
+  // 非激活格子的触摸自动激活
+  if (activeCell !== idx) setActiveCell(idx);
+  isDrawing = true;
+  const c = cells[idx];
+  if (!c) return;
+  const pos = getPos(e, c.canvas);
+  c.ctx.beginPath();
+  c.ctx.moveTo(pos.x, pos.y);
+  c.lastX = pos.x;
+  c.lastY = pos.y;
+}
+
+function doDraw(e, idx) {
+  e.preventDefault();
+  if (!isDrawing || activeCell !== idx) return;
+  const c = cells[idx];
+  if (!c) return;
+  const pos = getPos(e, c.canvas);
+  const dx = pos.x - c.lastX;
+  const dy = pos.y - c.lastY;
+  const speed = Math.sqrt(dx*dx + dy*dy);
+  c.ctx.lineWidth = Math.max(2, Math.min(5, 5 - speed * 0.3));
+  c.ctx.beginPath();
+  c.ctx.moveTo(c.lastX, c.lastY);
+  c.ctx.lineTo(pos.x, pos.y);
+  c.ctx.stroke();
+  c.lastX = pos.x;
+  c.lastY = pos.y;
+  c.drawn = true;
+}
+
+function endDraw(idx) {
+  isDrawing = false;
+  if (cells[idx] && cells[idx].drawn) {
+    document.querySelectorAll('.hw-cell')[idx]?.classList.add('done');
+    updateCellStatus();
+  }
+}
+
+// ═══════════════════════════════════════
+// 识别
+// ═══════════════════════════════════════
+async function recognizeActiveCell() {
+  if (activeCell < 0) return;
+  await recognizeCell(activeCell);
+}
+
+async function recognizeAllCells() {
+  for (let i = 0; i < cells.length; i++) {
+    if (cells[i] && cells[i].drawn && !cells[i].recognized) {
+      await recognizeCell(i);
+    }
+  }
+}
+
+async function recognizeCell(idx) {
+  const c = cells[idx];
+  if (!c || !c.drawn) return;
+
+  const btn = document.getElementById('btnRecognize');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="hw-loading"></span>识别中...';
+
+  // Canvas → base64（只用画了的部分）
+  const dataUrl = c.canvas.toDataURL('image/png');
+
+  try {
+    const resp = await fetch('/api/handwriting/recognize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl }),
+    });
+    const result = await resp.json();
+
+    const el = document.getElementById(`cellResult_${idx}`);
+    if (result.text) {
+      c.recognized = result.text;
+      el.textContent = result.text;
+      el.className = 'hw-cell-result recognized';
+      // 来源标签
+      const badge = document.createElement('span');
+      badge.style.cssText = 'font-size:0.6rem;background:#2a4a2a;color:#8bc34a;padding:1px 5px;border-radius:3px;margin-left:4px;vertical-align:middle;';
+      badge.textContent = result.source === 'local' ? '本地' : '云端';
+      el.appendChild(badge);
+    } else {
+      el.textContent = '❌';
+      el.className = 'hw-cell-result';
+    }
+  } catch (err) {
+    const el = document.getElementById(`cellResult_${idx}`);
+    el.textContent = '⚠️';
+    el.className = 'hw-cell-result';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '🔍 识别';
+  updateSubmitBtn();
+}
+
+// ═══════════════════════════════════════
+// 清除
+// ═══════════════════════════════════════
+function clearActiveCell() {
+  if (activeCell < 0) return;
+  clearCell(activeCell);
+}
+
+function clearAllCells() {
+  cells.forEach((_, i) => clearCell(i));
+}
+
+function clearCell(idx) {
+  const c = cells[idx];
+  if (!c) return;
+  const dpr = c.dpr;
+  c.ctx.clearRect(0, 0, c.canvas.width / dpr, c.canvas.height / dpr);
+  c.drawn = false;
+  c.recognized = '';
+  document.querySelectorAll('.hw-cell')[idx]?.classList.remove('done');
+  const el = document.getElementById(`cellResult_${idx}`);
+  el.textContent = '?';
+  el.className = 'hw-cell-result';
+  updateCellStatus();
+  updateSubmitBtn();
+}
+
+// ═══════════════════════════════════════
+// 提交
+// ═══════════════════════════════════════
+function submitAnswer() {
+  const q = QUESTIONS[currentIdx];
+  const userAnswer = cells.map(c => c.recognized).join('');
+  const isCorrect = userAnswer === q.answer;
+
+  const fb = document.getElementById('feedbackArea');
+  fb.className = 'hw-feedback show';
+  if (isCorrect) {
+    fb.className += ' correct';
+    fb.innerHTML = '✅ 答对了！太棒了！ 🎉';
+  } else {
+    fb.className += ' wrong';
+    const charResults = q.chars.map((ch, i) => {
+      const got = cells[i]?.recognized || '?';
+      return got === ch ? `<span style="color:#81c784;">${got}</span>` : `<span style="color:#e57373;">${got}</span>`;
+    }).join('');
+    fb.innerHTML = `❌ 你写了 "${charResults}"，正确答案是：<span class="right-ans">"${q.answer}"</span>`;
+  }
+}
+
+// ═══════════════════════════════════════
+// 导航
+// ═══════════════════════════════════════
+function renderNav() {
+  const nav = document.getElementById('navRow');
+  nav.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'hw-nav-btn' + (i === currentIdx ? ' active' : '');
+    btn.textContent = `第${i+1}题`;
+    btn.onclick = () => switchQuestion(i);
+    nav.appendChild(btn);
+  });
+}
+
+function switchQuestion(idx) {
+  currentIdx = idx;
+  document.getElementById('qNum').textContent = idx + 1;
+  document.getElementById('qText').innerHTML = QUESTIONS[idx].text;
+  document.getElementById('feedbackArea').className = 'hw-feedback';
+  document.getElementById('feedbackArea').textContent = '';
+  buildGrid();
+  renderNav();
+}
+
+// ═══════════════════════════════════════
+// 辅助
+// ═══════════════════════════════════════
+function updateCellStatus() {
+  const drawn = cells.filter(c => c && c.drawn).length;
+  const recognized = cells.filter(c => c && c.recognized).length;
+  const total = cells.length;
+  document.getElementById('cellStatus').textContent =
+    `已写 ${drawn}/${total} 字 · 已识别 ${recognized}/${total}`;
+}
+
+function updateSubmitBtn() {
+  const allRecognized = cells.length > 0 && cells.every(c => c && c.recognized);
+  document.getElementById('btnSubmit').disabled = !allRecognized;
+}
+
+// 加载动画 CSS
+const style = document.createElement('style');
+style.textContent = `
+.hw-loading {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff; border-radius: 50%;
+  animation: hw-spin 0.6s linear infinite;
+  vertical-align: middle; margin-right: 4px;
+}
+@keyframes hw-spin { to { transform: rotate(360deg); } }
+`;
+document.head.appendChild(style);
+
+// ═══════════════════════════════════════
+// 初始化
+// ═══════════════════════════════════════
+window.addEventListener('resize', () => { /* keep as-is on resize for now */ });
+document.getElementById('qTotal').textContent = QUESTIONS.length;
+buildGrid();
+renderNav();
+</script>
+{% endblock %}

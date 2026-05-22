@@ -1,0 +1,276 @@
+{% extends "pad_base.html" %}
+{% block page_id %}photo_correction{% endblock %}
+
+{% block title %}AI家庭教师 — 拍照批改{% endblock %}
+{% block content %}
+
+    <!-- Subject Selection -->
+    <div class="pg-card">
+      <div class="pg-card-title">选择科目</div>
+      <div class="pg-flex" style="gap:8px;">
+        <button class="pg-btn outline small subject-select active" data-subj="math" onclick="selectSubjectPhone('math')">🧮 数学</button>
+        <button class="pg-btn outline small subject-select" data-subj="english" onclick="selectSubjectPhone('english')">📖 英语</button>
+        <button class="pg-btn outline small subject-select" data-subj="chinese" onclick="selectSubjectPhone('chinese')">📝 语文</button>
+      </div>
+    </div>
+
+    <!-- Camera / Upload Area -->
+    <div class="pg-card" id="uploadAreaPhone">
+      <div id="cameraPlaceholderPhone" style="text-align:center;padding:32px 16px;border:2px dashed #ddd;border-radius:16px;background:#fafafa;cursor:pointer;" onclick="document.getElementById('photoInputPhone').click()">
+        <div style="font-size:3.5rem;">📷</div>
+        <div style="font-size:1rem;font-weight:600;color:#888;margin:8px 0 4px;">点击上传图片</div>
+        <div style="font-size:0.78rem;color:#aaa;">支持 JPG / PNG 格式</div>
+
+        <form method="POST" action="{{ url_for('student.photo_correction_upload') }}" enctype="multipart/form-data" id="uploadFormPhone" style="display:none;">
+          <input type="file" name="photo" id="photoInputPhone" accept="image/*" capture="environment" onchange="previewPhotoPhone(event)">
+          <input type="hidden" name="subject" id="phoneSubjectInput" value="math">
+        </form>
+      </div>
+
+      <!-- Preview Area (initially hidden) -->
+      <div id="previewAreaPhone" style="display:none;">
+        <div style="position:relative;border-radius:12px;overflow:hidden;margin-bottom:12px;">
+          <img id="previewImagePhone" src="" alt="上传的图片" style="width:100%;border-radius:12px;">
+        </div>
+        <button class="pg-btn primary block" onclick="submitPhotoPhone()">开始批改 🔍</button>
+        <button class="pg-btn outline small block" style="margin-top:8px;" onclick="resetUploadPhone()">重新选择图片</button>
+      </div>
+    </div>
+
+    <!-- Results Area (initially hidden) -->
+    <div id="resultsAreaPhone" style="display:none;">
+      <div class="pg-card">
+        <div class="pg-card-title">✅ 批改结果</div>
+
+        <!-- Correct Items -->
+        <div style="margin-bottom:12px;">
+          <div class="pg-flex" style="margin-bottom:8px;">
+            <span class="pg-badge success" style="font-size:0.8rem;">✅ 正确 (3)</span>
+          </div>
+          <div class="knowledge-point" style="margin-bottom:6px;">
+            <strong>题目1</strong> — 5 + 3 = 8 ✓
+          </div>
+          <div class="knowledge-point" style="margin-bottom:6px;">
+            <strong>题目2</strong> — 12 - 7 = 5 ✓
+          </div>
+          <div class="knowledge-point" style="margin-bottom:6px;">
+            <strong>题目3</strong> — 6 × 4 = 24 ✓
+          </div>
+        </div>
+
+        <!-- Wrong Items -->
+        <div>
+          <div class="pg-flex" style="margin-bottom:8px;">
+            <span class="pg-badge danger" style="font-size:0.8rem;">❌ 错误 (1)</span>
+          </div>
+          <div class="knowledge-point" style="border-left-color:#c0392b;margin-bottom:6px;">
+            <strong>题目4</strong> — 15 ÷ 3 = 4 ✗ (正确答案: 5)<br>
+            <span style="font-size:0.78rem;color:#888;">知识点: 除法运算</span>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;padding:10px 14px;background:#f8f6ff;border-radius:12px;">
+          <div style="font-weight:600;font-size:0.85rem;color:#6c63ff;">💡 学习建议</div>
+          <div style="font-size:0.8rem;color:#666;margin-top:4px;">
+            除法运算需要加强练习，建议做3道除法专项练习题。
+          </div>
+        </div>
+      </div>
+
+      <button class="pg-btn outline block" onclick="resetAllPhone()">批改下一张</button>
+    </div>
+
+
+
+<!-- PAD VIEW (600px)                                              -->
+<div class="frame-label" style="margin-top:32px;">📱 平板视图 · 600px</div>
+
+    <!-- Header -->
+    <div class="pg-top">
+      <div class="pg-top-left">
+        <a href="{{ url_for('student.home') }}" style="font-size:1.2rem;margin-right:8px;">‹</a>
+        <span class="pg-top-title">📷 拍照批改</span>
+      </div>
+    </div>
+
+    <!-- Subject Selection -->
+    <div class="pg-card">
+      <div class="pg-flex between">
+        <div class="pg-card-title" style="margin-bottom:0;">选择科目</div>
+        <div class="pg-flex" style="gap:8px;">
+          <button class="pg-btn outline small subject-select-pad active" data-subj="math" onclick="selectSubjectPad('math')">🧮 数学</button>
+          <button class="pg-btn outline small subject-select-pad" data-subj="english" onclick="selectSubjectPad('english')">📖 英语</button>
+          <button class="pg-btn outline small subject-select-pad" data-subj="chinese" onclick="selectSubjectPad('chinese')">📝 语文</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload Area -->
+    <div class="pg-card" id="uploadAreaPad">
+      <div id="cameraPlaceholderPad" style="text-align:center;padding:48px 24px;border:2px dashed #ddd;border-radius:16px;background:#fafafa;cursor:pointer;" onclick="document.getElementById('photoInputPad').click()">
+        <div style="font-size:4rem;">📷</div>
+        <div style="font-size:1.1rem;font-weight:600;color:#888;margin:10px 0 4px;">点击上传或拍照</div>
+        <div style="font-size:0.85rem;color:#aaa;">支持 JPG / PNG 格式</div>
+
+        <form method="POST" action="{{ url_for('student.photo_correction_upload') }}" enctype="multipart/form-data" id="uploadFormPad" style="display:none;">
+          <input type="file" name="photo" id="photoInputPad" accept="image/*" capture="environment" onchange="previewPhotoPad(event)">
+          <input type="hidden" name="subject" id="padSubjectInput" value="math">
+        </form>
+      </div>
+
+      <!-- Preview Area (initially hidden) -->
+      <div id="previewAreaPad" style="display:none;">
+        <div class="pg-flex" style="gap:16px;">
+          <div style="flex:1;border-radius:12px;overflow:hidden;">
+            <img id="previewImagePad" src="" alt="上传的图片" style="width:100%;border-radius:12px;">
+          </div>
+          <div style="flex:0 0 200px;">
+            <div class="pg-card-title">📋 准备就绪</div>
+            <div style="font-size:0.85rem;color:#888;margin-bottom:16px;">
+              已选择图片，点击下方按钮开始AI批改
+            </div>
+            <button class="pg-btn primary block" onclick="submitPhotoPad()">开始批改 🔍</button>
+            <button class="pg-btn outline small block" style="margin-top:8px;" onclick="resetUploadPad()">重新选择</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Area (initially hidden) -->
+    <div id="resultsAreaPad" style="display:none;">
+      <div class="pg-card">
+        <div class="pg-card-title">✅ 批改结果</div>
+
+        <div class="pg-grid c2" style="gap:16px;">
+          <!-- Correct Items -->
+          <div>
+            <div class="pg-flex" style="margin-bottom:10px;">
+              <span class="pg-badge success">✅ 正确 (3)</span>
+            </div>
+            <div class="knowledge-point" style="margin-bottom:8px;">
+              <strong>题目1</strong> — 5 + 3 = 8 ✓
+            </div>
+            <div class="knowledge-point" style="margin-bottom:8px;">
+              <strong>题目2</strong> — 12 - 7 = 5 ✓
+            </div>
+            <div class="knowledge-point">
+              <strong>题目3</strong> — 6 × 4 = 24 ✓
+            </div>
+          </div>
+
+          <!-- Wrong Items -->
+          <div>
+            <div class="pg-flex" style="margin-bottom:10px;">
+              <span class="pg-badge danger">❌ 错误 (1)</span>
+            </div>
+            <div class="knowledge-point" style="border-left-color:#c0392b;">
+              <strong>题目4</strong> — 15 ÷ 3 = 4 ✗ (正确答案: 5)<br>
+              <span style="font-size:0.8rem;color:#888;">知识点: 除法运算</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding:14px 18px;background:#f8f6ff;border-radius:12px;">
+          <div style="font-weight:600;font-size:0.9rem;color:#6c63ff;">💡 学习建议</div>
+          <div style="font-size:0.85rem;color:#666;margin-top:4px;">
+            除法运算需要加强练习，建议做3道除法专项练习题。
+          </div>
+        </div>
+      </div>
+
+      <button class="pg-btn outline block" onclick="resetAllPad()">批改下一张</button>
+    </div>
+
+
+
+<script>
+// ---- Shared Helper ----
+function getSubjectFromStorage() {
+  return sessionStorage.getItem('pc_subject') || 'math';
+}
+function setSubjectStorage(subj) {
+  sessionStorage.setItem('pc_subject', subj);
+}
+
+// ---- Phone Subject ----
+function selectSubjectPhone(subj) {
+  setSubjectStorage(subj);
+  document.querySelectorAll('#uploadAreaPhone .subject-select').forEach(function(b) {
+    b.classList.toggle('active', b.dataset.subj === subj);
+  });
+  document.getElementById('phoneSubjectInput').value = subj;
+}
+
+// ---- Pad Subject ----
+function selectSubjectPad(subj) {
+  setSubjectStorage(subj);
+  document.querySelectorAll('.subject-select-pad').forEach(function(b) {
+    b.classList.toggle('active', b.dataset.subj === subj);
+  });
+  document.getElementById('padSubjectInput').value = subj;
+}
+
+// ---- Phone Photo Preview ----
+function previewPhotoPhone(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('previewImagePhone').src = e.target.result;
+    document.getElementById('cameraPlaceholderPhone').style.display = 'none';
+    document.getElementById('previewAreaPhone').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ---- Pad Photo Preview ----
+function previewPhotoPad(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('previewImagePad').src = e.target.result;
+    document.getElementById('cameraPlaceholderPad').style.display = 'none';
+    document.getElementById('previewAreaPad').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ---- Phone Submit ----
+function submitPhotoPhone() {
+  document.getElementById('uploadAreaPhone').style.display = 'none';
+  document.getElementById('resultsAreaPhone').style.display = 'block';
+}
+
+// ---- Pad Submit ----
+function submitPhotoPad() {
+  document.getElementById('uploadAreaPad').style.display = 'none';
+  document.getElementById('resultsAreaPad').style.display = 'block';
+}
+
+// ---- Reset Phone ----
+function resetUploadPhone() {
+  document.getElementById('previewAreaPhone').style.display = 'none';
+  document.getElementById('cameraPlaceholderPhone').style.display = 'block';
+  document.getElementById('photoInputPhone').value = '';
+}
+function resetAllPhone() {
+  resetUploadPhone();
+  document.getElementById('resultsAreaPhone').style.display = 'none';
+  document.getElementById('uploadAreaPhone').style.display = 'block';
+}
+
+// ---- Reset Pad ----
+function resetUploadPad() {
+  document.getElementById('previewAreaPad').style.display = 'none';
+  document.getElementById('cameraPlaceholderPad').style.display = 'block';
+  document.getElementById('photoInputPad').value = '';
+}
+function resetAllPad() {
+  resetUploadPad();
+  document.getElementById('resultsAreaPad').style.display = 'none';
+  document.getElementById('uploadAreaPad').style.display = 'block';
+}
+</script>
+
+{% endblock %}
