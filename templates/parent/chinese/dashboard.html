@@ -218,8 +218,18 @@
         </div>
       </div>
 
-      <!-- 🔲 功能卡 4格 -->
+      <!-- 🔲 功能卡 2列网格（完整 8 功能） -->
       <div class="func-grid fade-in" style="animation-delay:0.07s;">
+        <a href="{{ url_for('chinese.vocab_detail', student_id=student.id) }}" class="func-card">
+          <div class="fc-icon">📝</div>
+          <div class="fc-name">生字词</div>
+          <div class="fc-desc">会写/会认/词语</div>
+        </a>
+        <a href="{{ url_for('chinese.question_bank', student_id=student.id) }}" class="func-card">
+          <div class="fc-icon">📋</div>
+          <div class="fc-name">题库管理</div>
+          <div class="fc-desc">出题/筛选/编辑</div>
+        </a>
         <a href="{{ url_for('chinese.papers', student_id=student.id) }}" class="func-card">
           <div class="fc-icon">📝</div>
           <div class="fc-name">每日练习</div>
@@ -231,12 +241,32 @@
           <div class="fc-desc">{{ lib_breakdown.get('lesson_test', 0) }} 套试卷</div>
         </a>
         <a href="{{ url_for('chinese.papers', student_id=student.id) }}" class="func-card">
-          <div class="fc-icon">📋</div>
+          <div class="fc-icon">📚</div>
           <div class="fc-name">单元测试</div>
           <div class="fc-desc">{{ lib_breakdown.get('unit_test', 0) }} 套试卷</div>
         </a>
+        <a href="{{ url_for('chinese.reports', student_id=student.id) }}" class="func-card">
+          <div class="fc-icon">📊</div>
+          <div class="fc-name">试卷分析</div>
+          <div class="fc-desc">考试/练习分析</div>
+        </a>
+        <a href="{{ url_for('chinese.poem_text', student_id=student.id) }}" class="func-card">
+          <div class="fc-icon">📖</div>
+          <div class="fc-name">古诗词/课文</div>
+          <div class="fc-desc">背诵/默写</div>
+        </a>
+        <a href="{{ url_for('chinese.photo_import', student_id=student.id) }}" class="func-card">
+          <div class="fc-icon">📸</div>
+          <div class="fc-name">拍照批改</div>
+          <div class="fc-desc">拍照识别/批改</div>
+        </a>
+        <a href="{{ url_for('chinese.content', student_id=student.id) }}" class="func-card">
+          <div class="fc-icon">📥</div>
+          <div class="fc-name">内容导入</div>
+          <div class="fc-desc">拍照/相册/文件</div>
+        </a>
         <a href="{{ url_for('chinese.papers', student_id=student.id) }}" class="func-card">
-          <div class="fc-icon">📕</div>
+          <div class="fc-icon">❌</div>
           <div class="fc-name">错题本</div>
           <div class="fc-desc">复习薄弱点</div>
         </a>
