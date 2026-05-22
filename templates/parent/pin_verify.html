@@ -4,8 +4,6 @@
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/parent-theme.css') }}">{% endblock %}
 {% block content %}
 <style>
-  /* 覆盖 style.css 中 @media (min-width: 481px) { .phone-frame { display:none } } 的桌面端隐藏 */
-  .parent-theme .phone-frame { display: block !important; }
   .pin-title { font-size:18px; font-weight:700; color:#0f172a; margin-bottom:4px; }
   .pin-desc { font-size:12px; color:#64748b; margin-bottom:20px; }
   .pin-dots { display:flex; justify-content:center; gap:12px; margin-bottom:24px; }

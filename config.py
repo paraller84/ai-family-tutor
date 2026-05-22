@@ -9,7 +9,7 @@ class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'ai-family-tutor-secret-key-2026')
 
     # 家长PIN码（可修改）
-    PARENT_PIN = os.environ.get('PARENT_PIN', '123456')
+    PARENT_PIN = os.environ.get('PARENT_PIN', '0000')
     # PIN输错锁定阈值
     PIN_MAX_ATTEMPTS = 5
     PIN_LOCK_MINUTES = 15

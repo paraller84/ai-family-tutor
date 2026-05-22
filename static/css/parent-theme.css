@@ -344,6 +344,9 @@
 .text-ai { color: #a78bfa; }
 .bg-ai-light { background: #f3e8ff; }
 
+/* 覆盖 style.css 的 @media phone-frame 隐藏，Parent页面始终可见 */
+.parent-theme .phone-frame { display: block !important; }
+
 /* Phone frame container + status bar */
 .phone-frame { width:100%; max-width:360px; margin:0 auto; background:linear-gradient(180deg,#f0f7ff,#e8f1fa); border-radius:18px; overflow:hidden; border:1px solid #dce8f5; box-shadow:0 8px 32px rgba(2,132,199,.12); }
 .pf-status { display:flex; justify-content:space-between; padding:10px 14px 0; font-size:10px; color:#94a3b8; }

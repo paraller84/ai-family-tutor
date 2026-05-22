@@ -7,7 +7,7 @@ import sys, requests, sqlite3, json, re, os
 BASE = os.environ.get("TEST_URL", "http://127.0.0.1:5003")
 STUDENT_ID = 1
 STUDENT_PIN = "0000"
-PARENT_PIN = "123456"
+PARENT_PIN = "0000"
 
 results = []
 

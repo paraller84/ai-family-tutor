@@ -25,7 +25,7 @@ def create_app(config_class=Config, instance_path=None):
         if not row:
             from werkzeug.security import generate_password_hash
             db.execute("INSERT INTO families (pin_hash) VALUES (?)",
-                       (generate_password_hash('123456'),))
+                       (generate_password_hash('0000'),))
             db.commit()
 
     # 注册蓝图

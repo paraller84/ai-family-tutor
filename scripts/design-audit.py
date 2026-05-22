@@ -172,7 +172,7 @@ def audit_routes():
         from app import create_app
         app = create_app()
         with app.test_client() as c:
-            c.post('/parent/login', data={'pin': '123456'}, follow_redirects=True)
+            c.post('/parent/login', data={'pin': '0000'}, follow_redirects=True)
             test_routes = [
                 '/parent/dashboard',
                 '/parent/students',
